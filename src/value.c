@@ -83,6 +83,16 @@ bool php_gtk4_zval_to_gvalue(zval *zv, GValue *value)
 		return php_gtk4_zval_to_strv(zv, value);
 	}
 
+	/* Only object types take objects (strings take Stringable), none take arrays. */
+	if (Z_TYPE_P(zv) == IS_ARRAY
+		|| (Z_TYPE_P(zv) == IS_OBJECT
+			&& G_TYPE_FUNDAMENTAL(type) != G_TYPE_OBJECT
+			&& G_TYPE_FUNDAMENTAL(type) != G_TYPE_INTERFACE
+			&& G_TYPE_FUNDAMENTAL(type) != G_TYPE_STRING)) {
+		zend_type_error("Cannot convert %s to GType %s", zend_zval_type_name(zv), g_type_name(type));
+		return false;
+	}
+
 	switch (G_TYPE_FUNDAMENTAL(type)) {
 		case G_TYPE_BOOLEAN:
 			g_value_set_boolean(value, zend_is_true(zv));
