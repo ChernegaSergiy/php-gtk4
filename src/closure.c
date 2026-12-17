@@ -127,7 +127,7 @@ void php_gtk4_closures_rshutdown(void)
 {
 	while (zend_hash_num_elements(&GTK4_G(closures)) > 0) {
 		php_gtk4_closure *pc = NULL;
-		zend_ulong key;
+		zend_ulong key = 0;
 
 		ZEND_HASH_FOREACH_NUM_KEY_PTR(&GTK4_G(closures), key, pc) {
 			break;
