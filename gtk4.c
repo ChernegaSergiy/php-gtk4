@@ -10,7 +10,28 @@
 #include "php_gtk4.h"
 #include "ext/standard/info.h"
 
+#if defined(COMPILE_DL_GTK4) && !defined(PHP_WIN32)
+# include <dlfcn.h>
+#endif
+
 ZEND_DECLARE_MODULE_GLOBALS(gtk4)
+
+/*
+ * GLib starts worker threads (such as the GDBus one) that outlive the
+ * request. If PHP unloaded this module at shutdown, it would take GTK and
+ * GLib with it while those threads still run, and they would crash. Pin the
+ * module, and with it the libraries it links, for the life of the process.
+ */
+static void php_gtk4_pin_module(void)
+{
+#if defined(COMPILE_DL_GTK4) && !defined(PHP_WIN32)
+	Dl_info info;
+
+	if (dladdr((void *) &gtk4_module_entry, &info) && info.dli_fname) {
+		dlopen(info.dli_fname, RTLD_NOW | RTLD_NOLOAD | RTLD_NODELETE);
+	}
+#endif
+}
 
 PHP_FUNCTION(gtk4_gtk_init)
 {
@@ -68,6 +89,7 @@ static PHP_GINIT_FUNCTION(gtk4)
 
 PHP_MINIT_FUNCTION(gtk4)
 {
+	php_gtk4_pin_module();
 	php_gtk4_object_minit();
 	php_gtk4_enums_minit();
 	php_gtk4_gio_minit();
