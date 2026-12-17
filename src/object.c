@@ -367,6 +367,70 @@ PHP_METHOD(G_Object, disconnect)
 	g_signal_handler_disconnect(self, (gulong) handler_id);
 }
 
+PHP_METHOD(G_Object, emit)
+{
+	zend_string *signal;
+	zval *args = NULL;
+	uint32_t argc = 0, initialized = 0, i;
+	guint signal_id;
+	GQuark detail;
+	GSignalQuery query;
+	GValue *params;
+
+	ZEND_PARSE_PARAMETERS_START(1, -1)
+		Z_PARAM_STR(signal)
+		Z_PARAM_VARIADIC('*', args, argc)
+	ZEND_PARSE_PARAMETERS_END();
+
+	GTK4_FETCH(GObject, self);
+
+	if (!g_signal_parse_name(ZSTR_VAL(signal), G_OBJECT_TYPE(self), &signal_id, &detail, TRUE)) {
+		zend_argument_value_error(1, "must be a signal of %s, \"%s\" given",
+			G_OBJECT_TYPE_NAME(self), ZSTR_VAL(signal));
+		RETURN_THROWS();
+	}
+
+	g_signal_query(signal_id, &query);
+	if (argc != query.n_params) {
+		zend_argument_count_error("Signal %s::%s expects %u argument(s), %u given",
+			G_OBJECT_TYPE_NAME(self), query.signal_name, query.n_params, argc);
+		RETURN_THROWS();
+	}
+
+	/* params[0] is the instance, followed by the signal parameters. */
+	params = ecalloc(argc + 1, sizeof(GValue));
+	g_value_init(&params[0], G_OBJECT_TYPE(self));
+	g_value_set_object(&params[0], self);
+	initialized = 1;
+
+	for (i = 0; i < argc; i++) {
+		g_value_init(&params[i + 1], query.param_types[i] & ~G_SIGNAL_TYPE_STATIC_SCOPE);
+		initialized++;
+		if (!php_gtk4_zval_to_gvalue(&args[i], &params[i + 1])) {
+			goto cleanup;
+		}
+	}
+
+	if (query.return_type == G_TYPE_NONE) {
+		g_signal_emitv(params, signal_id, detail, NULL);
+	} else {
+		GValue result = G_VALUE_INIT;
+
+		g_value_init(&result, query.return_type & ~G_SIGNAL_TYPE_STATIC_SCOPE);
+		g_signal_emitv(params, signal_id, detail, &result);
+		if (!EG(exception)) {
+			php_gtk4_gvalue_to_zval(&result, return_value);
+		}
+		g_value_unset(&result);
+	}
+
+cleanup:
+	for (i = 0; i < initialized; i++) {
+		g_value_unset(&params[i]);
+	}
+	efree(params);
+}
+
 PHP_METHOD(G_Object, get)
 {
 	zend_string *name;
@@ -435,6 +499,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_g_object_disconnect, 0, 1, IS_VO
 	ZEND_ARG_TYPE_INFO(0, handlerId, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_g_object_emit, 0, 1, IS_MIXED, 0)
+	ZEND_ARG_TYPE_INFO(0, signal, IS_STRING, 0)
+	ZEND_ARG_VARIADIC_TYPE_INFO(0, args, IS_MIXED, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_g_object_get, 0, 1, IS_MIXED, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -453,6 +522,7 @@ static const zend_function_entry g_object_methods[] = {
 	PHP_ME(G_Object, connect, arginfo_g_object_connect, ZEND_ACC_PUBLIC)
 	PHP_ME(G_Object, connectAfter, arginfo_g_object_connect, ZEND_ACC_PUBLIC)
 	PHP_ME(G_Object, disconnect, arginfo_g_object_disconnect, ZEND_ACC_PUBLIC)
+	PHP_ME(G_Object, emit, arginfo_g_object_emit, ZEND_ACC_PUBLIC)
 	PHP_ME(G_Object, get, arginfo_g_object_get, ZEND_ACC_PUBLIC)
 	PHP_ME(G_Object, set, arginfo_g_object_set, ZEND_ACC_PUBLIC)
 	PHP_MALIAS(G_Object, __get, get, arginfo_g_object_get, ZEND_ACC_PUBLIC)
