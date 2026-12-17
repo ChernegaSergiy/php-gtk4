@@ -18,6 +18,9 @@ namespace G {
 
         public function disconnect(int $handlerId): void {}
 
+        /** Emits a signal synchronously and returns its return value. */
+        public function emit(string $signal, mixed ...$args): mixed {}
+
         public function get(string $name): mixed {}
 
         public function set(string $name, mixed $value): void {}
