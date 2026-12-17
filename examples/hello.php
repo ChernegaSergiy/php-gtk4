@@ -12,7 +12,7 @@ $app = new Adw\Application('io.github.chernegasergiy.PhpGtk4.Hello');
 $app->connect('activate', function (Adw\Application $app): void {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Hello from PHP');
-    $window->setDefaultSize(480, 360);
+    $window->setDefaultSize(480, 480);
 
     $clicks = 0;
 
