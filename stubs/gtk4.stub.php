@@ -1,0 +1,392 @@
+<?php
+
+/**
+ * IDE stubs for the gtk4 extension. This file is never loaded by PHP; it
+ * mirrors the API implemented in C so editors can offer completion.
+ */
+
+namespace G {
+    class Object
+    {
+        /** @param array<string, mixed> $properties Construct properties by name. */
+        public function __construct(array $properties = []) {}
+
+        /** @return int Handler ID for disconnect(). */
+        public function connect(string $signal, callable $callback, mixed ...$args): int {}
+
+        public function connectAfter(string $signal, callable $callback, mixed ...$args): int {}
+
+        public function disconnect(int $handlerId): void {}
+
+        public function get(string $name): mixed {}
+
+        public function set(string $name, mixed $value): void {}
+
+        public function __get(string $name): mixed {}
+
+        public function __set(string $name, mixed $value): void {}
+
+        public function __isset(string $name): bool {}
+
+        public function getTypeName(): string {}
+    }
+}
+
+namespace Gio {
+    interface ApplicationFlags
+    {
+        public const DEFAULT_FLAGS = 0;
+        public const IS_SERVICE = 1;
+        public const IS_LAUNCHER = 2;
+        public const HANDLES_OPEN = 4;
+        public const HANDLES_COMMAND_LINE = 8;
+        public const SEND_ENVIRONMENT = 16;
+        public const NON_UNIQUE = 32;
+    }
+
+    class Application extends \G\Object
+    {
+        public function __construct(?string $applicationId = null, int $flags = ApplicationFlags::DEFAULT_FLAGS) {}
+
+        /** @param list<string>|null $argv */
+        public function run(?array $argv = null): int {}
+
+        public function quit(): void {}
+
+        public function hold(): void {}
+
+        public function release(): void {}
+
+        public function getApplicationId(): ?string {}
+    }
+}
+
+namespace Gtk {
+    function init(): bool {}
+
+    function version(): string {}
+
+    interface Orientation
+    {
+        public const HORIZONTAL = 0;
+        public const VERTICAL = 1;
+    }
+
+    interface Align
+    {
+        public const FILL = 0;
+        public const START = 1;
+        public const END = 2;
+        public const CENTER = 3;
+    }
+
+    interface SelectionMode
+    {
+        public const NONE = 0;
+        public const SINGLE = 1;
+        public const BROWSE = 2;
+        public const MULTIPLE = 3;
+    }
+
+    interface PolicyType
+    {
+        public const ALWAYS = 0;
+        public const AUTOMATIC = 1;
+        public const NEVER = 2;
+        public const EXTERNAL = 3;
+    }
+
+    interface Justification
+    {
+        public const LEFT = 0;
+        public const RIGHT = 1;
+        public const CENTER = 2;
+        public const FILL = 3;
+    }
+
+    class Application extends \Gio\Application
+    {
+        public function getActiveWindow(): ?Window {}
+    }
+
+    class Widget extends \G\Object
+    {
+        public function show(): void {}
+        public function hide(): void {}
+        public function setVisible(bool $value): void {}
+        public function getVisible(): bool {}
+        public function setSensitive(bool $value): void {}
+        public function getSensitive(): bool {}
+        public function addCssClass(string $cssClass): void {}
+        public function removeCssClass(string $cssClass): void {}
+        public function hasCssClass(string $cssClass): bool {}
+        public function setHexpand(bool $value): void {}
+        public function setVexpand(bool $value): void {}
+        /** @param Align::* $value */
+        public function setHalign(int $value): void {}
+        /** @param Align::* $value */
+        public function setValign(int $value): void {}
+        public function setMarginTop(int $value): void {}
+        public function setMarginBottom(int $value): void {}
+        public function setMarginStart(int $value): void {}
+        public function setMarginEnd(int $value): void {}
+        public function setSizeRequest(int $width, int $height): void {}
+        public function setTooltipText(?string $value): void {}
+        public function grabFocus(): bool {}
+        public function activate(): bool {}
+        public function getParent(): ?Widget {}
+    }
+
+    class Window extends Widget
+    {
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
+        public function setDefaultSize(int $width, int $height): void {}
+        public function setChild(?Widget $widget): void {}
+        public function present(): void {}
+        public function close(): void {}
+        public function destroy(): void {}
+        public function maximize(): void {}
+        public function fullscreen(): void {}
+        public function setModal(bool $value): void {}
+        public function setResizable(bool $value): void {}
+        public function setTransientFor(?Window $parent): void {}
+        public function setApplication(?Application $application): void {}
+    }
+
+    class ApplicationWindow extends Window
+    {
+        public function __construct(Application $application) {}
+    }
+
+    class Box extends Widget
+    {
+        /** @param Orientation::* $orientation */
+        public function __construct(int $orientation = Orientation::HORIZONTAL, int $spacing = 0) {}
+        public function append(Widget $widget): void {}
+        public function prepend(Widget $widget): void {}
+        public function remove(Widget $widget): void {}
+        public function setSpacing(int $value): void {}
+        public function getSpacing(): int {}
+        public function setHomogeneous(bool $value): void {}
+        /** @param Orientation::* $value */
+        public function setOrientation(int $value): void {}
+    }
+
+    class ScrolledWindow extends Widget
+    {
+        public function setChild(?Widget $widget): void {}
+        /**
+         * @param PolicyType::* $hscrollbarPolicy
+         * @param PolicyType::* $vscrollbarPolicy
+         */
+        public function setPolicy(int $hscrollbarPolicy, int $vscrollbarPolicy): void {}
+        public function setPropagateNaturalHeight(bool $value): void {}
+    }
+
+    class ListBox extends Widget
+    {
+        public function append(Widget $widget): void {}
+        public function prepend(Widget $widget): void {}
+        public function remove(Widget $widget): void {}
+        /** @param SelectionMode::* $value */
+        public function setSelectionMode(int $value): void {}
+        public function getSelectedRow(): ?ListBoxRow {}
+    }
+
+    class ListBoxRow extends Widget
+    {
+        public function setChild(?Widget $widget): void {}
+        public function setActivatable(bool $value): void {}
+        public function getIndex(): int {}
+    }
+
+    class Button extends Widget
+    {
+        public function __construct(?string $label = null) {}
+        public function setLabel(string $value): void {}
+        public function getLabel(): ?string {}
+        public function setIconName(string $value): void {}
+        public function setChild(?Widget $widget): void {}
+        public function setHasFrame(bool $value): void {}
+    }
+
+    class Label extends Widget
+    {
+        public function __construct(?string $text = null) {}
+        public function setText(string $value): void {}
+        public function getText(): string {}
+        public function setMarkup(string $value): void {}
+        public function setWrap(bool $value): void {}
+        public function setSelectable(bool $value): void {}
+        public function setXalign(float $value): void {}
+        /** @param Justification::* $value */
+        public function setJustify(int $value): void {}
+    }
+
+    class Entry extends Widget
+    {
+        public function getText(): string {}
+        public function setText(string $value): void {}
+        public function setPlaceholderText(?string $value): void {}
+        public function setVisibility(bool $value): void {}
+    }
+
+    class Switch extends Widget
+    {
+        public function setActive(bool $value): void {}
+        public function getActive(): bool {}
+    }
+
+    class CheckButton extends Widget
+    {
+        public function __construct(?string $label = null) {}
+        public function setActive(bool $value): void {}
+        public function getActive(): bool {}
+        public function setLabel(?string $value): void {}
+    }
+
+    class Image extends Widget
+    {
+        public function __construct(?string $iconName = null) {}
+        public function setFromIconName(string $value): void {}
+        public function setPixelSize(int $value): void {}
+    }
+}
+
+namespace Adw {
+    function init(): bool {}
+
+    function version(): string {}
+
+    interface ColorScheme
+    {
+        public const DEFAULT = 0;
+        public const FORCE_LIGHT = 1;
+        public const PREFER_LIGHT = 2;
+        public const PREFER_DARK = 3;
+        public const FORCE_DARK = 4;
+    }
+
+    interface ToolbarStyle
+    {
+        public const FLAT = 0;
+        public const RAISED = 1;
+        public const RAISED_BORDER = 2;
+    }
+
+    class Application extends \Gtk\Application
+    {
+        public function getStyleManager(): StyleManager {}
+    }
+
+    class Window extends \Gtk\Window
+    {
+        public function setContent(?\Gtk\Widget $widget): void {}
+    }
+
+    class ApplicationWindow extends \Gtk\ApplicationWindow
+    {
+        public function setContent(?\Gtk\Widget $widget): void {}
+    }
+
+    class HeaderBar extends \Gtk\Widget
+    {
+        public function packStart(\Gtk\Widget $widget): void {}
+        public function packEnd(\Gtk\Widget $widget): void {}
+        public function setTitleWidget(?\Gtk\Widget $widget): void {}
+        public function setShowEndTitleButtons(bool $value): void {}
+    }
+
+    class ToolbarView extends \Gtk\Widget
+    {
+        public function addTopBar(\Gtk\Widget $widget): void {}
+        public function addBottomBar(\Gtk\Widget $widget): void {}
+        public function setContent(?\Gtk\Widget $widget): void {}
+        /** @param ToolbarStyle::* $value */
+        public function setTopBarStyle(int $value): void {}
+    }
+
+    class StatusPage extends \Gtk\Widget
+    {
+        public function setTitle(string $value): void {}
+        public function setDescription(?string $value): void {}
+        public function setIconName(?string $value): void {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+    }
+
+    class Clamp extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function setMaximumSize(int $value): void {}
+    }
+
+    class Toast extends \G\Object
+    {
+        public function __construct(string $title) {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setTimeout(int $value): void {}
+        public function setButtonLabel(?string $value): void {}
+        public function dismiss(): void {}
+    }
+
+    class ToastOverlay extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function addToast(Toast $toast): void {}
+    }
+
+    class PreferencesPage extends \Gtk\Widget
+    {
+        public function add(PreferencesGroup $group): void {}
+        public function setTitle(string $value): void {}
+        public function setIconName(?string $value): void {}
+    }
+
+    class PreferencesGroup extends \Gtk\Widget
+    {
+        public function add(\Gtk\Widget $widget): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function setTitle(string $value): void {}
+        public function setDescription(?string $value): void {}
+        public function setHeaderSuffix(?\Gtk\Widget $widget): void {}
+    }
+
+    class PreferencesRow extends \Gtk\ListBoxRow
+    {
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+    }
+
+    class ActionRow extends PreferencesRow
+    {
+        public function setSubtitle(?string $value): void {}
+        public function addPrefix(\Gtk\Widget $widget): void {}
+        public function addSuffix(\Gtk\Widget $widget): void {}
+        public function setActivatableWidget(?\Gtk\Widget $widget): void {}
+    }
+
+    class SwitchRow extends ActionRow
+    {
+        public function setActive(bool $value): void {}
+        public function getActive(): bool {}
+    }
+
+    class EntryRow extends PreferencesRow
+    {
+        public function getText(): string {}
+        public function setText(string $value): void {}
+        public function setShowApplyButton(bool $value): void {}
+    }
+
+    class StyleManager extends \G\Object
+    {
+        private function __construct() {}
+        public static function getDefault(): StyleManager {}
+        /** @param ColorScheme::* $value */
+        public function setColorScheme(int $value): void {}
+        public function getColorScheme(): int {}
+        public function isDark(): bool {}
+    }
+}
