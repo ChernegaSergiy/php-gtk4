@@ -69,6 +69,8 @@ GTK4_METHOD_SET_NULLABLE_STRING(Gtk_Widget, setTooltipText, GtkWidget, gtk_widge
 GTK4_METHOD_GET_BOOL(Gtk_Widget, grabFocus, GtkWidget, gtk_widget_grab_focus)
 GTK4_METHOD_GET_BOOL(Gtk_Widget, activate, GtkWidget, gtk_widget_activate)
 GTK4_METHOD_GET_OBJECT(Gtk_Widget, getParent, GtkWidget, gtk_widget_get_parent)
+GTK4_METHOD_GET_OBJECT(Gtk_Widget, getFirstChild, GtkWidget, gtk_widget_get_first_child)
+GTK4_METHOD_GET_OBJECT(Gtk_Widget, getNextSibling, GtkWidget, gtk_widget_get_next_sibling)
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_widget_css_class, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, cssClass, IS_STRING, 0)
@@ -101,6 +103,8 @@ static const zend_function_entry gtk_widget_methods[] = {
 	PHP_ME(Gtk_Widget, grabFocus, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Widget, activate, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Widget, getParent, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Widget, getFirstChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Widget, getNextSibling, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
 
