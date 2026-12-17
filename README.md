@@ -1,5 +1,8 @@
 # php-gtk4
 
+[![CI](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml/badge.svg)](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Native PHP extension for building desktop applications with
 [GTK 4](https://gtk.org) and [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/).
 
