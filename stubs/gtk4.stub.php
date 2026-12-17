@@ -135,6 +135,8 @@ namespace Gtk {
         public function grabFocus(): bool {}
         public function activate(): bool {}
         public function getParent(): ?Widget {}
+        public function getFirstChild(): ?Widget {}
+        public function getNextSibling(): ?Widget {}
     }
 
     class Window extends Widget
