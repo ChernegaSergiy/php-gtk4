@@ -75,6 +75,10 @@ bool php_gtk4_set_property(GObject *gobj, const char *name, zval *value);
 bool php_gtk4_zval_to_gvalue(zval *zv, GValue *value);
 void php_gtk4_gvalue_to_zval(const GValue *value, zval *zv);
 
+/* controls.c */
+const char *php_gtk4_editable_get_text(GtkWidget *widget);
+void php_gtk4_editable_set_text(GtkWidget *widget, const char *text);
+
 /* closure.c */
 GClosure *php_gtk4_closure_new(zval *callback, zval *args, uint32_t argc);
 void php_gtk4_closures_rinit(void);
