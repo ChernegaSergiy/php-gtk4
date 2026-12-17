@@ -1,0 +1,309 @@
+/*
+ * php-gtk4: GTK 4 and libadwaita bindings for PHP
+ *
+ * Copyright (c) 2026 Serhii Cherneha
+ * Licensed under the MIT License. See LICENSE for details.
+ *
+ * libadwaita classes in the Adw namespace.
+ */
+
+#include "../php_gtk4.h"
+#include "arginfo.h"
+
+static zend_class_entry *adw_toast_ce;
+static zend_class_entry *adw_preferences_group_ce;
+
+/* Adw\Application */
+
+GTK4_METHOD_GET_OBJECT(Adw_Application, getStyleManager, AdwApplication, adw_application_get_style_manager)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_get_style_manager, 0, 0, Adw\\StyleManager, 0)
+ZEND_END_ARG_INFO()
+
+static const zend_function_entry adw_application_methods[] = {
+	PHP_ME(Adw_Application, getStyleManager, arginfo_adw_get_style_manager, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\Window and Adw\ApplicationWindow */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Window, setContent, AdwWindow, adw_window_set_content)
+
+static const zend_function_entry adw_window_methods[] = {
+	PHP_ME(Adw_Window, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ApplicationWindow, setContent, AdwApplicationWindow,
+	adw_application_window_set_content)
+
+static const zend_function_entry adw_application_window_methods[] = {
+	PHP_ME(Adw_ApplicationWindow, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\HeaderBar */
+
+GTK4_METHOD_SET_WIDGET(Adw_HeaderBar, packStart, AdwHeaderBar, adw_header_bar_pack_start)
+GTK4_METHOD_SET_WIDGET(Adw_HeaderBar, packEnd, AdwHeaderBar, adw_header_bar_pack_end)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_HeaderBar, setTitleWidget, AdwHeaderBar, adw_header_bar_set_title_widget)
+GTK4_METHOD_SET_BOOL(Adw_HeaderBar, setShowEndTitleButtons, AdwHeaderBar,
+	adw_header_bar_set_show_end_title_buttons)
+
+static const zend_function_entry adw_header_bar_methods[] = {
+	PHP_ME(Adw_HeaderBar, packStart, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_HeaderBar, packEnd, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_HeaderBar, setTitleWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_HeaderBar, setShowEndTitleButtons, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ToolbarView */
+
+GTK4_METHOD_SET_WIDGET(Adw_ToolbarView, addTopBar, AdwToolbarView, adw_toolbar_view_add_top_bar)
+GTK4_METHOD_SET_WIDGET(Adw_ToolbarView, addBottomBar, AdwToolbarView, adw_toolbar_view_add_bottom_bar)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ToolbarView, setContent, AdwToolbarView, adw_toolbar_view_set_content)
+GTK4_METHOD_SET_LONG(Adw_ToolbarView, setTopBarStyle, AdwToolbarView, adw_toolbar_view_set_top_bar_style)
+
+static const zend_function_entry adw_toolbar_view_methods[] = {
+	PHP_ME(Adw_ToolbarView, addTopBar, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToolbarView, addBottomBar, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToolbarView, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToolbarView, setTopBarStyle, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\StatusPage */
+
+GTK4_METHOD_SET_STRING(Adw_StatusPage, setTitle, AdwStatusPage, adw_status_page_set_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_StatusPage, setDescription, AdwStatusPage, adw_status_page_set_description)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_StatusPage, setIconName, AdwStatusPage, adw_status_page_set_icon_name)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_StatusPage, setChild, AdwStatusPage, adw_status_page_set_child)
+
+static const zend_function_entry adw_status_page_methods[] = {
+	PHP_ME(Adw_StatusPage, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_StatusPage, setDescription, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_StatusPage, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_StatusPage, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\Clamp */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Clamp, setChild, AdwClamp, adw_clamp_set_child)
+GTK4_METHOD_SET_LONG(Adw_Clamp, setMaximumSize, AdwClamp, adw_clamp_set_maximum_size)
+
+static const zend_function_entry adw_clamp_methods[] = {
+	PHP_ME(Adw_Clamp, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Clamp, setMaximumSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\Toast */
+
+PHP_METHOD(Adw_Toast, __construct)
+{
+	zend_string *title;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(title)
+	ZEND_PARSE_PARAMETERS_END();
+
+	php_gtk4_construct(ZEND_THIS, "title", ZSTR_VAL(title), NULL);
+}
+
+GTK4_METHOD_SET_STRING(Adw_Toast, setTitle, AdwToast, adw_toast_set_title)
+GTK4_METHOD_GET_STRING(Adw_Toast, getTitle, AdwToast, adw_toast_get_title)
+GTK4_METHOD_SET_LONG(Adw_Toast, setTimeout, AdwToast, adw_toast_set_timeout)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toast, setButtonLabel, AdwToast, adw_toast_set_button_label)
+GTK4_METHOD_VOID(Adw_Toast, dismiss, AdwToast, adw_toast_dismiss)
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_adw_toast___construct, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+static const zend_function_entry adw_toast_methods[] = {
+	PHP_ME(Adw_Toast, __construct, arginfo_adw_toast___construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toast, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toast, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toast, setTimeout, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toast, setButtonLabel, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toast, dismiss, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ToastOverlay */
+
+/* The overlay takes ownership of the toast, and the PHP wrapper keeps its own. */
+static void php_gtk4_toast_overlay_add_toast(AdwToastOverlay *overlay, AdwToast *toast)
+{
+	adw_toast_overlay_add_toast(overlay, g_object_ref(toast));
+}
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ToastOverlay, setChild, AdwToastOverlay, adw_toast_overlay_set_child)
+GTK4_METHOD_SET_OBJECT(Adw_ToastOverlay, addToast, AdwToastOverlay, php_gtk4_toast_overlay_add_toast,
+	adw_toast_ce, AdwToast)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_toast_overlay_add_toast, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, toast, Adw\\Toast, 0)
+ZEND_END_ARG_INFO()
+
+static const zend_function_entry adw_toast_overlay_methods[] = {
+	PHP_ME(Adw_ToastOverlay, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToastOverlay, addToast, arginfo_adw_toast_overlay_add_toast, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\PreferencesPage */
+
+GTK4_METHOD_SET_OBJECT(Adw_PreferencesPage, add, AdwPreferencesPage, adw_preferences_page_add,
+	adw_preferences_group_ce, AdwPreferencesGroup)
+GTK4_METHOD_SET_STRING(Adw_PreferencesPage, setTitle, AdwPreferencesPage, adw_preferences_page_set_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_PreferencesPage, setIconName, AdwPreferencesPage,
+	adw_preferences_page_set_icon_name)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_page_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, group, Adw\\PreferencesGroup, 0)
+ZEND_END_ARG_INFO()
+
+static const zend_function_entry adw_preferences_page_methods[] = {
+	PHP_ME(Adw_PreferencesPage, add, arginfo_adw_preferences_page_add, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesPage, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesPage, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\PreferencesGroup */
+
+GTK4_METHOD_SET_WIDGET(Adw_PreferencesGroup, add, AdwPreferencesGroup, adw_preferences_group_add)
+GTK4_METHOD_SET_WIDGET(Adw_PreferencesGroup, remove, AdwPreferencesGroup, adw_preferences_group_remove)
+GTK4_METHOD_SET_STRING(Adw_PreferencesGroup, setTitle, AdwPreferencesGroup, adw_preferences_group_set_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_PreferencesGroup, setDescription, AdwPreferencesGroup,
+	adw_preferences_group_set_description)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_PreferencesGroup, setHeaderSuffix, AdwPreferencesGroup,
+	adw_preferences_group_set_header_suffix)
+
+static const zend_function_entry adw_preferences_group_methods[] = {
+	PHP_ME(Adw_PreferencesGroup, add, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesGroup, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesGroup, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesGroup, setDescription, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesGroup, setHeaderSuffix, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\PreferencesRow */
+
+GTK4_METHOD_SET_STRING(Adw_PreferencesRow, setTitle, AdwPreferencesRow, adw_preferences_row_set_title)
+GTK4_METHOD_GET_STRING(Adw_PreferencesRow, getTitle, AdwPreferencesRow, adw_preferences_row_get_title)
+
+static const zend_function_entry adw_preferences_row_methods[] = {
+	PHP_ME(Adw_PreferencesRow, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesRow, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ActionRow */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ActionRow, setSubtitle, AdwActionRow, adw_action_row_set_subtitle)
+GTK4_METHOD_SET_WIDGET(Adw_ActionRow, addPrefix, AdwActionRow, adw_action_row_add_prefix)
+GTK4_METHOD_SET_WIDGET(Adw_ActionRow, addSuffix, AdwActionRow, adw_action_row_add_suffix)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ActionRow, setActivatableWidget, AdwActionRow,
+	adw_action_row_set_activatable_widget)
+
+static const zend_function_entry adw_action_row_methods[] = {
+	PHP_ME(Adw_ActionRow, setSubtitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ActionRow, addPrefix, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ActionRow, addSuffix, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ActionRow, setActivatableWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\SwitchRow */
+
+GTK4_METHOD_SET_BOOL(Adw_SwitchRow, setActive, AdwSwitchRow, adw_switch_row_set_active)
+GTK4_METHOD_GET_BOOL(Adw_SwitchRow, getActive, AdwSwitchRow, adw_switch_row_get_active)
+
+static const zend_function_entry adw_switch_row_methods[] = {
+	PHP_ME(Adw_SwitchRow, setActive, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SwitchRow, getActive, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\EntryRow */
+
+GTK4_METHOD_GET_STRING(Adw_EntryRow, getText, GtkWidget, php_gtk4_editable_get_text)
+GTK4_METHOD_SET_STRING(Adw_EntryRow, setText, GtkWidget, php_gtk4_editable_set_text)
+GTK4_METHOD_SET_BOOL(Adw_EntryRow, setShowApplyButton, AdwEntryRow, adw_entry_row_set_show_apply_button)
+
+static const zend_function_entry adw_entry_row_methods[] = {
+	PHP_ME(Adw_EntryRow, getText, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_EntryRow, setText, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_EntryRow, setShowApplyButton, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\StyleManager */
+
+PHP_METHOD(Adw_StyleManager, __construct)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	zend_throw_error(NULL, "Use Adw\\StyleManager::getDefault() instead");
+}
+
+PHP_METHOD(Adw_StyleManager, getDefault)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_style_manager_get_default()));
+}
+
+GTK4_METHOD_SET_LONG(Adw_StyleManager, setColorScheme, AdwStyleManager, adw_style_manager_set_color_scheme)
+GTK4_METHOD_GET_LONG(Adw_StyleManager, getColorScheme, AdwStyleManager, adw_style_manager_get_color_scheme)
+GTK4_METHOD_GET_BOOL(Adw_StyleManager, isDark, AdwStyleManager, adw_style_manager_get_dark)
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_adw_style_manager___construct, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+static const zend_function_entry adw_style_manager_methods[] = {
+	PHP_ME(Adw_StyleManager, __construct, arginfo_adw_style_manager___construct, ZEND_ACC_PRIVATE)
+	PHP_ME(Adw_StyleManager, getDefault, arginfo_adw_get_style_manager, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_StyleManager, setColorScheme, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_StyleManager, getColorScheme, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_StyleManager, isDark, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+void php_gtk4_adw_minit(void)
+{
+	zend_class_entry *preferences_row_ce, *action_row_ce;
+
+	php_gtk4_register_class("Adw\\Application", gtk4_application_ce,
+		ADW_TYPE_APPLICATION, adw_application_methods);
+	php_gtk4_register_class("Adw\\Window", gtk4_window_ce, ADW_TYPE_WINDOW, adw_window_methods);
+	php_gtk4_register_class("Adw\\ApplicationWindow", gtk4_application_window_ce,
+		ADW_TYPE_APPLICATION_WINDOW, adw_application_window_methods);
+
+	php_gtk4_register_class("Adw\\HeaderBar", gtk4_widget_ce, ADW_TYPE_HEADER_BAR, adw_header_bar_methods);
+	php_gtk4_register_class("Adw\\ToolbarView", gtk4_widget_ce,
+		ADW_TYPE_TOOLBAR_VIEW, adw_toolbar_view_methods);
+	php_gtk4_register_class("Adw\\StatusPage", gtk4_widget_ce, ADW_TYPE_STATUS_PAGE, adw_status_page_methods);
+	php_gtk4_register_class("Adw\\Clamp", gtk4_widget_ce, ADW_TYPE_CLAMP, adw_clamp_methods);
+
+	adw_toast_ce = php_gtk4_register_class("Adw\\Toast", gtk4_object_ce, ADW_TYPE_TOAST, adw_toast_methods);
+	php_gtk4_register_class("Adw\\ToastOverlay", gtk4_widget_ce,
+		ADW_TYPE_TOAST_OVERLAY, adw_toast_overlay_methods);
+
+	php_gtk4_register_class("Adw\\PreferencesPage", gtk4_widget_ce,
+		ADW_TYPE_PREFERENCES_PAGE, adw_preferences_page_methods);
+	adw_preferences_group_ce = php_gtk4_register_class("Adw\\PreferencesGroup", gtk4_widget_ce,
+		ADW_TYPE_PREFERENCES_GROUP, adw_preferences_group_methods);
+	preferences_row_ce = php_gtk4_register_class("Adw\\PreferencesRow", gtk4_list_box_row_ce,
+		ADW_TYPE_PREFERENCES_ROW, adw_preferences_row_methods);
+	action_row_ce = php_gtk4_register_class("Adw\\ActionRow", preferences_row_ce,
+		ADW_TYPE_ACTION_ROW, adw_action_row_methods);
+	php_gtk4_register_class("Adw\\SwitchRow", action_row_ce, ADW_TYPE_SWITCH_ROW, adw_switch_row_methods);
+	php_gtk4_register_class("Adw\\EntryRow", preferences_row_ce, ADW_TYPE_ENTRY_ROW, adw_entry_row_methods);
+
+	php_gtk4_register_class("Adw\\StyleManager", gtk4_object_ce,
+		ADW_TYPE_STYLE_MANAGER, adw_style_manager_methods);
+}
