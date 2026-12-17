@@ -1,0 +1,25 @@
+{
+  "name": "chernegasergiy/php-gtk4",
+  "description": "Native GTK 4 and libadwaita bindings for PHP, written in C without FFI",
+  "type": "php-ext",
+  "license": "MIT",
+  "keywords": ["gtk", "gtk4", "libadwaita", "gnome", "gui", "desktop", "extension"],
+  "authors": [
+    {
+      "name": "Serhii Cherneha",
+      "email": "chernegasergiy3@gmail.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.1"
+  },
+  "php-ext": {
+    "extension-name": "gtk4",
+    "configure-options": [
+      {
+        "name": "with-gtk4",
+        "description": "Include GTK 4 and libadwaita support"
+      }
+    ]
+  }
+}
