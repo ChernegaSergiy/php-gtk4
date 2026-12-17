@@ -30,7 +30,15 @@ On Fedora:
 sudo dnf install php-devel gtk4-devel libadwaita-devel pkgconf-pkg-config gcc make
 ```
 
-## Building
+## Installing with PIE
+
+With [PIE](https://github.com/php/pie) and the system libraries above:
+
+```sh
+pie install chernegasergiy/php-gtk4
+```
+
+## Building from source
 
 ```sh
 phpize
