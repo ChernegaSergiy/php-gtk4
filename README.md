@@ -153,6 +153,19 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`.
 Applications initialize GTK themselves, so `init()` is only needed to create
 widgets without an application, for example in tests.
 
+## Testing
+
+Tests that create widgets need a display. On a headless machine, run them
+under Xvfb and a private D-Bus session:
+
+```sh
+make
+GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- \
+  make test NO_INTERACTION=1 TESTS="--show-diff tests"
+```
+
+Tests that need a display are skipped when none is available.
+
 ## License
 
 Released under the [MIT License](LICENSE).
