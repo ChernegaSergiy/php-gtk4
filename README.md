@@ -48,6 +48,108 @@ Check that it loads:
 php -m | grep gtk4
 ```
 
+## Usage
+
+```php
+<?php
+
+$app = new Adw\Application('com.example.Hello');
+
+$app->connect('activate', function (Adw\Application $app): void {
+    $button = new Gtk\Button('Click me');
+    $button->setHalign(Gtk\Align::CENTER);
+    $button->setValign(Gtk\Align::CENTER);
+    $button->connect('clicked', fn (Gtk\Button $b) => $b->setLabel('Clicked!'));
+
+    $view = new Adw\ToolbarView();
+    $view->addTopBar(new Adw\HeaderBar());
+    $view->setContent($button);
+
+    $window = new Adw\ApplicationWindow($app);
+    $window->setTitle('Hello');
+    $window->setDefaultSize(400, 300);
+    $window->setContent($view);
+    $window->present();
+});
+
+exit($app->run());
+```
+
+More complete programs live in [`examples/`](examples):
+
+- [`hello.php`](examples/hello.php): status page, button and toasts
+- [`preferences.php`](examples/preferences.php): preference rows, a PHP
+  subclass of a widget and dark mode switching
+
+### Signals
+
+`connect()` accepts any signal the object has, including detailed ones such as
+`notify::title`. The handler receives the emitting object first, then the
+signal parameters, then any extra arguments given to `connect()`. Its return
+value becomes the signal's return value, so returning `true` from a
+`close-request` handler keeps the window open.
+
+```php
+$id = $window->connect('close-request', fn () => !confirmClose());
+$window->disconnect($id);
+```
+
+An exception thrown inside a handler stops the main loop and is rethrown from
+`Application::run()`.
+
+### Properties
+
+Every GObject property is available by name, with either dashes or
+underscores:
+
+```php
+$label = new Gtk\Label('Hi');
+$label->set('use-markup', true);
+$label->label = '<b>Bold</b>';
+echo $label->get('label');
+
+$window = new Gtk\Window(['title' => 'Built from properties', 'default_width' => 640]);
+```
+
+### Subclassing
+
+PHP classes can extend any widget. Call `parent::__construct()` before using
+the object:
+
+```php
+final class Counter extends Gtk\Button
+{
+    private int $count = 0;
+
+    public function __construct()
+    {
+        parent::__construct('0');
+        $this->connect('clicked', fn () => $this->setLabel((string) ++$this->count));
+    }
+}
+```
+
+A PHP wrapper lives as long as PHP references it. GTK keeps the widget itself
+alive, so a widget fetched again later (for example through `getParent()`)
+may come back as a new wrapper without the subclass's PHP state. Keep a
+reference to subclass instances you need, or capture `$this` in a signal
+handler as above.
+
+### Supported classes
+
+| Namespace | Classes |
+| --- | --- |
+| `G` | `Object` |
+| `Gio` | `Application`, `ApplicationFlags` |
+| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image` |
+| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification` |
+| `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
+| `Adw` enums | `ColorScheme`, `ToolbarStyle` |
+
+Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`.
+Applications initialize GTK themselves, so `init()` is only needed to create
+widgets without an application, for example in tests.
+
 ## License
 
 Released under the [MIT License](LICENSE).
