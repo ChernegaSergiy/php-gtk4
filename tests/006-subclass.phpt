@@ -32,8 +32,8 @@ final class Broken extends Gtk\Label
 }
 
 $counter = new Counter('first');
-$counter->activate();
-$counter->activate();
+$counter->emit('clicked');
+$counter->emit('clicked');
 var_dump($counter->count, $counter->getLabel(), $counter->getTypeName());
 
 $box = new Gtk\Box();

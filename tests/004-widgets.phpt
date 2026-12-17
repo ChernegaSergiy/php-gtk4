@@ -36,7 +36,8 @@ $button->connect('clicked', function (Gtk\Button $b) use (&$clicked) {
     $clicked++;
     $b->setLabel("Pressed $clicked");
 });
-var_dump($button->activate(), $button->activate());
+var_dump($button->emit('clicked'));
+$button->emit('clicked');
 var_dump($clicked, $button->getLabel());
 
 // Adwaita rows are list box rows, so GTK does not wrap them in another row.
@@ -51,6 +52,15 @@ $window = new Gtk\Window(['title' => 'From properties', 'default_width' => 320])
 var_dump($window->getTitle(), $window->default_width);
 $window->setChild($box);
 var_dump($box->getParent() === $window);
+
+// The handler's return value becomes the signal's return value.
+$window->connect('close-request', fn () => true);
+var_dump($window->emit('close-request'));
+try {
+    $window->emit('close-request', 'extra');
+} catch (ArgumentCountError $e) {
+    echo $e->getMessage(), "\n";
+}
 $window->destroy();
 
 $manager = Adw\StyleManager::getDefault();
@@ -77,8 +87,7 @@ string(5) "Press"
 string(5) "typed"
 bool(true)
 bool(false)
-bool(true)
-bool(true)
+NULL
 int(2)
 string(9) "Pressed 2"
 string(11) "Gtk\ListBox"
@@ -87,6 +96,8 @@ int(0)
 string(15) "From properties"
 int(320)
 bool(true)
+bool(true)
+Signal GtkWindow::close-request expects 0 argument(s), 1 given
 bool(true)
 Call to private Adw\StyleManager::__construct() from global scope
 Cannot instantiate abstract GType GtkWidget
