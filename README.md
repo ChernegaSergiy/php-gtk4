@@ -105,6 +105,13 @@ $id = $window->connect('close-request', fn () => !confirmClose());
 $window->disconnect($id);
 ```
 
+`emit()` emits a signal synchronously and returns what the handlers returned:
+
+```php
+$button->emit('clicked');
+$keepOpen = $window->emit('close-request');
+```
+
 An exception thrown inside a handler stops the main loop and is rethrown from
 `Application::run()`.
 
