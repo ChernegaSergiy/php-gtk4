@@ -155,7 +155,7 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | --- | --- |
 | `G` | `Object` |
 | `Gio` | `Application`, `ApplicationFlags` |
-| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image` |
+| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
 | `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
@@ -184,6 +184,22 @@ $view->add(new Adw\NavigationPage(['title' => 'Details', 'tag' => 'details', 'ch
 $open->connect('clicked', fn () => $view->pushByTag('details'));
 $back->connect('clicked', fn () => $view->pop());
 $window->setContent($view);
+```
+
+### Responsive controls
+
+Set the minimum window size before attaching a breakpoint. Properties are restored when its condition stops matching.
+
+```php
+$window->setSizeRequest(360, 320);
+$small = new Adw\Breakpoint('max-width: 760px');
+$small->addSetter($split, 'collapsed', true);
+$window->addBreakpoint($small);
+
+$range = new Gtk\Adjustment(['upper' => 100, 'step-increment' => 1]);
+$scale = new Gtk\Scale(['adjustment' => $range]);
+$scale->setDrawValue(false);
+$scale->connect('value-changed', fn ($slider) => print($slider->getValue()));
 ```
 
 ### Working with pages
