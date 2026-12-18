@@ -282,7 +282,11 @@ PHP_METHOD(Gtk_FlowBox, getChildAtIndex)
 		Z_PARAM_LONG(index)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(GtkFlowBox, self);
-	php_gtk4_object_wrap(return_value, (GObject *) gtk_flow_box_get_child_at_index(self, index));
+	if (index < G_MININT || index > G_MAXINT) {
+		zend_value_error("Invalid child index");
+		RETURN_THROWS();
+	}
+	php_gtk4_object_wrap(return_value, (GObject *) gtk_flow_box_get_child_at_index(self, (int) index));
 }
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_flow_select, 0, 1, IS_VOID, 0)
