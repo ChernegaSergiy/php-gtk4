@@ -102,7 +102,15 @@ GTK4_METHOD_GET_OBJECT(Gtk_ListBox, getSelectedRow, GtkListBox, gtk_list_box_get
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_gtk_list_box_get_selected_row, 0, 0, Gtk\\ListBoxRow, 1)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_list_box_select_row, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, row, Gtk\\ListBoxRow, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Gtk_ListBox, selectRow, GtkListBox, gtk_list_box_select_row,
+	gtk4_list_box_row_ce, GtkListBoxRow)
+
 static const zend_function_entry gtk_list_box_methods[] = {
+	PHP_ME(Gtk_ListBox, selectRow, arginfo_gtk_list_box_select_row, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ListBox, append, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ListBox, prepend, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ListBox, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)

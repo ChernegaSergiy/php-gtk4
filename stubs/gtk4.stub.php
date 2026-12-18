@@ -196,6 +196,7 @@ namespace Gtk {
         public function remove(Widget $widget): void {}
         /** @param SelectionMode::* $value */
         public function setSelectionMode(int $value): void {}
+        public function selectRow(?ListBoxRow $row): void {}
         public function getSelectedRow(): ?ListBoxRow {}
     }
 
@@ -399,13 +400,21 @@ namespace Adw {
         public function getStyleManager(): StyleManager {}
     }
 
+    class Breakpoint extends \G\Object
+    {
+        public function __construct(string $condition) {}
+        public function addSetter(\G\Object $target, string $property, mixed $value): void {}
+    }
+
     class Window extends \Gtk\Window
     {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
     }
 
     class ApplicationWindow extends \Gtk\ApplicationWindow
     {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
     }
 
@@ -633,6 +642,7 @@ namespace Adw {
     /** @since libadwaita 1.5 */
     class Dialog extends \Gtk\Widget
     {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setChild(?\Gtk\Widget $widget): void {}
         public function getChild(): ?\Gtk\Widget {}
         public function setTitle(string $value): void {}
