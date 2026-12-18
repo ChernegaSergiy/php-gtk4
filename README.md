@@ -3,11 +3,9 @@
 [![CI](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml/badge.svg)](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml)
 [![License](https://img.shields.io/packagist/l/chernegasergiy/php-gtk4.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/php-gtk4)
 
-Native PHP extension for building desktop applications with
-[GTK 4](https://gtk.org) and [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/).
+Native PHP extension for building desktop applications with [GTK 4](https://gtk.org) and [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/).
 
-The extension is written in C on top of the Zend API, so it needs no FFI and
-works with a stock `php` binary.
+The extension is written in C on top of the Zend API, so it needs no FFI and works with a stock `php` binary.
 
 > **Status:** early development. The API may change between releases.
 
@@ -89,16 +87,11 @@ exit($app->run());
 More complete programs live in [`examples/`](examples):
 
 - [`hello.php`](examples/hello.php): status page, button and toasts
-- [`preferences.php`](examples/preferences.php): preference rows, a PHP
-  subclass of a widget and dark mode switching
+- [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
 
 ### Signals
 
-`connect()` accepts any signal the object has, including detailed ones such as
-`notify::title`. The handler receives the emitting object first, then the
-signal parameters, then any extra arguments given to `connect()`. Its return
-value becomes the signal's return value, so returning `true` from a
-`close-request` handler keeps the window open.
+`connect()` accepts any signal the object has, including detailed ones such as `notify::title`. The handler receives the emitting object first, then the signal parameters, then any extra arguments given to `connect()`. Its return value becomes the signal's return value, so returning `true` from a `close-request` handler keeps the window open.
 
 ```php
 $id = $window->connect('close-request', fn () => !confirmClose());
@@ -112,13 +105,11 @@ $button->emit('clicked');
 $keepOpen = $window->emit('close-request');
 ```
 
-An exception thrown inside a handler stops the main loop and is rethrown from
-`Application::run()`.
+An exception thrown inside a handler stops the main loop and is rethrown from `Application::run()`.
 
 ### Properties
 
-Every GObject property is available by name, with either dashes or
-underscores:
+Every GObject property is available by name, with either dashes or underscores:
 
 ```php
 $label = new Gtk\Label('Hi');
@@ -131,8 +122,7 @@ $window = new Gtk\Window(['title' => 'Built from properties', 'default_width' =>
 
 ### Subclassing
 
-PHP classes can extend any widget. Call `parent::__construct()` before using
-the object:
+PHP classes can extend any widget. Call `parent::__construct()` before using the object:
 
 ```php
 final class Counter extends Gtk\Button
@@ -147,11 +137,7 @@ final class Counter extends Gtk\Button
 }
 ```
 
-A PHP wrapper lives as long as PHP references it. GTK keeps the widget itself
-alive, so a widget fetched again later (for example through `getParent()`)
-may come back as a new wrapper without the subclass's PHP state. Keep a
-reference to subclass instances you need, or capture `$this` in a signal
-handler as above.
+A PHP wrapper lives as long as PHP references it. GTK keeps the widget itself alive, so a widget fetched again later (for example through `getParent()`) may come back as a new wrapper without the subclass's PHP state. Keep a reference to subclass instances you need, or capture `$this` in a signal handler as above.
 
 ### Supported classes
 
@@ -164,14 +150,11 @@ handler as above.
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
 
-Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`.
-Applications initialize GTK themselves, so `init()` is only needed to create
-widgets without an application, for example in tests.
+Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applications initialize GTK themselves, so `init()` is only needed to create widgets without an application, for example in tests.
 
 ## Testing
 
-Tests that create widgets need a display. On a headless machine, run them
-under Xvfb and a private D-Bus session:
+Tests that create widgets need a display. On a headless machine, run them under Xvfb and a private D-Bus session:
 
 ```sh
 make
