@@ -1790,7 +1790,58 @@ GTK4_METHOD_GET_BOOL(Adw_ExpanderRow, getExpanded, AdwExpanderRow, adw_expander_
 GTK4_METHOD_SET_BOOL(Adw_ExpanderRow, setEnableExpansion, AdwExpanderRow, adw_expander_row_set_enable_expansion)
 GTK4_METHOD_SET_BOOL(Adw_ExpanderRow, setShowEnableSwitch, AdwExpanderRow, adw_expander_row_set_show_enable_switch)
 
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ExpanderRow, getSubtitle, AdwExpanderRow, adw_expander_row_get_subtitle)
+GTK4_METHOD_GET_BOOL(Adw_ExpanderRow, getEnableExpansion, AdwExpanderRow, adw_expander_row_get_enable_expansion)
+GTK4_METHOD_GET_BOOL(Adw_ExpanderRow, getShowEnableSwitch, AdwExpanderRow, adw_expander_row_get_show_enable_switch)
+GTK4_METHOD_GET_LONG(Adw_ExpanderRow, getTitleLines, AdwExpanderRow, adw_expander_row_get_title_lines)
+GTK4_METHOD_GET_LONG(Adw_ExpanderRow, getSubtitleLines, AdwExpanderRow, adw_expander_row_get_subtitle_lines)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_expander_row_set_title_lines, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ExpanderRow, setTitleLines)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwExpanderRow, self);
+	if (value < 0 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_expander_row_set_title_lines(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_expander_row_set_subtitle_lines, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ExpanderRow, setSubtitleLines)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwExpanderRow, self);
+	if (value < 0 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_expander_row_set_subtitle_lines(self, value);
+}
+
+
 static const zend_function_entry adw_expander_row_methods[] = {
+	PHP_ME(Adw_ExpanderRow, setSubtitleLines, arginfo_adw_expander_row_set_subtitle_lines, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setTitleLines, arginfo_adw_expander_row_set_title_lines, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getSubtitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getEnableExpansion, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getShowEnableSwitch, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getTitleLines, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getSubtitleLines, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, addRow, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, addPrefix, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
@@ -1844,7 +1895,11 @@ PHP_METHOD(Adw_SpinRow, setRange)
 		Z_PARAM_DOUBLE(min)
 		Z_PARAM_DOUBLE(max)
 	ZEND_PARSE_PARAMETERS_END();
-	if (min > max) {
+	if (!zend_finite(min)) {
+		zend_argument_value_error(1, "must be finite");
+		RETURN_THROWS();
+	}
+	if (!zend_finite(max) || min > max) {
 		zend_argument_value_error(2, "must be greater than or equal to $min");
 		RETURN_THROWS();
 	}
@@ -1852,11 +1907,8 @@ PHP_METHOD(Adw_SpinRow, setRange)
 	adw_spin_row_set_range(self, min, max);
 }
 
-GTK4_METHOD_SET_DOUBLE(Adw_SpinRow, setValue, AdwSpinRow, adw_spin_row_set_value)
-GTK4_METHOD_SET_LONG(Adw_SpinRow, setDigits, AdwSpinRow, adw_spin_row_set_digits)
 GTK4_METHOD_SET_BOOL(Adw_SpinRow, setNumeric, AdwSpinRow, adw_spin_row_set_numeric)
 GTK4_METHOD_SET_BOOL(Adw_SpinRow, setWrap, AdwSpinRow, adw_spin_row_set_wrap)
-GTK4_METHOD_SET_DOUBLE(Adw_SpinRow, setClimbRate, AdwSpinRow, adw_spin_row_set_climb_rate)
 GTK4_METHOD_VOID(Adw_SpinRow, update, AdwSpinRow, adw_spin_row_update)
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_step_increment, 0, 1, IS_VOID, 0)
@@ -1869,7 +1921,7 @@ PHP_METHOD(Adw_SpinRow, setStepIncrement)
 	ZEND_PARSE_PARAMETERS_START(1, 1)
 		Z_PARAM_DOUBLE(step)
 	ZEND_PARSE_PARAMETERS_END();
-	if (!(step > 0)) {
+	if (!zend_finite(step) || step <= 0) {
 		zend_argument_value_error(1, "must be positive");
 		RETURN_THROWS();
 	}
@@ -1877,13 +1929,127 @@ PHP_METHOD(Adw_SpinRow, setStepIncrement)
 	gtk_adjustment_set_step_increment(adw_spin_row_get_adjustment(self), step);
 }
 
+GTK4_METHOD_GET_LONG(Adw_SpinRow, getDigits, AdwSpinRow, adw_spin_row_get_digits)
+GTK4_METHOD_GET_BOOL(Adw_SpinRow, getNumeric, AdwSpinRow, adw_spin_row_get_numeric)
+GTK4_METHOD_GET_BOOL(Adw_SpinRow, getWrap, AdwSpinRow, adw_spin_row_get_wrap)
+GTK4_METHOD_GET_BOOL(Adw_SpinRow, getSnapToTicks, AdwSpinRow, adw_spin_row_get_snap_to_ticks)
+GTK4_METHOD_SET_BOOL(Adw_SpinRow, setSnapToTicks, AdwSpinRow, adw_spin_row_set_snap_to_ticks)
+GTK4_METHOD_GET_LONG(Adw_SpinRow, getUpdatePolicy, AdwSpinRow, adw_spin_row_get_update_policy)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_digits, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setDigits)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSpinRow, self);
+	if (value < 0 || value > 20) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_spin_row_set_digits(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_climb_rate, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setClimbRate)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSpinRow, self);
+	if (!zend_finite(value) || value < 0) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_spin_row_set_climb_rate(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_value, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setValue)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSpinRow, self);
+	if (!zend_finite(value)) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_spin_row_set_value(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_update_policy, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setUpdatePolicy)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSpinRow, self);
+	if (value != GTK_UPDATE_ALWAYS && value != GTK_UPDATE_IF_VALID) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_spin_row_set_update_policy(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_climb_rate, 0, 0, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, getClimbRate)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSpinRow, self);
+	RETURN_DOUBLE(adw_spin_row_get_climb_rate(self));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_step_increment, 0, 0, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, getStepIncrement)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSpinRow, self);
+	RETURN_DOUBLE(gtk_adjustment_get_step_increment(adw_spin_row_get_adjustment(self)));
+}
+
+
 static const zend_function_entry adw_spin_row_methods[] = {
+	PHP_ME(Adw_SpinRow, getStepIncrement, arginfo_adw_spin_row_get_step_increment, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getClimbRate, arginfo_adw_spin_row_get_climb_rate, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setUpdatePolicy, arginfo_adw_spin_row_set_update_policy, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setValue, arginfo_adw_spin_row_set_value, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setClimbRate, arginfo_adw_spin_row_set_climb_rate, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setDigits, arginfo_adw_spin_row_set_digits, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getDigits, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getNumeric, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getWrap, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getSnapToTicks, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setSnapToTicks, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getUpdatePolicy, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setStepIncrement, arginfo_adw_spin_row_set_step_increment, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setValue, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setDigits, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setNumeric, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setWrap, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setClimbRate, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, update, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getValue, arginfo_adw_spin_row_get_value, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setRange, arginfo_adw_spin_row_set_range, ZEND_ACC_PUBLIC)
@@ -1915,7 +2081,10 @@ GTK4_METHOD_SET_BOOL(Adw_Banner, setRevealed, AdwBanner, adw_banner_set_revealed
 GTK4_METHOD_GET_BOOL(Adw_Banner, getRevealed, AdwBanner, adw_banner_get_revealed)
 GTK4_METHOD_SET_BOOL(Adw_Banner, setUseMarkup, AdwBanner, adw_banner_set_use_markup)
 
+GTK4_METHOD_GET_BOOL(Adw_Banner, getUseMarkup, AdwBanner, adw_banner_get_use_markup)
+
 static const zend_function_entry adw_banner_methods[] = {
+	PHP_ME(Adw_Banner, getUseMarkup, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Banner, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Banner, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Banner, setButtonLabel, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)

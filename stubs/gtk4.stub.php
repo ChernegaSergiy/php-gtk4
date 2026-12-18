@@ -656,6 +656,13 @@ namespace Adw {
         public function getExpanded(): bool {}
         public function setEnableExpansion(bool $value): void {}
         public function setShowEnableSwitch(bool $value): void {}
+        public function getSubtitle(): ?string {}
+        public function getEnableExpansion(): bool {}
+        public function getShowEnableSwitch(): bool {}
+        public function getTitleLines(): int {}
+        public function getSubtitleLines(): int {}
+        public function setTitleLines(int $value): void {}
+        public function setSubtitleLines(int $value): void {}
     }
 
     /** @since libadwaita 1.6 */
@@ -670,14 +677,23 @@ namespace Adw {
     class SpinRow extends ActionRow
     {
         public function setStepIncrement(float $step): void {}
-        public function setValue(float $value): void {}
-        public function setDigits(int $value): void {}
         public function setNumeric(bool $value): void {}
         public function setWrap(bool $value): void {}
-        public function setClimbRate(float $value): void {}
         public function update(): void {}
         public function getValue(): float {}
         public function setRange(float $min, float $max): void {}
+        public function getDigits(): int {}
+        public function getNumeric(): bool {}
+        public function getWrap(): bool {}
+        public function getSnapToTicks(): bool {}
+        public function setSnapToTicks(bool $value): void {}
+        public function getUpdatePolicy(): int {}
+        public function setDigits(int $value): void {}
+        public function setClimbRate(float $value): void {}
+        public function setValue(float $value): void {}
+        public function setUpdatePolicy(int $value): void {}
+        public function getClimbRate(): float {}
+        public function getStepIncrement(): float {}
     }
 
     class WindowTitle extends \Gtk\Widget
@@ -697,6 +713,7 @@ namespace Adw {
         public function setRevealed(bool $value): void {}
         public function getRevealed(): bool {}
         public function setUseMarkup(bool $value): void {}
+        public function getUseMarkup(): bool {}
     }
 
     /** @since libadwaita 1.6 */
