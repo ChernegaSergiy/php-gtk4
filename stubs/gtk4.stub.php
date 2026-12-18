@@ -469,6 +469,84 @@ namespace Gtk {
         public function isSelected(): bool {}
         public function changed(): void {}
     }
+
+    interface ContentFit
+    {
+        public const FILL = 0;
+        public const CONTAIN = 1;
+        public const COVER = 2;
+        public const SCALE_DOWN = 3;
+    }
+
+    interface PackType
+    {
+        public const START = 0;
+        public const END = 1;
+    }
+
+    interface SpinButtonUpdatePolicy
+    {
+        public const ALWAYS = 0;
+        public const IF_VALID = 1;
+    }
+
+    interface BaselinePosition
+    {
+        public const TOP = 0;
+        public const CENTER = 1;
+        public const BOTTOM = 2;
+    }
+
+    interface PositionType
+    {
+        public const LEFT = 0;
+        public const RIGHT = 1;
+        public const TOP = 2;
+        public const BOTTOM = 3;
+    }
+
+    interface ArrowType
+    {
+        public const UP = 0;
+        public const DOWN = 1;
+        public const LEFT = 2;
+        public const RIGHT = 3;
+        public const NONE = 4;
+    }
+
+    interface License
+    {
+        public const UNKNOWN = 0;
+        public const CUSTOM = 1;
+        public const GPL_2_0 = 2;
+        public const GPL_3_0 = 3;
+        public const LGPL_2_1 = 4;
+        public const LGPL_3_0 = 5;
+        public const BSD = 6;
+        public const MIT_X11 = 7;
+        public const ARTISTIC = 8;
+        public const GPL_2_0_ONLY = 9;
+        public const GPL_3_0_ONLY = 10;
+        public const LGPL_2_1_ONLY = 11;
+        public const LGPL_3_0_ONLY = 12;
+        public const AGPL_3_0 = 13;
+        public const AGPL_3_0_ONLY = 14;
+        public const BSD_3 = 15;
+        public const APACHE_2_0 = 16;
+        public const MPL_2_0 = 17;
+        public const ZERO_BSD = 18;
+    }
+}
+
+namespace Pango {
+
+    interface EllipsizeMode
+    {
+        public const NONE = 0;
+        public const START = 1;
+        public const MIDDLE = 2;
+        public const END = 3;
+    }
 }
 
 namespace Adw {
