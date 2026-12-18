@@ -417,4 +417,25 @@ namespace Adw {
         public function getVisiblePage(): ?NavigationPage {}
         public function setAnimateTransitions(bool $value): void {}
     }
+
+    class NavigationSplitView extends \Gtk\Widget
+    {
+        public function setSidebar(?NavigationPage $value): void {}
+        public function setContent(?NavigationPage $value): void {}
+        public function setCollapsed(bool $value): void {}
+        public function getCollapsed(): bool {}
+        public function setShowContent(bool $value): void {}
+        public function getShowContent(): bool {}
+    }
+
+    class OverlaySplitView extends \Gtk\Widget
+    {
+        public function setSidebar(?\Gtk\Widget $widget): void {}
+        public function setContent(?\Gtk\Widget $widget): void {}
+        public function setCollapsed(bool $value): void {}
+        public function getCollapsed(): bool {}
+        public function setShowSidebar(bool $value): void {}
+        public function getShowSidebar(): bool {}
+        public function setPinSidebar(bool $value): void {}
+    }
 }

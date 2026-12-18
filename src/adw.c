@@ -330,6 +330,52 @@ static const zend_function_entry adw_navigation_view_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\NavigationSplitView */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_sidebar, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_NavigationSplitView, setSidebar, AdwNavigationSplitView, adw_navigation_split_view_set_sidebar, adw_navigation_page_ce, AdwNavigationPage)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_content, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_NavigationSplitView, setContent, AdwNavigationSplitView, adw_navigation_split_view_set_content, adw_navigation_page_ce, AdwNavigationPage)
+GTK4_METHOD_SET_BOOL(Adw_NavigationSplitView, setCollapsed, AdwNavigationSplitView, adw_navigation_split_view_set_collapsed)
+GTK4_METHOD_GET_BOOL(Adw_NavigationSplitView, getCollapsed, AdwNavigationSplitView, adw_navigation_split_view_get_collapsed)
+GTK4_METHOD_SET_BOOL(Adw_NavigationSplitView, setShowContent, AdwNavigationSplitView, adw_navigation_split_view_set_show_content)
+GTK4_METHOD_GET_BOOL(Adw_NavigationSplitView, getShowContent, AdwNavigationSplitView, adw_navigation_split_view_get_show_content)
+
+static const zend_function_entry adw_navigation_split_view_methods[] = {
+	PHP_ME(Adw_NavigationSplitView, setSidebar, arginfo_adw_navigation_split_view_set_sidebar, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setContent, arginfo_adw_navigation_split_view_set_content, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setCollapsed, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, getCollapsed, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setShowContent, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, getShowContent, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\OverlaySplitView */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_OverlaySplitView, setSidebar, AdwOverlaySplitView, adw_overlay_split_view_set_sidebar)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_OverlaySplitView, setContent, AdwOverlaySplitView, adw_overlay_split_view_set_content)
+GTK4_METHOD_SET_BOOL(Adw_OverlaySplitView, setCollapsed, AdwOverlaySplitView, adw_overlay_split_view_set_collapsed)
+GTK4_METHOD_GET_BOOL(Adw_OverlaySplitView, getCollapsed, AdwOverlaySplitView, adw_overlay_split_view_get_collapsed)
+GTK4_METHOD_SET_BOOL(Adw_OverlaySplitView, setShowSidebar, AdwOverlaySplitView, adw_overlay_split_view_set_show_sidebar)
+GTK4_METHOD_GET_BOOL(Adw_OverlaySplitView, getShowSidebar, AdwOverlaySplitView, adw_overlay_split_view_get_show_sidebar)
+GTK4_METHOD_SET_BOOL(Adw_OverlaySplitView, setPinSidebar, AdwOverlaySplitView, adw_overlay_split_view_set_pin_sidebar)
+
+static const zend_function_entry adw_overlay_split_view_methods[] = {
+	PHP_ME(Adw_OverlaySplitView, setSidebar, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setCollapsed, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, getCollapsed, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setShowSidebar, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, getShowSidebar, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setPinSidebar, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -369,4 +415,10 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\NavigationView", gtk4_widget_ce,
 		ADW_TYPE_NAVIGATION_VIEW, adw_navigation_view_methods);
+
+	php_gtk4_register_class("Adw\\NavigationSplitView", gtk4_widget_ce,
+		ADW_TYPE_NAVIGATION_SPLIT_VIEW, adw_navigation_split_view_methods);
+
+	php_gtk4_register_class("Adw\\OverlaySplitView", gtk4_widget_ce,
+		ADW_TYPE_OVERLAY_SPLIT_VIEW, adw_overlay_split_view_methods);
 }
