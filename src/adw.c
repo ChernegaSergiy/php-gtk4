@@ -321,7 +321,174 @@ ZEND_END_ARG_INFO()
 GTK4_METHOD_GET_OBJECT(Adw_NavigationView, getVisiblePage, AdwNavigationView, adw_navigation_view_get_visible_page)
 GTK4_METHOD_SET_BOOL(Adw_NavigationView, setAnimateTransitions, AdwNavigationView, adw_navigation_view_set_animate_transitions)
 
+GTK4_METHOD_GET_BOOL(Adw_NavigationView, getAnimateTransitions, AdwNavigationView, adw_navigation_view_get_animate_transitions)
+GTK4_METHOD_GET_BOOL(Adw_NavigationView, getPopOnEscape, AdwNavigationView, adw_navigation_view_get_pop_on_escape)
+GTK4_METHOD_SET_BOOL(Adw_NavigationView, setPopOnEscape, AdwNavigationView, adw_navigation_view_set_pop_on_escape)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_navigation_view_find_page, 0, 1, Adw\\NavigationPage, 1)
+	ZEND_ARG_TYPE_INFO(0, tag, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, findPage)
+{
+	zend_string *tag;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(tag)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwNavigationView, self);
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_navigation_view_find_page(self, ZSTR_VAL(tag))));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_navigation_view_get_previous_page, 0, 1, Adw\\NavigationPage, 1)
+	ZEND_ARG_OBJ_INFO(0, page, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, getPreviousPage)
+{
+	zval *zpage;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zpage, adw_navigation_page_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwNavigationView, self);
+	GTK4_FETCH_ARG(AdwNavigationPage, page, zpage);
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_navigation_view_get_previous_page(self, page)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_pop_to_page, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, page, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, popToPage)
+{
+	zval *zpage;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zpage, adw_navigation_page_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwNavigationView, self);
+	GTK4_FETCH_ARG(AdwNavigationPage, page, zpage);
+	RETURN_BOOL(adw_navigation_view_pop_to_page(self, page));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_pop_to_tag, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_TYPE_INFO(0, tag, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, popToTag)
+{
+	zend_string *tag;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(tag)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwNavigationView, self);
+	RETURN_BOOL(adw_navigation_view_pop_to_tag(self, ZSTR_VAL(tag)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_get_navigation_stack, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, getNavigationStack)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwNavigationView, self);
+	GListModel *model = adw_navigation_view_get_navigation_stack(self);
+	guint count = g_list_model_get_n_items(model);
+	array_init_size(return_value, count);
+	for (guint i = 0; i < count; i++) {
+		GObject *page = g_list_model_get_item(model, i);
+		zval item;
+		php_gtk4_object_wrap(&item, page);
+		add_next_index_zval(return_value, &item);
+		g_object_unref(page);
+	}
+	g_object_unref(model);
+}
+
+
+static void php_adw_replace_stack(INTERNAL_FUNCTION_PARAMETERS, bool by_tag)
+{
+	HashTable *pages;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(pages)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwNavigationView, self);
+	uint32_t count = zend_hash_num_elements(pages);
+	if (count > G_MAXINT) {
+		zend_argument_value_error(1, "contains too many pages");
+		RETURN_THROWS();
+	}
+	AdwNavigationPage **list = safe_emalloc(count, sizeof(*list), 0);
+	GHashTable *seen = g_hash_table_new(g_direct_hash, g_direct_equal);
+	zval *item;
+	int i = 0;
+	ZEND_HASH_FOREACH_VAL(pages, item) {
+		ZVAL_DEREF(item);
+		AdwNavigationPage *page;
+		if (by_tag) {
+			if (Z_TYPE_P(item) != IS_STRING) {
+				zend_argument_type_error(1, "must contain only strings");
+				goto cleanup;
+			}
+			page = adw_navigation_view_find_page(self, Z_STRVAL_P(item));
+			if (!page) {
+				zend_argument_value_error(1, "contains an unknown page tag");
+				goto cleanup;
+			}
+		} else {
+			if (Z_TYPE_P(item) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(item), adw_navigation_page_ce)) {
+				zend_argument_type_error(1, "must contain only Adw\\NavigationPage objects");
+				goto cleanup;
+			}
+			page = (AdwNavigationPage *) php_gtk4_fetch(item);
+			if (!page) {
+				goto cleanup;
+			}
+		}
+		GtkWidget *parent = gtk_widget_get_parent(GTK_WIDGET(page));
+		if ((parent && parent != GTK_WIDGET(self)) || !g_hash_table_add(seen, page)) {
+			zend_argument_value_error(1, "contains a duplicate page or a page from another view");
+			goto cleanup;
+		}
+		list[i++] = page;
+	} ZEND_HASH_FOREACH_END();
+	adw_navigation_view_replace(self, list, i);
+cleanup:
+	g_hash_table_unref(seen);
+	efree(list);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_replace, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, pages, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, replace)
+{
+	php_adw_replace_stack(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_replace_with_tags, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, tags, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_NavigationView, replaceWithTags)
+{
+	php_adw_replace_stack(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
+}
+
 static const zend_function_entry adw_navigation_view_methods[] = {
+	PHP_ME(Adw_NavigationView, replaceWithTags, arginfo_adw_navigation_view_replace_with_tags, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, replace, arginfo_adw_navigation_view_replace, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, getNavigationStack, arginfo_adw_navigation_view_get_navigation_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, popToTag, arginfo_adw_navigation_view_pop_to_tag, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, popToPage, arginfo_adw_navigation_view_pop_to_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, getPreviousPage, arginfo_adw_navigation_view_get_previous_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, findPage, arginfo_adw_navigation_view_find_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, getAnimateTransitions, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, getPopOnEscape, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, setPopOnEscape, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationView, add, arginfo_adw_navigation_view_add, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationView, remove, arginfo_adw_navigation_view_remove, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationView, push, arginfo_adw_navigation_view_push, ZEND_ACC_PUBLIC)

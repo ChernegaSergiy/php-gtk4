@@ -416,6 +416,16 @@ namespace Adw {
         public function pop(): bool {}
         public function getVisiblePage(): ?NavigationPage {}
         public function setAnimateTransitions(bool $value): void {}
+        public function getAnimateTransitions(): bool {}
+        public function getPopOnEscape(): bool {}
+        public function setPopOnEscape(bool $value): void {}
+        public function findPage(string $tag): ?NavigationPage {}
+        public function getPreviousPage(NavigationPage $page): ?NavigationPage {}
+        public function popToPage(NavigationPage $page): bool {}
+        public function popToTag(string $tag): bool {}
+        public function getNavigationStack(): array {}
+        public function replace(array $pages): void {}
+        public function replaceWithTags(array $tags): void {}
     }
 
     class NavigationSplitView extends \Gtk\Widget
