@@ -314,6 +314,8 @@ namespace Gtk {
         public function setContentFit(int $value): void {}
         public function getContentFit(): int {}
         public function setAlternativeText(?string $value): void {}
+        public function getAlternativeText(): ?string {}
+        public function setResource(?string $value): void {}
     }
 
     class Adjustment extends \G\Object
@@ -344,6 +346,11 @@ namespace Gtk {
         public function getAdjustment(): Adjustment {}
         public function setValue(float $value): void {}
         public function getValue(): float {}
+        public function getValuePos(): int {}
+        public function setValuePos(int $value): void {}
+        public function getHasOrigin(): bool {}
+        public function setHasOrigin(bool $value): void {}
+        public function clearMarks(): void {}
     }
 
     class ProgressBar extends Widget
@@ -353,6 +360,14 @@ namespace Gtk {
         public function setShowText(bool $value): void {}
         public function setText(?string $value): void {}
         public function pulse(): void {}
+        public function getShowText(): bool {}
+        public function getText(): ?string {}
+        public function getPulseStep(): float {}
+        public function setPulseStep(float $value): void {}
+        public function getInverted(): bool {}
+        public function setInverted(bool $value): void {}
+        public function getEllipsize(): int {}
+        public function setEllipsize(int $value): void {}
     }
 
     class SearchEntry extends Widget
@@ -361,12 +376,17 @@ namespace Gtk {
         public function setText(string $value): void {}
         public function setSearchDelay(int $value): void {}
         public function getSearchDelay(): int {}
+        public function getKeyCaptureWidget(): ?Widget {}
+        public function setKeyCaptureWidget(?Widget $widget): void {}
+        public function getPlaceholderText(): ?string {}
+        public function setPlaceholderText(?string $value): void {}
     }
 
     class ToggleButton extends Button
     {
         public function getActive(): bool {}
         public function setActive(bool $value): void {}
+        public function setGroup(?ToggleButton $group): void {}
     }
 
     class Popover extends Widget
@@ -376,6 +396,17 @@ namespace Gtk {
         public function popup(): void {}
         public function popdown(): void {}
         public function setAutohide(bool $value): void {}
+        public function getAutohide(): bool {}
+        public function getCascadePopdown(): bool {}
+        public function setCascadePopdown(bool $value): void {}
+        public function getHasArrow(): bool {}
+        public function setHasArrow(bool $value): void {}
+        public function getMnemonicsVisible(): bool {}
+        public function setMnemonicsVisible(bool $value): void {}
+        public function getPosition(): int {}
+        public function setPosition(int $value): void {}
+        public function present(): void {}
+        public function setDefaultWidget(?Widget $widget): void {}
     }
 
     class MenuButton extends Widget
@@ -385,6 +416,22 @@ namespace Gtk {
         public function popup(): void {}
         public function popdown(): void {}
         public function setPopover(?Popover $value): void {}
+        public function getActive(): bool {}
+        public function setActive(bool $value): void {}
+        public function getAlwaysShowArrow(): bool {}
+        public function setAlwaysShowArrow(bool $value): void {}
+        public function getChild(): ?Widget {}
+        public function setChild(?Widget $widget): void {}
+        public function getDirection(): int {}
+        public function getHasFrame(): bool {}
+        public function setHasFrame(bool $value): void {}
+        public function getIconName(): ?string {}
+        public function getLabel(): ?string {}
+        public function getPrimary(): bool {}
+        public function setPrimary(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setUseUnderline(bool $value): void {}
+        public function getPopover(): ?Popover {}
     }
 }
 

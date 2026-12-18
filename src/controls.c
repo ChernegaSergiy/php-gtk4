@@ -159,7 +159,12 @@ GTK4_METHOD_SET_LONG(Gtk_Picture, setContentFit, GtkPicture, gtk_picture_set_con
 GTK4_METHOD_GET_LONG(Gtk_Picture, getContentFit, GtkPicture, gtk_picture_get_content_fit)
 GTK4_METHOD_SET_NULLABLE_STRING(Gtk_Picture, setAlternativeText, GtkPicture, gtk_picture_set_alternative_text)
 
+GTK4_METHOD_GET_NULLABLE_STRING(Gtk_Picture, getAlternativeText, GtkPicture, gtk_picture_get_alternative_text)
+GTK4_METHOD_SET_NULLABLE_STRING(Gtk_Picture, setResource, GtkPicture, gtk_picture_set_resource)
+
 static const zend_function_entry gtk_picture_methods[] = {
+	PHP_ME(Gtk_Picture, getAlternativeText, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, setResource, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Picture, setFilename, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Picture, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Picture, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -254,7 +259,18 @@ GTK4_METHOD_GET_BOOL(Gtk_Scale, getDrawValue, GtkScale, gtk_scale_get_draw_value
 GTK4_METHOD_SET_LONG(Gtk_Scale, setDigits, GtkScale, gtk_scale_set_digits)
 GTK4_METHOD_GET_LONG(Gtk_Scale, getDigits, GtkScale, gtk_scale_get_digits)
 
+GTK4_METHOD_GET_LONG(Gtk_Scale, getValuePos, GtkScale, gtk_scale_get_value_pos)
+GTK4_METHOD_SET_LONG(Gtk_Scale, setValuePos, GtkScale, gtk_scale_set_value_pos)
+GTK4_METHOD_GET_BOOL(Gtk_Scale, getHasOrigin, GtkScale, gtk_scale_get_has_origin)
+GTK4_METHOD_SET_BOOL(Gtk_Scale, setHasOrigin, GtkScale, gtk_scale_set_has_origin)
+GTK4_METHOD_VOID(Gtk_Scale, clearMarks, GtkScale, gtk_scale_clear_marks)
+
 static const zend_function_entry gtk_scale_methods[] = {
+	PHP_ME(Gtk_Scale, getValuePos, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Scale, setValuePos, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Scale, getHasOrigin, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Scale, setHasOrigin, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Scale, clearMarks, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Scale, setDrawValue, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Scale, getDrawValue, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Scale, setDigits, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
@@ -274,7 +290,24 @@ GTK4_METHOD_SET_BOOL(Gtk_ProgressBar, setShowText, GtkProgressBar, gtk_progress_
 GTK4_METHOD_SET_NULLABLE_STRING(Gtk_ProgressBar, setText, GtkProgressBar, gtk_progress_bar_set_text)
 GTK4_METHOD_VOID(Gtk_ProgressBar, pulse, GtkProgressBar, gtk_progress_bar_pulse)
 
+GTK4_METHOD_GET_BOOL(Gtk_ProgressBar, getShowText, GtkProgressBar, gtk_progress_bar_get_show_text)
+GTK4_METHOD_GET_NULLABLE_STRING(Gtk_ProgressBar, getText, GtkProgressBar, gtk_progress_bar_get_text)
+GTK4_METHOD_GET_DOUBLE(Gtk_ProgressBar, getPulseStep, GtkProgressBar, gtk_progress_bar_get_pulse_step)
+GTK4_METHOD_SET_DOUBLE(Gtk_ProgressBar, setPulseStep, GtkProgressBar, gtk_progress_bar_set_pulse_step)
+GTK4_METHOD_GET_BOOL(Gtk_ProgressBar, getInverted, GtkProgressBar, gtk_progress_bar_get_inverted)
+GTK4_METHOD_SET_BOOL(Gtk_ProgressBar, setInverted, GtkProgressBar, gtk_progress_bar_set_inverted)
+GTK4_METHOD_GET_LONG(Gtk_ProgressBar, getEllipsize, GtkProgressBar, gtk_progress_bar_get_ellipsize)
+GTK4_METHOD_SET_LONG(Gtk_ProgressBar, setEllipsize, GtkProgressBar, gtk_progress_bar_set_ellipsize)
+
 static const zend_function_entry gtk_progress_bar_methods[] = {
+	PHP_ME(Gtk_ProgressBar, getShowText, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, getText, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, getPulseStep, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, setPulseStep, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, getInverted, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, setInverted, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, getEllipsize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_ProgressBar, setEllipsize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ProgressBar, setFraction, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ProgressBar, getFraction, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ProgressBar, setShowText, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
@@ -290,7 +323,16 @@ GTK4_METHOD_SET_STRING(Gtk_SearchEntry, setText, GtkWidget, php_gtk4_editable_se
 GTK4_METHOD_SET_LONG(Gtk_SearchEntry, setSearchDelay, GtkSearchEntry, gtk_search_entry_set_search_delay)
 GTK4_METHOD_GET_LONG(Gtk_SearchEntry, getSearchDelay, GtkSearchEntry, gtk_search_entry_get_search_delay)
 
+GTK4_METHOD_GET_OBJECT(Gtk_SearchEntry, getKeyCaptureWidget, GtkSearchEntry, gtk_search_entry_get_key_capture_widget)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_SearchEntry, setKeyCaptureWidget, GtkSearchEntry, gtk_search_entry_set_key_capture_widget)
+GTK4_METHOD_GET_NULLABLE_STRING(Gtk_SearchEntry, getPlaceholderText, GtkSearchEntry, gtk_search_entry_get_placeholder_text)
+GTK4_METHOD_SET_NULLABLE_STRING(Gtk_SearchEntry, setPlaceholderText, GtkSearchEntry, gtk_search_entry_set_placeholder_text)
+
 static const zend_function_entry gtk_search_entry_methods[] = {
+	PHP_ME(Gtk_SearchEntry, getKeyCaptureWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_SearchEntry, setKeyCaptureWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_SearchEntry, getPlaceholderText, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_SearchEntry, setPlaceholderText, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_SearchEntry, getText, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_SearchEntry, setText, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_SearchEntry, setSearchDelay, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
@@ -303,7 +345,17 @@ static const zend_function_entry gtk_search_entry_methods[] = {
 GTK4_METHOD_GET_BOOL(Gtk_ToggleButton, getActive, GtkToggleButton, gtk_toggle_button_get_active)
 GTK4_METHOD_SET_BOOL(Gtk_ToggleButton, setActive, GtkToggleButton, gtk_toggle_button_set_active)
 
+static zend_class_entry *gtk_toggle_button_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_toggle_button_set_group, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, group, Gtk\\ToggleButton, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Gtk_ToggleButton, setGroup, GtkToggleButton,
+	gtk_toggle_button_set_group, gtk_toggle_button_ce, GtkToggleButton)
+
 static const zend_function_entry gtk_toggle_button_methods[] = {
+	PHP_ME(Gtk_ToggleButton, setGroup, arginfo_gtk_toggle_button_set_group, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ToggleButton, getActive, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_ToggleButton, setActive, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -319,7 +371,30 @@ GTK4_METHOD_VOID(Gtk_Popover, popup, GtkPopover, gtk_popover_popup)
 GTK4_METHOD_VOID(Gtk_Popover, popdown, GtkPopover, gtk_popover_popdown)
 GTK4_METHOD_SET_BOOL(Gtk_Popover, setAutohide, GtkPopover, gtk_popover_set_autohide)
 
+GTK4_METHOD_GET_BOOL(Gtk_Popover, getAutohide, GtkPopover, gtk_popover_get_autohide)
+GTK4_METHOD_GET_BOOL(Gtk_Popover, getCascadePopdown, GtkPopover, gtk_popover_get_cascade_popdown)
+GTK4_METHOD_SET_BOOL(Gtk_Popover, setCascadePopdown, GtkPopover, gtk_popover_set_cascade_popdown)
+GTK4_METHOD_GET_BOOL(Gtk_Popover, getHasArrow, GtkPopover, gtk_popover_get_has_arrow)
+GTK4_METHOD_SET_BOOL(Gtk_Popover, setHasArrow, GtkPopover, gtk_popover_set_has_arrow)
+GTK4_METHOD_GET_BOOL(Gtk_Popover, getMnemonicsVisible, GtkPopover, gtk_popover_get_mnemonics_visible)
+GTK4_METHOD_SET_BOOL(Gtk_Popover, setMnemonicsVisible, GtkPopover, gtk_popover_set_mnemonics_visible)
+GTK4_METHOD_GET_LONG(Gtk_Popover, getPosition, GtkPopover, gtk_popover_get_position)
+GTK4_METHOD_SET_LONG(Gtk_Popover, setPosition, GtkPopover, gtk_popover_set_position)
+GTK4_METHOD_VOID(Gtk_Popover, present, GtkPopover, gtk_popover_present)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_Popover, setDefaultWidget, GtkPopover, gtk_popover_set_default_widget)
+
 static const zend_function_entry gtk_popover_methods[] = {
+	PHP_ME(Gtk_Popover, getAutohide, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, getCascadePopdown, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, setCascadePopdown, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, getHasArrow, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, setHasArrow, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, getMnemonicsVisible, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, setMnemonicsVisible, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, getPosition, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, setPosition, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, present, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Popover, setDefaultWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Popover, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Popover, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Popover, popup, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
@@ -342,7 +417,44 @@ GTK4_METHOD_SET_STRING(Gtk_MenuButton, setLabel, GtkMenuButton, gtk_menu_button_
 GTK4_METHOD_VOID(Gtk_MenuButton, popup, GtkMenuButton, gtk_menu_button_popup)
 GTK4_METHOD_VOID(Gtk_MenuButton, popdown, GtkMenuButton, gtk_menu_button_popdown)
 
+GTK4_METHOD_GET_BOOL(Gtk_MenuButton, getActive, GtkMenuButton, gtk_menu_button_get_active)
+GTK4_METHOD_SET_BOOL(Gtk_MenuButton, setActive, GtkMenuButton, gtk_menu_button_set_active)
+GTK4_METHOD_GET_BOOL(Gtk_MenuButton, getAlwaysShowArrow, GtkMenuButton, gtk_menu_button_get_always_show_arrow)
+GTK4_METHOD_SET_BOOL(Gtk_MenuButton, setAlwaysShowArrow, GtkMenuButton, gtk_menu_button_set_always_show_arrow)
+GTK4_METHOD_GET_OBJECT(Gtk_MenuButton, getChild, GtkMenuButton, gtk_menu_button_get_child)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_MenuButton, setChild, GtkMenuButton, gtk_menu_button_set_child)
+GTK4_METHOD_GET_LONG(Gtk_MenuButton, getDirection, GtkMenuButton, gtk_menu_button_get_direction)
+GTK4_METHOD_GET_BOOL(Gtk_MenuButton, getHasFrame, GtkMenuButton, gtk_menu_button_get_has_frame)
+GTK4_METHOD_SET_BOOL(Gtk_MenuButton, setHasFrame, GtkMenuButton, gtk_menu_button_set_has_frame)
+GTK4_METHOD_GET_NULLABLE_STRING(Gtk_MenuButton, getIconName, GtkMenuButton, gtk_menu_button_get_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Gtk_MenuButton, getLabel, GtkMenuButton, gtk_menu_button_get_label)
+GTK4_METHOD_GET_BOOL(Gtk_MenuButton, getPrimary, GtkMenuButton, gtk_menu_button_get_primary)
+GTK4_METHOD_SET_BOOL(Gtk_MenuButton, setPrimary, GtkMenuButton, gtk_menu_button_set_primary)
+GTK4_METHOD_GET_BOOL(Gtk_MenuButton, getUseUnderline, GtkMenuButton, gtk_menu_button_get_use_underline)
+GTK4_METHOD_SET_BOOL(Gtk_MenuButton, setUseUnderline, GtkMenuButton, gtk_menu_button_set_use_underline)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_gtk_menu_button_get_popover, 0, 0, Gtk\\Popover, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Gtk_MenuButton, getPopover, GtkMenuButton, gtk_menu_button_get_popover)
+
 static const zend_function_entry gtk_menu_button_methods[] = {
+	PHP_ME(Gtk_MenuButton, getPopover, arginfo_gtk_menu_button_get_popover, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getActive, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setActive, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getAlwaysShowArrow, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setAlwaysShowArrow, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getHasFrame, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setHasFrame, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getPrimary, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setPrimary, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_MenuButton, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_MenuButton, setIconName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_MenuButton, setLabel, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_MenuButton, popup, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
@@ -370,7 +482,7 @@ void php_gtk4_controls_minit(void)
 		GTK_TYPE_PROGRESS_BAR, gtk_progress_bar_methods);
 	php_gtk4_register_class("Gtk\\SearchEntry", gtk4_widget_ce,
 		GTK_TYPE_SEARCH_ENTRY, gtk_search_entry_methods);
-	php_gtk4_register_class("Gtk\\ToggleButton", button_ce,
+	gtk_toggle_button_ce = php_gtk4_register_class("Gtk\\ToggleButton", button_ce,
 		GTK_TYPE_TOGGLE_BUTTON, gtk_toggle_button_methods);
 	gtk_popover_ce = php_gtk4_register_class("Gtk\\Popover", gtk4_widget_ce,
 		GTK_TYPE_POPOVER, gtk_popover_methods);
