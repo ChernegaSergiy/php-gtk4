@@ -77,4 +77,13 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "SUGGESTED", ADW_RESPONSE_SUGGESTED);
 	GTK4_CONST(ce, "DESTRUCTIVE", ADW_RESPONSE_DESTRUCTIVE);
 #endif
+
+	ce = php_gtk4_register_enum("Adw\\ViewSwitcherPolicy");
+	GTK4_CONST(ce, "NARROW", ADW_VIEW_SWITCHER_POLICY_NARROW);
+	GTK4_CONST(ce, "WIDE", ADW_VIEW_SWITCHER_POLICY_WIDE);
+
+	ce = php_gtk4_register_enum("Adw\\LengthUnit");
+	GTK4_CONST(ce, "PX", ADW_LENGTH_UNIT_PX);
+	GTK4_CONST(ce, "PT", ADW_LENGTH_UNIT_PT);
+	GTK4_CONST(ce, "SP", ADW_LENGTH_UNIT_SP);
 }

@@ -436,6 +436,16 @@ namespace Adw {
         public function getCollapsed(): bool {}
         public function setShowContent(bool $value): void {}
         public function getShowContent(): bool {}
+        public function getSidebar(): ?NavigationPage {}
+        public function getContent(): ?NavigationPage {}
+        public function getSidebarWidthUnit(): int {}
+        public function setSidebarWidthUnit(int $value): void {}
+        public function getMinSidebarWidth(): float {}
+        public function setMinSidebarWidth(float $value): void {}
+        public function getMaxSidebarWidth(): float {}
+        public function setMaxSidebarWidth(float $value): void {}
+        public function getSidebarWidthFraction(): float {}
+        public function setSidebarWidthFraction(float $value): void {}
     }
 
     class OverlaySplitView extends \Gtk\Widget
@@ -447,6 +457,23 @@ namespace Adw {
         public function setShowSidebar(bool $value): void {}
         public function getShowSidebar(): bool {}
         public function setPinSidebar(bool $value): void {}
+        public function getSidebar(): ?\Gtk\Widget {}
+        public function getContent(): ?\Gtk\Widget {}
+        public function getPinSidebar(): bool {}
+        public function getSidebarPosition(): int {}
+        public function getEnableShowGesture(): bool {}
+        public function setEnableShowGesture(bool $value): void {}
+        public function getEnableHideGesture(): bool {}
+        public function setEnableHideGesture(bool $value): void {}
+        public function getSidebarWidthUnit(): int {}
+        public function setSidebarWidthUnit(int $value): void {}
+        public function getMinSidebarWidth(): float {}
+        public function setMinSidebarWidth(float $value): void {}
+        public function getMaxSidebarWidth(): float {}
+        public function setMaxSidebarWidth(float $value): void {}
+        public function getSidebarWidthFraction(): float {}
+        public function setSidebarWidthFraction(float $value): void {}
+        public function setSidebarPosition(int $value): void {}
     }
 
     class ViewStack extends \Gtk\Widget
@@ -473,6 +500,8 @@ namespace Adw {
     {
         public function setStack(?ViewStack $value): void {}
         public function getStack(): ?ViewStack {}
+        public function getPolicy(): int {}
+        public function setPolicy(int $value): void {}
     }
 
     class ViewSwitcherBar extends \Gtk\Widget
@@ -631,5 +660,18 @@ namespace Adw {
         public function getVisible(): bool {}
         public function setVisible(bool $value): void {}
         public function setBadgeNumber(int $value): void {}
+    }
+
+    interface ViewSwitcherPolicy
+    {
+        public const NARROW = 0;
+        public const WIDE = 1;
+    }
+
+    interface LengthUnit
+    {
+        public const PX = 0;
+        public const PT = 1;
+        public const SP = 2;
     }
 }
