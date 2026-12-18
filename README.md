@@ -1,3 +1,5 @@
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner-direct-single.svg)](https://stand-with-ukraine.pp.ua)
+
 # php-gtk4
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/php-gtk4.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/php-gtk4)
