@@ -454,6 +454,39 @@ static const zend_function_entry adw_view_switcher_bar_methods[] = {
 	PHP_FE_END
 };
 
+#if ADW_CHECK_VERSION(1, 5, 0)
+/* Adw\Dialog */
+
+static zend_class_entry *adw_dialog_ce;
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setChild, AdwDialog, adw_dialog_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_Dialog, getChild, AdwDialog, adw_dialog_get_child)
+GTK4_METHOD_SET_STRING(Adw_Dialog, setTitle, AdwDialog, adw_dialog_set_title)
+GTK4_METHOD_GET_STRING(Adw_Dialog, getTitle, AdwDialog, adw_dialog_get_title)
+GTK4_METHOD_SET_LONG(Adw_Dialog, setContentWidth, AdwDialog, adw_dialog_set_content_width)
+GTK4_METHOD_SET_LONG(Adw_Dialog, setContentHeight, AdwDialog, adw_dialog_set_content_height)
+GTK4_METHOD_SET_BOOL(Adw_Dialog, setCanClose, AdwDialog, adw_dialog_set_can_close)
+GTK4_METHOD_GET_BOOL(Adw_Dialog, getCanClose, AdwDialog, adw_dialog_get_can_close)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, present, AdwDialog, adw_dialog_present)
+GTK4_METHOD_GET_BOOL(Adw_Dialog, close, AdwDialog, adw_dialog_close)
+GTK4_METHOD_VOID(Adw_Dialog, forceClose, AdwDialog, adw_dialog_force_close)
+
+static const zend_function_entry adw_dialog_methods[] = {
+	PHP_ME(Adw_Dialog, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentWidth, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentHeight, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setCanClose, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getCanClose, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, present, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, close, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, forceClose, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -508,4 +541,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\ViewSwitcherBar", gtk4_widget_ce,
 		ADW_TYPE_VIEW_SWITCHER_BAR, adw_view_switcher_bar_methods);
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+	adw_dialog_ce = php_gtk4_register_class("Adw\\Dialog", gtk4_widget_ce,
+		ADW_TYPE_DIALOG, adw_dialog_methods);
+#endif
 }

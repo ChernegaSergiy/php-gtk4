@@ -463,4 +463,20 @@ namespace Adw {
         public function setReveal(bool $value): void {}
         public function getReveal(): bool {}
     }
+
+    /** @since libadwaita 1.5 */
+    class Dialog extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setContentWidth(int $value): void {}
+        public function setContentHeight(int $value): void {}
+        public function setCanClose(bool $value): void {}
+        public function getCanClose(): bool {}
+        public function present(?\Gtk\Widget $widget): void {}
+        public function close(): bool {}
+        public function forceClose(): void {}
+    }
 }
