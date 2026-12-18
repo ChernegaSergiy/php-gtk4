@@ -24,6 +24,8 @@ jobs:
     env:
       GSK_RENDERER: cairo
       GTK_A11Y: none
+      # Xvfb has no DRI3, so Mesa's hardware EGL prints warnings into test output.
+      LIBGL_ALWAYS_SOFTWARE: 1
       NO_INTERACTION: 1
       REPORT_EXIT_STATUS: 1
 
