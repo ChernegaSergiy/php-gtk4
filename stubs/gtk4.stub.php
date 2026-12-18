@@ -6,7 +6,10 @@
  */
 
 namespace G {
-    class Object
+    // Internal class names that PHP cannot declare directly are represented by aliases.
+    class_alias(ObjectStub::class, 'G\\Object');
+
+    class ObjectStub
     {
         /** @param array<string, mixed> $properties Construct properties by name. */
         public function __construct(array $properties = []) {}
@@ -238,7 +241,9 @@ namespace Gtk {
         public function setVisibility(bool $value): void {}
     }
 
-    class Switch extends Widget
+    class_alias(SwitchStub::class, 'Gtk\\Switch');
+
+    class SwitchStub extends Widget
     {
         public function setActive(bool $value): void {}
         public function getActive(): bool {}
@@ -403,7 +408,7 @@ namespace Adw {
     class Breakpoint extends \G\Object
     {
         public function __construct(string $condition) {}
-        public function addSetter(\G\Object $target, string $property, mixed $value): void {}
+        public function addSetter(\G\ObjectStub $target, string $property, mixed $value): void {}
     }
 
     class Window extends \Gtk\Window
