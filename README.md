@@ -99,6 +99,29 @@ More complete programs live in [`examples/`](examples):
 ![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
 ![preferences.php: preference rows and a dark mode switch](docs/screenshots/preferences.png)
 
+### Application styles
+
+Install a `Gtk\CssProvider` once during application startup, after GTK opens the default display. The provider applies to all widgets on that display, so use a CSS class to select the intended widgets.
+
+```php
+$app->connect('startup', function () {
+    $provider = new Gtk\CssProvider();
+    $provider->loadFromString('.album-cover { border-radius: 5.5%; }');
+    $provider->addToDisplay();
+});
+
+$app->connect('activate', function ($app) {
+    $cover = new Gtk\Image();
+    $cover->addCssClass('album-cover');
+    $cover->overflow = Gtk\Overflow::HIDDEN;
+    // Set the image file and add the cover to your window.
+});
+```
+
+Use `loadFromPath(__DIR__.'/style.css')` for a local stylesheet or `loadFromResource()` for a registered GResource path. Each load replaces the previous rules. `toString()` returns GTK's serialized CSS. Only load trusted stylesheets, since GTK can resolve imports and URLs.
+
+The default priority is `Gtk\StyleProviderPriority::APPLICATION`. GTK keeps the provider alive while attached. Keep a PHP reference if you need to reload it or call `removeFromDisplay()` later.
+
 ### Signals
 
 `connect()` accepts any signal the object has, including detailed ones such as `notify::title`. The handler receives the emitting object first, then the signal parameters, then any extra arguments given to `connect()`. Its return value becomes the signal's return value, so returning `true` from a `close-request` handler keeps the window open.
@@ -155,8 +178,8 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | --- | --- |
 | `G` | `Object` |
 | `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
-| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
-| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
+| `Gtk` | `CssProvider`, `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
+| `Gtk` enums | `StyleProviderPriority`, `Overflow`, `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
 | `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
