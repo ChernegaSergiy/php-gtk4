@@ -730,6 +730,47 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\WindowTitle */
+
+GTK4_METHOD_SET_STRING(Adw_WindowTitle, setTitle, AdwWindowTitle, adw_window_title_set_title)
+GTK4_METHOD_GET_STRING(Adw_WindowTitle, getTitle, AdwWindowTitle, adw_window_title_get_title)
+GTK4_METHOD_SET_STRING(Adw_WindowTitle, setSubtitle, AdwWindowTitle, adw_window_title_set_subtitle)
+GTK4_METHOD_GET_STRING(Adw_WindowTitle, getSubtitle, AdwWindowTitle, adw_window_title_get_subtitle)
+
+static const zend_function_entry adw_window_title_methods[] = {
+	PHP_ME(Adw_WindowTitle, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WindowTitle, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WindowTitle, setSubtitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WindowTitle, getSubtitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\Banner */
+
+GTK4_METHOD_SET_STRING(Adw_Banner, setTitle, AdwBanner, adw_banner_set_title)
+GTK4_METHOD_GET_STRING(Adw_Banner, getTitle, AdwBanner, adw_banner_get_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Banner, setButtonLabel, AdwBanner, adw_banner_set_button_label)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Banner, getButtonLabel, AdwBanner, adw_banner_get_button_label)
+GTK4_METHOD_SET_BOOL(Adw_Banner, setRevealed, AdwBanner, adw_banner_set_revealed)
+GTK4_METHOD_GET_BOOL(Adw_Banner, getRevealed, AdwBanner, adw_banner_get_revealed)
+GTK4_METHOD_SET_BOOL(Adw_Banner, setUseMarkup, AdwBanner, adw_banner_set_use_markup)
+
+static const zend_function_entry adw_banner_methods[] = {
+	PHP_ME(Adw_Banner, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, setButtonLabel, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, getButtonLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, setRevealed, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, getRevealed, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Banner, setUseMarkup, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+/* Adw\Spinner */
+
+#endif
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -818,4 +859,15 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
 		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
+
+	php_gtk4_register_class("Adw\\WindowTitle", gtk4_widget_ce,
+		ADW_TYPE_WINDOW_TITLE, adw_window_title_methods);
+
+	php_gtk4_register_class("Adw\\Banner", gtk4_widget_ce,
+		ADW_TYPE_BANNER, adw_banner_methods);
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+	php_gtk4_register_class("Adw\\Spinner", gtk4_widget_ce,
+		ADW_TYPE_SPINNER, NULL);
+#endif
 }

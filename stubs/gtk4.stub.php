@@ -568,4 +568,28 @@ namespace Adw {
         public function getValue(): float {}
         public function setRange(float $min, float $max): void {}
     }
+
+    class WindowTitle extends \Gtk\Widget
+    {
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setSubtitle(string $value): void {}
+        public function getSubtitle(): string {}
+    }
+
+    class Banner extends \Gtk\Widget
+    {
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setButtonLabel(?string $value): void {}
+        public function getButtonLabel(): ?string {}
+        public function setRevealed(bool $value): void {}
+        public function getRevealed(): bool {}
+        public function setUseMarkup(bool $value): void {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class Spinner extends \Gtk\Widget
+    {
+    }
 }
