@@ -451,13 +451,22 @@ namespace Adw {
 
     class ViewStack extends \Gtk\Widget
     {
-        public function add(\Gtk\Widget $widget): void {}
         public function remove(\Gtk\Widget $widget): void {}
         public function setVisibleChild(\Gtk\Widget $widget): void {}
         public function getVisibleChild(): ?\Gtk\Widget {}
         public function setVisibleChildName(string $value): void {}
         public function getVisibleChildName(): ?string {}
-        public function addTitled(\Gtk\Widget $widget, string $name, string $title): void {}
+        public function add(\Gtk\Widget $widget): ?ViewStackPage {}
+        public function addNamed(\Gtk\Widget $widget, ?string $name): ?ViewStackPage {}
+        public function addTitled(\Gtk\Widget $widget, ?string $name, string $title): ?ViewStackPage {}
+        public function addTitledWithIcon(\Gtk\Widget $widget, ?string $name, string $title, string $iconName): ?ViewStackPage {}
+        public function getPage(\Gtk\Widget $widget): ?ViewStackPage {}
+        public function getChildByName(string $name): ?\Gtk\Widget {}
+        public function getHhomogeneous(): bool {}
+        public function setHhomogeneous(bool $value): void {}
+        public function getVhomogeneous(): bool {}
+        public function setVhomogeneous(bool $value): void {}
+        public function getPages(): array {}
     }
 
     class ViewSwitcher extends \Gtk\Widget
@@ -602,5 +611,25 @@ namespace Adw {
     /** @since libadwaita 1.6 */
     class Spinner extends \Gtk\Widget
     {
+    }
+
+    class ViewStackPage extends \G\Object
+    {
+        private function __construct() {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function getName(): ?string {}
+        public function setName(?string $value): void {}
+        public function getTitle(): ?string {}
+        public function setTitle(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getNeedsAttention(): bool {}
+        public function setNeedsAttention(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setUseUnderline(bool $value): void {}
+        public function getBadgeNumber(): int {}
+        public function getVisible(): bool {}
+        public function setVisible(bool $value): void {}
+        public function setBadgeNumber(int $value): void {}
     }
 }
