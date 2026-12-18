@@ -257,6 +257,53 @@ namespace Gtk {
         public function setFromIconName(string $value): void {}
         public function setPixelSize(int $value): void {}
     }
+
+    class CenterBox extends Widget
+    {
+        public function setStartWidget(?Widget $widget): void {}
+        public function setCenterWidget(?Widget $widget): void {}
+        public function setEndWidget(?Widget $widget): void {}
+        public function getStartWidget(): ?Widget {}
+        public function getCenterWidget(): ?Widget {}
+        public function getEndWidget(): ?Widget {}
+    }
+
+    class Grid extends Widget
+    {
+        public function remove(Widget $widget): void {}
+        public function setRowSpacing(int $value): void {}
+        public function setColumnSpacing(int $value): void {}
+        public function setColumnHomogeneous(bool $value): void {}
+        public function setRowHomogeneous(bool $value): void {}
+        public function attach(Widget $widget, int $column, int $row, int $width = 1, int $height = 1): void {}
+    }
+
+    class FlowBox extends Widget
+    {
+        public function append(Widget $widget): void {}
+        public function prepend(Widget $widget): void {}
+        public function remove(Widget $widget): void {}
+        public function setHomogeneous(bool $value): void {}
+        public function setRowSpacing(int $value): void {}
+        public function setColumnSpacing(int $value): void {}
+        public function setMinChildrenPerLine(int $value): void {}
+        public function setMaxChildrenPerLine(int $value): void {}
+        public function setSelectionMode(int $value): void {}
+    }
+
+    class Separator extends Widget
+    {
+    }
+
+    class Picture extends Widget
+    {
+        public function setFilename(?string $value): void {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+        public function setContentFit(int $value): void {}
+        public function getContentFit(): int {}
+        public function setAlternativeText(?string $value): void {}
+    }
 }
 
 namespace Adw {

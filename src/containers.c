@@ -124,6 +124,101 @@ static const zend_function_entry gtk_list_box_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Gtk\CenterBox */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_CenterBox, setStartWidget, GtkCenterBox, gtk_center_box_set_start_widget)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_CenterBox, setCenterWidget, GtkCenterBox, gtk_center_box_set_center_widget)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Gtk_CenterBox, setEndWidget, GtkCenterBox, gtk_center_box_set_end_widget)
+GTK4_METHOD_GET_OBJECT(Gtk_CenterBox, getStartWidget, GtkCenterBox, gtk_center_box_get_start_widget)
+GTK4_METHOD_GET_OBJECT(Gtk_CenterBox, getCenterWidget, GtkCenterBox, gtk_center_box_get_center_widget)
+GTK4_METHOD_GET_OBJECT(Gtk_CenterBox, getEndWidget, GtkCenterBox, gtk_center_box_get_end_widget)
+
+static const zend_function_entry gtk_center_box_methods[] = {
+	PHP_ME(Gtk_CenterBox, setStartWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_CenterBox, setCenterWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_CenterBox, setEndWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_CenterBox, getStartWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_CenterBox, getCenterWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_CenterBox, getEndWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Gtk\Grid */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_grid_attach, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
+	ZEND_ARG_TYPE_INFO(0, column, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, row, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, width, IS_LONG, 0, "1")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, height, IS_LONG, 0, "1")
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Gtk_Grid, attach)
+{
+	zval *widget;
+	zend_long column, row, width = 1, height = 1;
+	ZEND_PARSE_PARAMETERS_START(3, 5)
+		Z_PARAM_OBJECT_OF_CLASS(widget, gtk4_widget_ce)
+		Z_PARAM_LONG(column)
+		Z_PARAM_LONG(row)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_LONG(width)
+		Z_PARAM_LONG(height)
+	ZEND_PARSE_PARAMETERS_END();
+	if (width < 1 || height < 1 || width > G_MAXINT || height > G_MAXINT ||
+		column < G_MININT || column > G_MAXINT - width || row < G_MININT || row > G_MAXINT - height) {
+		zend_value_error("Invalid grid coordinates or span");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(GtkGrid, self);
+	GTK4_FETCH_ARG(GtkWidget, child, widget);
+	gtk_grid_attach(self, child, column, row, width, height);
+}
+
+GTK4_METHOD_SET_WIDGET(Gtk_Grid, remove, GtkGrid, gtk_grid_remove)
+GTK4_METHOD_SET_LONG(Gtk_Grid, setRowSpacing, GtkGrid, gtk_grid_set_row_spacing)
+GTK4_METHOD_SET_LONG(Gtk_Grid, setColumnSpacing, GtkGrid, gtk_grid_set_column_spacing)
+GTK4_METHOD_SET_BOOL(Gtk_Grid, setColumnHomogeneous, GtkGrid, gtk_grid_set_column_homogeneous)
+GTK4_METHOD_SET_BOOL(Gtk_Grid, setRowHomogeneous, GtkGrid, gtk_grid_set_row_homogeneous)
+
+static const zend_function_entry gtk_grid_methods[] = {
+	PHP_ME(Gtk_Grid, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Grid, setRowSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Grid, setColumnSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Grid, setColumnHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Grid, setRowHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Grid, attach, arginfo_gtk_grid_attach, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Gtk\FlowBox */
+
+GTK4_METHOD_SET_WIDGET(Gtk_FlowBox, append, GtkFlowBox, gtk_flow_box_append)
+GTK4_METHOD_SET_WIDGET(Gtk_FlowBox, prepend, GtkFlowBox, gtk_flow_box_prepend)
+GTK4_METHOD_SET_WIDGET(Gtk_FlowBox, remove, GtkFlowBox, gtk_flow_box_remove)
+GTK4_METHOD_SET_BOOL(Gtk_FlowBox, setHomogeneous, GtkFlowBox, gtk_flow_box_set_homogeneous)
+GTK4_METHOD_SET_LONG(Gtk_FlowBox, setRowSpacing, GtkFlowBox, gtk_flow_box_set_row_spacing)
+GTK4_METHOD_SET_LONG(Gtk_FlowBox, setColumnSpacing, GtkFlowBox, gtk_flow_box_set_column_spacing)
+GTK4_METHOD_SET_LONG(Gtk_FlowBox, setMinChildrenPerLine, GtkFlowBox, gtk_flow_box_set_min_children_per_line)
+GTK4_METHOD_SET_LONG(Gtk_FlowBox, setMaxChildrenPerLine, GtkFlowBox, gtk_flow_box_set_max_children_per_line)
+GTK4_METHOD_SET_LONG(Gtk_FlowBox, setSelectionMode, GtkFlowBox, gtk_flow_box_set_selection_mode)
+
+static const zend_function_entry gtk_flow_box_methods[] = {
+	PHP_ME(Gtk_FlowBox, append, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, prepend, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setRowSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setColumnSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setMinChildrenPerLine, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setMaxChildrenPerLine, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FlowBox, setSelectionMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Gtk\Separator */
+
+
 void php_gtk4_containers_minit(void)
 {
 	php_gtk4_register_class("Gtk\\Box", gtk4_widget_ce, GTK_TYPE_BOX, gtk_box_methods);
@@ -132,4 +227,12 @@ void php_gtk4_containers_minit(void)
 	php_gtk4_register_class("Gtk\\ListBox", gtk4_widget_ce, GTK_TYPE_LIST_BOX, gtk_list_box_methods);
 	gtk4_list_box_row_ce = php_gtk4_register_class("Gtk\\ListBoxRow", gtk4_widget_ce,
 		GTK_TYPE_LIST_BOX_ROW, gtk_list_box_row_methods);
+	php_gtk4_register_class("Gtk\\CenterBox", gtk4_widget_ce,
+		GTK_TYPE_CENTER_BOX, gtk_center_box_methods);
+	php_gtk4_register_class("Gtk\\Grid", gtk4_widget_ce,
+		GTK_TYPE_GRID, gtk_grid_methods);
+	php_gtk4_register_class("Gtk\\FlowBox", gtk4_widget_ce,
+		GTK_TYPE_FLOW_BOX, gtk_flow_box_methods);
+	php_gtk4_register_class("Gtk\\Separator", gtk4_widget_ce,
+		GTK_TYPE_SEPARATOR, NULL);
 }

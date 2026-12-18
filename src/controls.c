@@ -150,6 +150,25 @@ static const zend_function_entry gtk_image_methods[] = {
 	PHP_FE_END
 };
 
+/* Gtk\Picture */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Gtk_Picture, setFilename, GtkPicture, gtk_picture_set_filename)
+GTK4_METHOD_SET_BOOL(Gtk_Picture, setCanShrink, GtkPicture, gtk_picture_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Gtk_Picture, getCanShrink, GtkPicture, gtk_picture_get_can_shrink)
+GTK4_METHOD_SET_LONG(Gtk_Picture, setContentFit, GtkPicture, gtk_picture_set_content_fit)
+GTK4_METHOD_GET_LONG(Gtk_Picture, getContentFit, GtkPicture, gtk_picture_get_content_fit)
+GTK4_METHOD_SET_NULLABLE_STRING(Gtk_Picture, setAlternativeText, GtkPicture, gtk_picture_set_alternative_text)
+
+static const zend_function_entry gtk_picture_methods[] = {
+	PHP_ME(Gtk_Picture, setFilename, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, setContentFit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, getContentFit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Picture, setAlternativeText, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 void php_gtk4_controls_minit(void)
 {
 	php_gtk4_register_class("Gtk\\Button", gtk4_widget_ce, GTK_TYPE_BUTTON, gtk_button_methods);
@@ -159,4 +178,6 @@ void php_gtk4_controls_minit(void)
 	php_gtk4_register_class("Gtk\\CheckButton", gtk4_widget_ce,
 		GTK_TYPE_CHECK_BUTTON, gtk_check_button_methods);
 	php_gtk4_register_class("Gtk\\Image", gtk4_widget_ce, GTK_TYPE_IMAGE, gtk_image_methods);
+	php_gtk4_register_class("Gtk\\Picture", gtk4_widget_ce,
+		GTK_TYPE_PICTURE, gtk_picture_methods);
 }
