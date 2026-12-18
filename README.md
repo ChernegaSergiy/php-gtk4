@@ -91,11 +91,8 @@ More complete programs live in [`examples/`](examples):
 - [`hello.php`](examples/hello.php): status page, button and toasts
 - [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
 
-<p align="center">
-  <img src="docs/screenshots/hello.png" alt="hello.php: a libadwaita window with a status page and a button" height="340">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/preferences.png" alt="preferences.php: preference rows and a dark mode switch" height="340">
-</p>
+![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
+![preferences.php: preference rows and a dark mode switch](docs/screenshots/preferences.png)
 
 ### Signals
 
