@@ -175,7 +175,8 @@ under Xvfb and a private D-Bus session:
 
 ```sh
 make
-GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- \
+GSK_RENDERER=cairo GTK_A11Y=none LIBGL_ALWAYS_SOFTWARE=1 \
+  xvfb-run -a dbus-run-session -- \
   make test NO_INTERACTION=1 TESTS="--show-diff tests"
 ```
 
