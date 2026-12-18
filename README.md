@@ -154,9 +154,10 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | Namespace | Classes |
 | --- | --- |
 | `G` | `Object` |
-| `Gio` | `Application`, `ApplicationFlags` |
-| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
-| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification` |
+| `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
+| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
+| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
+| `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
 
@@ -166,7 +167,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
-| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit` |
+| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
 | 1.4 | `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `ButtonRow`, `Spinner` |
@@ -201,6 +202,30 @@ $scale = new Gtk\Scale(['adjustment' => $range]);
 $scale->setDrawValue(false);
 $scale->connect('value-changed', fn ($slider) => print($slider->getValue()));
 ```
+
+Use `getCurrentBreakpoint()` on the window or dialog to inspect the active breakpoint. It returns `null` when none matches. To synchronize a numeric entry with the slider, pass the same adjustment to `$row->configure($range, 0.0, 0)` on an `Adw\SpinRow`.
+
+For selectable tiles, `Gtk\FlowBox::getChildAtIndex()` returns a `Gtk\FlowBoxChild` or `null`. Call `getChild()` on the wrapper to access the original widget. `getSelectedChildren()` returns a snapshot of selected wrappers.
+
+### Asynchronous alerts
+
+With libadwaita 1.5 or newer, call `choose()` inside the application loop. Read the result once on the dialog that issued it. This PHP signature takes a parent and a callback and has no cancellable parameter.
+
+```php
+$alert = new Adw\AlertDialog();
+$alert->formatHeading('Remove track?');
+$alert->formatBodyMarkup('Remove <b>%s</b> from the queue?', $trackTitle);
+$alert->addResponses(['cancel' => 'Cancel', 'remove' => 'Remove']);
+$alert->setCloseResponse('cancel');
+$alert->setResponseAppearance('remove', Adw\ResponseAppearance::DESTRUCTIVE);
+$alert->choose($window, function (Adw\AlertDialog $dialog, Gio\AsyncResult $result) {
+    if ($dialog->chooseFinish($result) === 'remove') {
+        echo "Removal confirmed\n";
+    }
+});
+```
+
+Response keys are IDs. Integer keys become decimal strings. The formatting methods use PHP `sprintf` syntax. Keep markup templates trusted and pass user text through `%s` so the markup variants escape it.
 
 ### Working with pages
 
