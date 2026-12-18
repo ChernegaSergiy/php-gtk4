@@ -559,6 +559,7 @@ namespace Adw {
 
     class SpinRow extends ActionRow
     {
+        public function setStepIncrement(float $step): void {}
         public function setValue(float $value): void {}
         public function setDigits(int $value): void {}
         public function setNumeric(bool $value): void {}

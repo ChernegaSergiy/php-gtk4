@@ -718,7 +718,26 @@ GTK4_METHOD_SET_BOOL(Adw_SpinRow, setWrap, AdwSpinRow, adw_spin_row_set_wrap)
 GTK4_METHOD_SET_DOUBLE(Adw_SpinRow, setClimbRate, AdwSpinRow, adw_spin_row_set_climb_rate)
 GTK4_METHOD_VOID(Adw_SpinRow, update, AdwSpinRow, adw_spin_row_update)
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_step_increment, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, step, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setStepIncrement)
+{
+	double step;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(step)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(step > 0)) {
+		zend_argument_value_error(1, "must be positive");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwSpinRow, self);
+	gtk_adjustment_set_step_increment(adw_spin_row_get_adjustment(self), step);
+}
+
 static const zend_function_entry adw_spin_row_methods[] = {
+	PHP_ME(Adw_SpinRow, setStepIncrement, arginfo_adw_spin_row_set_step_increment, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setValue, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setDigits, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setNumeric, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
