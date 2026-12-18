@@ -137,7 +137,7 @@ final class Counter extends Gtk\Button
 }
 ```
 
-A PHP wrapper lives as long as PHP references it. GTK keeps the widget itself alive, so a widget fetched again later (for example through `getParent()`) may come back as a new wrapper without the subclass's PHP state. Keep a reference to subclass instances you need, or capture `$this` in a signal handler as above.
+Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, its PHP object stays alive too, so a widget fetched again later (for example through `getParent()`) comes back as the same object, with its subclass and PHP state intact, even if no PHP variable refers to it. Once nothing but PHP refers to a widget, for example after it was removed from its parent, the object is freed with its last PHP reference.
 
 ### Supported classes
 
