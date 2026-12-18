@@ -55,7 +55,21 @@ try {
     echo "invalid property\n";
 }
 $window->addBreakpoint($bp);
-unset($bp);
+$app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
+$app->connect('activate', function ($app) use ($window, $menu, $bp) {
+    $window->setApplication($app);
+    $window->setDefaultSize(400, 300);
+    $window->connect('notify::current-breakpoint', function ($window) use ($app, $menu, $bp) {
+        var_dump($window->getCurrentBreakpoint() === $bp, $menu->getVisible());
+        if ($window->getCurrentBreakpoint()) {
+            $window->setDefaultSize(750, 300);
+        } else {
+            $app->quit();
+        }
+    });
+    $window->present();
+});
+$app->run();
 $window->destroy();
 ?>
 --EXPECT--
@@ -69,3 +83,7 @@ bool(true)
 bool(true)
 bool(true)
 invalid property
+bool(true)
+bool(false)
+bool(false)
+bool(true)
