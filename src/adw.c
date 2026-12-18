@@ -273,6 +273,63 @@ static const zend_function_entry adw_style_manager_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\NavigationPage */
+
+static zend_class_entry *adw_navigation_page_ce;
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_NavigationPage, setChild, AdwNavigationPage, adw_navigation_page_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_NavigationPage, getChild, AdwNavigationPage, adw_navigation_page_get_child)
+GTK4_METHOD_SET_STRING(Adw_NavigationPage, setTitle, AdwNavigationPage, adw_navigation_page_set_title)
+GTK4_METHOD_GET_STRING(Adw_NavigationPage, getTitle, AdwNavigationPage, adw_navigation_page_get_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_NavigationPage, setTag, AdwNavigationPage, adw_navigation_page_set_tag)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_NavigationPage, getTag, AdwNavigationPage, adw_navigation_page_get_tag)
+GTK4_METHOD_SET_BOOL(Adw_NavigationPage, setCanPop, AdwNavigationPage, adw_navigation_page_set_can_pop)
+GTK4_METHOD_GET_BOOL(Adw_NavigationPage, getCanPop, AdwNavigationPage, adw_navigation_page_get_can_pop)
+
+static const zend_function_entry adw_navigation_page_methods[] = {
+	PHP_ME(Adw_NavigationPage, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, setTag, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, getTag, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, setCanPop, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationPage, getCanPop, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\NavigationView */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_NavigationView, add, AdwNavigationView, adw_navigation_view_add, adw_navigation_page_ce, AdwNavigationPage)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_remove, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_NavigationView, remove, AdwNavigationView, adw_navigation_view_remove, adw_navigation_page_ce, AdwNavigationPage)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_push, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_NavigationView, push, AdwNavigationView, adw_navigation_view_push, adw_navigation_page_ce, AdwNavigationPage)
+GTK4_METHOD_SET_STRING(Adw_NavigationView, pushByTag, AdwNavigationView, adw_navigation_view_push_by_tag)
+GTK4_METHOD_GET_BOOL(Adw_NavigationView, pop, AdwNavigationView, adw_navigation_view_pop)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_navigation_view_get_visible_page, 0, 0, Adw\\NavigationPage, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_GET_OBJECT(Adw_NavigationView, getVisiblePage, AdwNavigationView, adw_navigation_view_get_visible_page)
+GTK4_METHOD_SET_BOOL(Adw_NavigationView, setAnimateTransitions, AdwNavigationView, adw_navigation_view_set_animate_transitions)
+
+static const zend_function_entry adw_navigation_view_methods[] = {
+	PHP_ME(Adw_NavigationView, add, arginfo_adw_navigation_view_add, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, remove, arginfo_adw_navigation_view_remove, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, push, arginfo_adw_navigation_view_push, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, pushByTag, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, pop, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, getVisiblePage, arginfo_adw_navigation_view_get_visible_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationView, setAnimateTransitions, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -306,4 +363,10 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\StyleManager", gtk4_object_ce,
 		ADW_TYPE_STYLE_MANAGER, adw_style_manager_methods);
+
+	adw_navigation_page_ce = php_gtk4_register_class("Adw\\NavigationPage", gtk4_widget_ce,
+		ADW_TYPE_NAVIGATION_PAGE, adw_navigation_page_methods);
+
+	php_gtk4_register_class("Adw\\NavigationView", gtk4_widget_ce,
+		ADW_TYPE_NAVIGATION_VIEW, adw_navigation_view_methods);
 }

@@ -394,4 +394,27 @@ namespace Adw {
         public function getColorScheme(): int {}
         public function isDark(): bool {}
     }
+
+    class NavigationPage extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setTag(?string $value): void {}
+        public function getTag(): ?string {}
+        public function setCanPop(bool $value): void {}
+        public function getCanPop(): bool {}
+    }
+
+    class NavigationView extends \Gtk\Widget
+    {
+        public function add(NavigationPage $value): void {}
+        public function remove(NavigationPage $value): void {}
+        public function push(NavigationPage $value): void {}
+        public function pushByTag(string $value): void {}
+        public function pop(): bool {}
+        public function getVisiblePage(): ?NavigationPage {}
+        public function setAnimateTransitions(bool $value): void {}
+    }
 }
