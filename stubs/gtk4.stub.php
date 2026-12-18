@@ -323,6 +323,10 @@ namespace Gtk {
         public function getStepIncrement(): float {}
         public function setPageIncrement(float $value): void {}
         public function getPageIncrement(): float {}
+        public function getPageSize(): float {}
+        public function setPageSize(float $value): void {}
+        public function getMinimumIncrement(): float {}
+        public function configure(float $value, float $lower, float $upper, float $stepIncrement, float $pageIncrement, float $pageSize): void {}
     }
 
     class Scale extends Widget
@@ -834,6 +838,9 @@ namespace Adw {
         public function setUpdatePolicy(int $value): void {}
         public function getClimbRate(): float {}
         public function getStepIncrement(): float {}
+        public function getAdjustment(): \Gtk\Adjustment {}
+        public function setAdjustment(?\Gtk\Adjustment $value): void {}
+        public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
     }
 
     class WindowTitle extends \Gtk\Widget

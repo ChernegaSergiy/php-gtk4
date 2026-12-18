@@ -1780,7 +1780,53 @@ PHP_METHOD(Adw_SpinRow, getStepIncrement)
 	RETURN_DOUBLE(gtk_adjustment_get_step_increment(adw_spin_row_get_adjustment(self)));
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_spin_adjustment, 0, 0, Gtk\\Adjustment, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_set_adjustment, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Gtk\\Adjustment, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_configure, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, adjustment, Gtk\\Adjustment, 1)
+	ZEND_ARG_TYPE_INFO(0, climbRate, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, digits, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Adw_SpinRow, getAdjustment, AdwSpinRow, adw_spin_row_get_adjustment)
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_SpinRow, setAdjustment, AdwSpinRow,
+	adw_spin_row_set_adjustment, gtk_adjustment_ce, GtkAdjustment)
+
+PHP_METHOD(Adw_SpinRow, configure)
+{
+	zval *value;
+	double rate;
+	zend_long digits;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(value, gtk_adjustment_ce)
+		Z_PARAM_DOUBLE(rate)
+		Z_PARAM_LONG(digits)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!zend_finite(rate) || rate < 0) {
+		zend_argument_value_error(2, "must be finite and non-negative");
+		RETURN_THROWS();
+	}
+	if (digits < 0 || digits > 20) {
+		zend_argument_value_error(3, "must be between 0 and 20");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwSpinRow, self);
+	GtkAdjustment *adjustment = value ? (GtkAdjustment *) php_gtk4_fetch(value) : NULL;
+	if (value && !adjustment) {
+		RETURN_THROWS();
+	}
+	adw_spin_row_configure(self, adjustment, rate, digits);
+}
+
 static const zend_function_entry adw_spin_row_methods[] = {
+	PHP_ME(Adw_SpinRow, getAdjustment, arginfo_adw_spin_adjustment, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setAdjustment, arginfo_adw_spin_set_adjustment, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, configure, arginfo_adw_spin_configure, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getStepIncrement, arginfo_adw_spin_row_get_step_increment, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getClimbRate, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setUpdatePolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)

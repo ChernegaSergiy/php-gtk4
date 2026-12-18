@@ -169,7 +169,7 @@ static const zend_function_entry gtk_picture_methods[] = {
 	PHP_FE_END
 };
 
-static zend_class_entry *gtk_adjustment_ce;
+zend_class_entry *gtk_adjustment_ce;
 
 /* Gtk\Adjustment */
 
@@ -184,7 +184,44 @@ GTK4_METHOD_GET_DOUBLE(Gtk_Adjustment, getStepIncrement, GtkAdjustment, gtk_adju
 GTK4_METHOD_SET_DOUBLE(Gtk_Adjustment, setPageIncrement, GtkAdjustment, gtk_adjustment_set_page_increment)
 GTK4_METHOD_GET_DOUBLE(Gtk_Adjustment, getPageIncrement, GtkAdjustment, gtk_adjustment_get_page_increment)
 
+GTK4_METHOD_GET_DOUBLE(Gtk_Adjustment, getPageSize, GtkAdjustment, gtk_adjustment_get_page_size)
+GTK4_METHOD_SET_DOUBLE(Gtk_Adjustment, setPageSize, GtkAdjustment, gtk_adjustment_set_page_size)
+GTK4_METHOD_GET_DOUBLE(Gtk_Adjustment, getMinimumIncrement, GtkAdjustment, gtk_adjustment_get_minimum_increment)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_adjustment_configure, 0, 6, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, lower, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, upper, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, stepIncrement, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, pageIncrement, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, pageSize, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Gtk_Adjustment, configure)
+{
+	double value, lower, upper, step, page, size;
+	ZEND_PARSE_PARAMETERS_START(6, 6)
+		Z_PARAM_DOUBLE(value)
+		Z_PARAM_DOUBLE(lower)
+		Z_PARAM_DOUBLE(upper)
+		Z_PARAM_DOUBLE(step)
+		Z_PARAM_DOUBLE(page)
+		Z_PARAM_DOUBLE(size)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!zend_finite(value) || !zend_finite(lower) || !zend_finite(upper) || !zend_finite(step)
+		|| !zend_finite(page) || !zend_finite(size) || lower > upper || size < 0 || size > upper - lower) {
+		zend_value_error("Invalid adjustment range or non-finite value");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(GtkAdjustment, self);
+	gtk_adjustment_configure(self, value, lower, upper, step, page, size);
+}
+
 static const zend_function_entry gtk_adjustment_methods[] = {
+	PHP_ME(Gtk_Adjustment, getPageSize, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Adjustment, setPageSize, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Adjustment, getMinimumIncrement, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Adjustment, configure, arginfo_gtk_adjustment_configure, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Adjustment, getValue, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Adjustment, setValue, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Adjustment, getLower, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
