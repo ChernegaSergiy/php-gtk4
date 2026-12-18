@@ -1064,21 +1064,96 @@ GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setChild, AdwDialog, adw_dialog_set_
 GTK4_METHOD_GET_OBJECT(Adw_Dialog, getChild, AdwDialog, adw_dialog_get_child)
 GTK4_METHOD_SET_STRING(Adw_Dialog, setTitle, AdwDialog, adw_dialog_set_title)
 GTK4_METHOD_GET_STRING(Adw_Dialog, getTitle, AdwDialog, adw_dialog_get_title)
-GTK4_METHOD_SET_LONG(Adw_Dialog, setContentWidth, AdwDialog, adw_dialog_set_content_width)
-GTK4_METHOD_SET_LONG(Adw_Dialog, setContentHeight, AdwDialog, adw_dialog_set_content_height)
 GTK4_METHOD_SET_BOOL(Adw_Dialog, setCanClose, AdwDialog, adw_dialog_set_can_close)
 GTK4_METHOD_GET_BOOL(Adw_Dialog, getCanClose, AdwDialog, adw_dialog_get_can_close)
 GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, present, AdwDialog, adw_dialog_present)
 GTK4_METHOD_GET_BOOL(Adw_Dialog, close, AdwDialog, adw_dialog_close)
 GTK4_METHOD_VOID(Adw_Dialog, forceClose, AdwDialog, adw_dialog_force_close)
 
+GTK4_METHOD_GET_LONG(Adw_Dialog, getContentWidth, AdwDialog, adw_dialog_get_content_width)
+GTK4_METHOD_GET_LONG(Adw_Dialog, getContentHeight, AdwDialog, adw_dialog_get_content_height)
+GTK4_METHOD_GET_BOOL(Adw_Dialog, getFollowsContentSize, AdwDialog, adw_dialog_get_follows_content_size)
+GTK4_METHOD_SET_BOOL(Adw_Dialog, setFollowsContentSize, AdwDialog, adw_dialog_set_follows_content_size)
+GTK4_METHOD_GET_LONG(Adw_Dialog, getPresentationMode, AdwDialog, adw_dialog_get_presentation_mode)
+GTK4_METHOD_GET_OBJECT(Adw_Dialog, getFocus, AdwDialog, adw_dialog_get_focus)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setFocus, AdwDialog, adw_dialog_set_focus)
+GTK4_METHOD_GET_OBJECT(Adw_Dialog, getDefaultWidget, AdwDialog, adw_dialog_get_default_widget)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setDefaultWidget, AdwDialog, adw_dialog_set_default_widget)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_content_width, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Dialog, setContentWidth)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwDialog, self);
+	if (value < -1 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_dialog_set_content_width(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_content_height, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Dialog, setContentHeight)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwDialog, self);
+	if (value < -1 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_dialog_set_content_height(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_presentation_mode, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Dialog, setPresentationMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwDialog, self);
+	if (value < ADW_DIALOG_AUTO || value > ADW_DIALOG_BOTTOM_SHEET) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_dialog_set_presentation_mode(self, value);
+}
+
+
 static const zend_function_entry adw_dialog_methods[] = {
+	PHP_ME(Adw_Dialog, setPresentationMode, arginfo_adw_dialog_set_presentation_mode, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentHeight, arginfo_adw_dialog_set_content_height, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentWidth, arginfo_adw_dialog_set_content_width, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getContentWidth, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getContentHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getFollowsContentSize, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setFollowsContentSize, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getPresentationMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getFocus, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setFocus, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, getDefaultWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setDefaultWidget, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Dialog, setContentWidth, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Dialog, setContentHeight, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, setCanClose, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getCanClose, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, present, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
@@ -1105,6 +1180,10 @@ PHP_METHOD(Adw_AlertDialog, addResponse)
 		Z_PARAM_STR(label)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
+	if (adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify a new response");
+		RETURN_THROWS();
+	}
 	adw_alert_dialog_add_response(self, ZSTR_VAL(id), ZSTR_VAL(label));
 }
 
@@ -1122,6 +1201,14 @@ PHP_METHOD(Adw_AlertDialog, setResponseAppearance)
 		Z_PARAM_LONG(appearance)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	if (appearance < ADW_RESPONSE_DEFAULT || appearance > ADW_RESPONSE_DESTRUCTIVE) {
+		zend_argument_value_error(2, "must be a ResponseAppearance constant");
+		RETURN_THROWS();
+	}
 	adw_alert_dialog_set_response_appearance(self, ZSTR_VAL(id), appearance);
 }
 
@@ -1139,6 +1226,10 @@ PHP_METHOD(Adw_AlertDialog, setResponseEnabled)
 		Z_PARAM_BOOL(enabled)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
 	adw_alert_dialog_set_response_enabled(self, ZSTR_VAL(id), enabled);
 }
 
@@ -1149,9 +1240,151 @@ GTK4_METHOD_GET_STRING(Adw_AlertDialog, getBody, AdwAlertDialog, adw_alert_dialo
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_AlertDialog, setDefaultResponse, AdwAlertDialog, adw_alert_dialog_set_default_response)
 GTK4_METHOD_SET_STRING(Adw_AlertDialog, setCloseResponse, AdwAlertDialog, adw_alert_dialog_set_close_response)
 GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_AlertDialog, setExtraChild, AdwAlertDialog, adw_alert_dialog_set_extra_child)
-GTK4_METHOD_SET_STRING(Adw_AlertDialog, removeResponse, AdwAlertDialog, adw_alert_dialog_remove_response)
+
+GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getHeadingUseMarkup, AdwAlertDialog, adw_alert_dialog_get_heading_use_markup)
+GTK4_METHOD_SET_BOOL(Adw_AlertDialog, setHeadingUseMarkup, AdwAlertDialog, adw_alert_dialog_set_heading_use_markup)
+GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getBodyUseMarkup, AdwAlertDialog, adw_alert_dialog_get_body_use_markup)
+GTK4_METHOD_SET_BOOL(Adw_AlertDialog, setBodyUseMarkup, AdwAlertDialog, adw_alert_dialog_set_body_use_markup)
+GTK4_METHOD_GET_OBJECT(Adw_AlertDialog, getExtraChild, AdwAlertDialog, adw_alert_dialog_get_extra_child)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_AlertDialog, getDefaultResponse, AdwAlertDialog, adw_alert_dialog_get_default_response)
+GTK4_METHOD_GET_STRING(Adw_AlertDialog, getCloseResponse, AdwAlertDialog, adw_alert_dialog_get_close_response)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_has_response, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, hasResponse)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	RETURN_BOOL(adw_alert_dialog_has_response(self, ZSTR_VAL(id)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_label, 0, 1, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, getResponseLabel)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	RETURN_STRING(adw_alert_dialog_get_response_label(self, ZSTR_VAL(id)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_enabled, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, getResponseEnabled)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	RETURN_BOOL(adw_alert_dialog_get_response_enabled(self, ZSTR_VAL(id)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_appearance, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, getResponseAppearance)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	RETURN_LONG(adw_alert_dialog_get_response_appearance(self, ZSTR_VAL(id)));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_remove_response, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, removeResponse)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	adw_alert_dialog_remove_response(self, ZSTR_VAL(id));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_set_response_label, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, label, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, setResponseLabel)
+{
+	zend_string *id;
+	zend_string *label;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(id)
+		Z_PARAM_STR(label)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
+		zend_argument_value_error(1, "must identify an existing response");
+		RETURN_THROWS();
+	}
+	adw_alert_dialog_set_response_label(self, ZSTR_VAL(id), ZSTR_VAL(label));
+}
+
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getPreferWideLayout, AdwAlertDialog, adw_alert_dialog_get_prefer_wide_layout)
+GTK4_METHOD_SET_BOOL(Adw_AlertDialog, setPreferWideLayout, AdwAlertDialog, adw_alert_dialog_set_prefer_wide_layout)
+#endif
 
 static const zend_function_entry adw_alert_dialog_methods[] = {
+#if ADW_CHECK_VERSION(1, 6, 0)
+	PHP_ME(Adw_AlertDialog, getPreferWideLayout, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setPreferWideLayout, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+#endif
+	PHP_ME(Adw_AlertDialog, setResponseLabel, arginfo_adw_alert_dialog_set_response_label, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, removeResponse, arginfo_adw_alert_dialog_remove_response, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getResponseAppearance, arginfo_adw_alert_dialog_get_response_appearance, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getResponseEnabled, arginfo_adw_alert_dialog_get_response_enabled, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getResponseLabel, arginfo_adw_alert_dialog_get_response_label, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, hasResponse, arginfo_adw_alert_dialog_has_response, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getHeadingUseMarkup, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setHeadingUseMarkup, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getBodyUseMarkup, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setBodyUseMarkup, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getExtraChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getDefaultResponse, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getCloseResponse, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setHeading, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, getHeading, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setBody, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
@@ -1159,7 +1392,6 @@ static const zend_function_entry adw_alert_dialog_methods[] = {
 	PHP_ME(Adw_AlertDialog, setDefaultResponse, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setCloseResponse, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setExtraChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_AlertDialog, removeResponse, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, addResponse, arginfo_adw_alert_dialog_add_response, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setResponseAppearance, arginfo_adw_alert_dialog_set_response_appearance, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setResponseEnabled, arginfo_adw_alert_dialog_set_response_enabled, ZEND_ACC_PUBLIC)
@@ -1193,7 +1425,26 @@ ZEND_END_ARG_INFO()
 GTK4_METHOD_SET_OBJECT(Adw_PreferencesDialog, pushSubpage, AdwPreferencesDialog, adw_preferences_dialog_push_subpage, adw_navigation_page_ce, AdwNavigationPage)
 GTK4_METHOD_GET_BOOL(Adw_PreferencesDialog, popSubpage, AdwPreferencesDialog, adw_preferences_dialog_pop_subpage)
 
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_PreferencesDialog, getVisiblePageName, AdwPreferencesDialog, adw_preferences_dialog_get_visible_page_name)
+GTK4_METHOD_SET_STRING(Adw_PreferencesDialog, setVisiblePageName, AdwPreferencesDialog, adw_preferences_dialog_set_visible_page_name)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_dialog_add_toast, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\Toast, 0)
+ZEND_END_ARG_INFO()
+PHP_METHOD(Adw_PreferencesDialog, addToast)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_toast_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwPreferencesDialog, self);
+	GTK4_FETCH_ARG(AdwToast, toast, value);
+	adw_preferences_dialog_add_toast(self, g_object_ref(toast));
+}
+
 static const zend_function_entry adw_preferences_dialog_methods[] = {
+	PHP_ME(Adw_PreferencesDialog, getVisiblePageName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, setVisiblePageName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, addToast, arginfo_adw_preferences_dialog_add_toast, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_PreferencesDialog, add, arginfo_adw_preferences_dialog_add, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_PreferencesDialog, remove, arginfo_adw_preferences_dialog_remove, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_PreferencesDialog, setVisiblePage, arginfo_adw_preferences_dialog_set_visible_page, ZEND_ACC_PUBLIC)

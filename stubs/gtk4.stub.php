@@ -519,13 +519,23 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
         public function setTitle(string $value): void {}
         public function getTitle(): string {}
-        public function setContentWidth(int $value): void {}
-        public function setContentHeight(int $value): void {}
         public function setCanClose(bool $value): void {}
         public function getCanClose(): bool {}
         public function present(?\Gtk\Widget $widget): void {}
         public function close(): bool {}
         public function forceClose(): void {}
+        public function getContentWidth(): int {}
+        public function getContentHeight(): int {}
+        public function getFollowsContentSize(): bool {}
+        public function setFollowsContentSize(bool $value): void {}
+        public function getPresentationMode(): int {}
+        public function getFocus(): ?\Gtk\Widget {}
+        public function setFocus(?\Gtk\Widget $widget): void {}
+        public function getDefaultWidget(): ?\Gtk\Widget {}
+        public function setDefaultWidget(?\Gtk\Widget $widget): void {}
+        public function setContentWidth(int $value): void {}
+        public function setContentHeight(int $value): void {}
+        public function setPresentationMode(int $value): void {}
     }
 
     /** @since libadwaita 1.5 */
@@ -546,10 +556,24 @@ namespace Adw {
         public function setDefaultResponse(?string $value): void {}
         public function setCloseResponse(string $value): void {}
         public function setExtraChild(?\Gtk\Widget $widget): void {}
-        public function removeResponse(string $value): void {}
         public function addResponse(string $id, string $label): void {}
         public function setResponseAppearance(string $id, int $appearance): void {}
         public function setResponseEnabled(string $id, bool $enabled): void {}
+        public function getHeadingUseMarkup(): bool {}
+        public function setHeadingUseMarkup(bool $value): void {}
+        public function getBodyUseMarkup(): bool {}
+        public function setBodyUseMarkup(bool $value): void {}
+        public function getExtraChild(): ?\Gtk\Widget {}
+        public function getDefaultResponse(): ?string {}
+        public function getCloseResponse(): string {}
+        public function hasResponse(string $id): bool {}
+        public function getResponseLabel(string $id): string {}
+        public function getResponseEnabled(string $id): bool {}
+        public function getResponseAppearance(string $id): int {}
+        public function removeResponse(string $id): void {}
+        public function setResponseLabel(string $id, string $label): void {}
+        public function getPreferWideLayout(): bool {}
+        public function setPreferWideLayout(bool $value): void {}
     }
 
     /** @since libadwaita 1.5 */
@@ -563,6 +587,9 @@ namespace Adw {
         public function getSearchEnabled(): bool {}
         public function pushSubpage(NavigationPage $value): void {}
         public function popSubpage(): bool {}
+        public function getVisiblePageName(): ?string {}
+        public function setVisiblePageName(string $value): void {}
+        public function addToast(Toast $value): void {}
     }
 
     /** @since libadwaita 1.5 */
@@ -673,5 +700,13 @@ namespace Adw {
         public const PX = 0;
         public const PT = 1;
         public const SP = 2;
+    }
+
+    /** @since libadwaita 1.5 */
+    interface DialogPresentationMode
+    {
+        public const AUTO = 0;
+        public const FLOATING = 1;
+        public const BOTTOM_SHEET = 2;
     }
 }

@@ -86,4 +86,11 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "PX", ADW_LENGTH_UNIT_PX);
 	GTK4_CONST(ce, "PT", ADW_LENGTH_UNIT_PT);
 	GTK4_CONST(ce, "SP", ADW_LENGTH_UNIT_SP);
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+	ce = php_gtk4_register_enum("Adw\\DialogPresentationMode");
+	GTK4_CONST(ce, "AUTO", ADW_DIALOG_AUTO);
+	GTK4_CONST(ce, "FLOATING", ADW_DIALOG_FLOATING);
+	GTK4_CONST(ce, "BOTTOM_SHEET", ADW_DIALOG_BOTTOM_SHEET);
+#endif
 }
