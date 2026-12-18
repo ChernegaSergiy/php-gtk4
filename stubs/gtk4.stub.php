@@ -438,4 +438,29 @@ namespace Adw {
         public function getShowSidebar(): bool {}
         public function setPinSidebar(bool $value): void {}
     }
+
+    class ViewStack extends \Gtk\Widget
+    {
+        public function add(\Gtk\Widget $widget): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function setVisibleChild(\Gtk\Widget $widget): void {}
+        public function getVisibleChild(): ?\Gtk\Widget {}
+        public function setVisibleChildName(string $value): void {}
+        public function getVisibleChildName(): ?string {}
+        public function addTitled(\Gtk\Widget $widget, string $name, string $title): void {}
+    }
+
+    class ViewSwitcher extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+    }
+
+    class ViewSwitcherBar extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+        public function setReveal(bool $value): void {}
+        public function getReveal(): bool {}
+    }
 }

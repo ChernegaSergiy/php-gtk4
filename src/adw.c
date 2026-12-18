@@ -376,6 +376,84 @@ static const zend_function_entry adw_overlay_split_view_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\ViewStack */
+
+static zend_class_entry *adw_view_stack_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_view_stack_add_titled, 0, 3, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ViewStack, addTitled)
+{
+	zval *widget;
+	zend_string *name, *title;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(widget, gtk4_widget_ce)
+		Z_PARAM_STR(name)
+		Z_PARAM_STR(title)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewStack, self);
+	GTK4_FETCH_ARG(GtkWidget, child, widget);
+	adw_view_stack_add_titled(self, child, ZSTR_VAL(name), ZSTR_VAL(title));
+}
+
+GTK4_METHOD_SET_WIDGET(Adw_ViewStack, add, AdwViewStack, adw_view_stack_add)
+GTK4_METHOD_SET_WIDGET(Adw_ViewStack, remove, AdwViewStack, adw_view_stack_remove)
+GTK4_METHOD_SET_WIDGET(Adw_ViewStack, setVisibleChild, AdwViewStack, adw_view_stack_set_visible_child)
+GTK4_METHOD_GET_OBJECT(Adw_ViewStack, getVisibleChild, AdwViewStack, adw_view_stack_get_visible_child)
+GTK4_METHOD_SET_STRING(Adw_ViewStack, setVisibleChildName, AdwViewStack, adw_view_stack_set_visible_child_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ViewStack, getVisibleChildName, AdwViewStack, adw_view_stack_get_visible_child_name)
+
+static const zend_function_entry adw_view_stack_methods[] = {
+	PHP_ME(Adw_ViewStack, add, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, setVisibleChild, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, getVisibleChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, setVisibleChildName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, getVisibleChildName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, addTitled, arginfo_adw_view_stack_add_titled, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ViewSwitcher */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_view_switcher_set_stack, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\ViewStack, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_ViewSwitcher, setStack, AdwViewSwitcher, adw_view_switcher_set_stack, adw_view_stack_ce, AdwViewStack)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_switcher_get_stack, 0, 0, Adw\\ViewStack, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcher, getStack, AdwViewSwitcher, adw_view_switcher_get_stack)
+
+static const zend_function_entry adw_view_switcher_methods[] = {
+	PHP_ME(Adw_ViewSwitcher, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcher, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ViewSwitcherBar */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_view_switcher_bar_set_stack, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\ViewStack, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_ViewSwitcherBar, setStack, AdwViewSwitcherBar, adw_view_switcher_bar_set_stack, adw_view_stack_ce, AdwViewStack)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_switcher_bar_get_stack, 0, 0, Adw\\ViewStack, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcherBar, getStack, AdwViewSwitcherBar, adw_view_switcher_bar_get_stack)
+GTK4_METHOD_SET_BOOL(Adw_ViewSwitcherBar, setReveal, AdwViewSwitcherBar, adw_view_switcher_bar_set_reveal)
+GTK4_METHOD_GET_BOOL(Adw_ViewSwitcherBar, getReveal, AdwViewSwitcherBar, adw_view_switcher_bar_get_reveal)
+
+static const zend_function_entry adw_view_switcher_bar_methods[] = {
+	PHP_ME(Adw_ViewSwitcherBar, setStack, arginfo_adw_view_switcher_bar_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherBar, getStack, arginfo_adw_view_switcher_bar_get_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherBar, setReveal, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherBar, getReveal, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -421,4 +499,13 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\OverlaySplitView", gtk4_widget_ce,
 		ADW_TYPE_OVERLAY_SPLIT_VIEW, adw_overlay_split_view_methods);
+
+	adw_view_stack_ce = php_gtk4_register_class("Adw\\ViewStack", gtk4_widget_ce,
+		ADW_TYPE_VIEW_STACK, adw_view_stack_methods);
+
+	php_gtk4_register_class("Adw\\ViewSwitcher", gtk4_widget_ce,
+		ADW_TYPE_VIEW_SWITCHER, adw_view_switcher_methods);
+
+	php_gtk4_register_class("Adw\\ViewSwitcherBar", gtk4_widget_ce,
+		ADW_TYPE_VIEW_SWITCHER_BAR, adw_view_switcher_bar_methods);
 }
