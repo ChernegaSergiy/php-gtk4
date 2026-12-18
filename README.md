@@ -89,6 +89,12 @@ More complete programs live in [`examples/`](examples):
 - [`hello.php`](examples/hello.php): status page, button and toasts
 - [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
 
+<p align="center">
+  <img src="docs/screenshots/hello.png" alt="hello.php: a libadwaita window with a status page and a button" height="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/preferences.png" alt="preferences.php: preference rows and a dark mode switch" height="300">
+</p>
+
 ### Signals
 
 `connect()` accepts any signal the object has, including detailed ones such as `notify::title`. The handler receives the emitting object first, then the signal parameters, then any extra arguments given to `connect()`. Its return value becomes the signal's return value, so returning `true` from a `close-request` handler keeps the window open.
