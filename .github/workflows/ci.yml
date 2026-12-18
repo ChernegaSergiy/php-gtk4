@@ -30,7 +30,7 @@ jobs:
       REPORT_EXIT_STATUS: 1
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install GTK 4 and libadwaita
         run: |
