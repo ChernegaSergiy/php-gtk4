@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [ "main", "epic/**", "feature/**", "fix/**", "refactor/**" ]
   pull_request:
+    branches: [ "main", "epic/**" ]
 
 permissions:
   contents: read
