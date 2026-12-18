@@ -503,4 +503,31 @@ namespace Adw {
         public function setResponseAppearance(string $id, int $appearance): void {}
         public function setResponseEnabled(string $id, bool $enabled): void {}
     }
+
+    /** @since libadwaita 1.5 */
+    class PreferencesDialog extends Dialog
+    {
+        public function add(PreferencesPage $value): void {}
+        public function remove(PreferencesPage $value): void {}
+        public function setVisiblePage(PreferencesPage $value): void {}
+        public function getVisiblePage(): ?PreferencesPage {}
+        public function setSearchEnabled(bool $value): void {}
+        public function getSearchEnabled(): bool {}
+        public function pushSubpage(NavigationPage $value): void {}
+        public function popSubpage(): bool {}
+    }
+
+    /** @since libadwaita 1.5 */
+    class AboutDialog extends Dialog
+    {
+        public function setApplicationName(string $value): void {}
+        public function setApplicationIcon(string $value): void {}
+        public function setDeveloperName(string $value): void {}
+        public function setVersion(string $value): void {}
+        public function setComments(string $value): void {}
+        public function setWebsite(string $value): void {}
+        public function setIssueUrl(string $value): void {}
+        public function setCopyright(string $value): void {}
+        public function setLicense(string $value): void {}
+    }
 }

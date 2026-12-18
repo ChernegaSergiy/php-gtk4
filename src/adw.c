@@ -11,6 +11,7 @@
 #include "arginfo.h"
 
 static zend_class_entry *adw_toast_ce;
+static zend_class_entry *adw_preferences_page_ce;
 static zend_class_entry *adw_preferences_group_ce;
 
 /* Adw\Application */
@@ -566,6 +567,72 @@ static const zend_function_entry adw_alert_dialog_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 5, 0)
+/* Adw\PreferencesDialog */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_dialog_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\PreferencesPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_PreferencesDialog, add, AdwPreferencesDialog, adw_preferences_dialog_add, adw_preferences_page_ce, AdwPreferencesPage)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_dialog_remove, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\PreferencesPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_PreferencesDialog, remove, AdwPreferencesDialog, adw_preferences_dialog_remove, adw_preferences_page_ce, AdwPreferencesPage)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_dialog_set_visible_page, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\PreferencesPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_PreferencesDialog, setVisiblePage, AdwPreferencesDialog, adw_preferences_dialog_set_visible_page, adw_preferences_page_ce, AdwPreferencesPage)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_preferences_dialog_get_visible_page, 0, 0, Adw\\PreferencesPage, 1)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_GET_OBJECT(Adw_PreferencesDialog, getVisiblePage, AdwPreferencesDialog, adw_preferences_dialog_get_visible_page)
+GTK4_METHOD_SET_BOOL(Adw_PreferencesDialog, setSearchEnabled, AdwPreferencesDialog, adw_preferences_dialog_set_search_enabled)
+GTK4_METHOD_GET_BOOL(Adw_PreferencesDialog, getSearchEnabled, AdwPreferencesDialog, adw_preferences_dialog_get_search_enabled)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_preferences_dialog_push_subpage, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Adw\\NavigationPage, 0)
+ZEND_END_ARG_INFO()
+GTK4_METHOD_SET_OBJECT(Adw_PreferencesDialog, pushSubpage, AdwPreferencesDialog, adw_preferences_dialog_push_subpage, adw_navigation_page_ce, AdwNavigationPage)
+GTK4_METHOD_GET_BOOL(Adw_PreferencesDialog, popSubpage, AdwPreferencesDialog, adw_preferences_dialog_pop_subpage)
+
+static const zend_function_entry adw_preferences_dialog_methods[] = {
+	PHP_ME(Adw_PreferencesDialog, add, arginfo_adw_preferences_dialog_add, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, remove, arginfo_adw_preferences_dialog_remove, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, setVisiblePage, arginfo_adw_preferences_dialog_set_visible_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, getVisiblePage, arginfo_adw_preferences_dialog_get_visible_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, setSearchEnabled, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, getSearchEnabled, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, pushSubpage, arginfo_adw_preferences_dialog_push_subpage, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_PreferencesDialog, popSubpage, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+/* Adw\AboutDialog */
+
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setApplicationName, AdwAboutDialog, adw_about_dialog_set_application_name)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setApplicationIcon, AdwAboutDialog, adw_about_dialog_set_application_icon)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setDeveloperName, AdwAboutDialog, adw_about_dialog_set_developer_name)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setVersion, AdwAboutDialog, adw_about_dialog_set_version)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setComments, AdwAboutDialog, adw_about_dialog_set_comments)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setWebsite, AdwAboutDialog, adw_about_dialog_set_website)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setIssueUrl, AdwAboutDialog, adw_about_dialog_set_issue_url)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setCopyright, AdwAboutDialog, adw_about_dialog_set_copyright)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setLicense, AdwAboutDialog, adw_about_dialog_set_license)
+
+static const zend_function_entry adw_about_dialog_methods[] = {
+	PHP_ME(Adw_AboutDialog, setApplicationName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setApplicationIcon, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDeveloperName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setVersion, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setComments, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setWebsite, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setIssueUrl, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setCopyright, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setLicense, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -586,7 +653,7 @@ void php_gtk4_adw_minit(void)
 	php_gtk4_register_class("Adw\\ToastOverlay", gtk4_widget_ce,
 		ADW_TYPE_TOAST_OVERLAY, adw_toast_overlay_methods);
 
-	php_gtk4_register_class("Adw\\PreferencesPage", gtk4_widget_ce,
+	adw_preferences_page_ce = php_gtk4_register_class("Adw\\PreferencesPage", gtk4_widget_ce,
 		ADW_TYPE_PREFERENCES_PAGE, adw_preferences_page_methods);
 	adw_preferences_group_ce = php_gtk4_register_class("Adw\\PreferencesGroup", gtk4_widget_ce,
 		ADW_TYPE_PREFERENCES_GROUP, adw_preferences_group_methods);
@@ -629,5 +696,15 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 5, 0)
 	php_gtk4_register_class("Adw\\AlertDialog", adw_dialog_ce,
 		ADW_TYPE_ALERT_DIALOG, adw_alert_dialog_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+	php_gtk4_register_class("Adw\\PreferencesDialog", adw_dialog_ce,
+		ADW_TYPE_PREFERENCES_DIALOG, adw_preferences_dialog_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+	php_gtk4_register_class("Adw\\AboutDialog", adw_dialog_ce,
+		ADW_TYPE_ABOUT_DIALOG, adw_about_dialog_methods);
 #endif
 }
