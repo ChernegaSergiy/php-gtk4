@@ -1,6 +1,8 @@
 # php-gtk4
 
 [![CI](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml/badge.svg)](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml)
+[![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/php-gtk4.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/php-gtk4)
+[![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/php-gtk4.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/php-gtk4)
 [![License](https://img.shields.io/packagist/l/chernegasergiy/php-gtk4.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/php-gtk4)
 
 Native PHP extension for building desktop applications with [GTK 4](https://gtk.org) and [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/).
