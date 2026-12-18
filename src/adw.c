@@ -74,7 +74,38 @@ PHP_METHOD(Adw_Breakpoint, addSetter)
 	g_value_unset(&converted);
 }
 
+PHP_METHOD(Adw_Breakpoint, getCondition)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwBreakpoint, self);
+	AdwBreakpointCondition *condition = adw_breakpoint_get_condition(self);
+	if (!condition) {
+		RETURN_NULL();
+	}
+	char *text = adw_breakpoint_condition_to_string(condition);
+	RETVAL_STRING(text);
+	g_free(text);
+}
+
+PHP_METHOD(Adw_Breakpoint, setCondition)
+{
+	zend_string *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_STR(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwBreakpoint, self);
+	AdwBreakpointCondition *parsed = adw_breakpoint_condition_parse(ZSTR_VAL(value));
+	if (!parsed) {
+		zend_argument_value_error(1, "must be a valid breakpoint condition");
+		RETURN_THROWS();
+	}
+	adw_breakpoint_set_condition(self, parsed);
+	adw_breakpoint_condition_free(parsed);
+}
+
 static const zend_function_entry adw_breakpoint_methods[] = {
+	PHP_ME(Adw_Breakpoint, getCondition, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Breakpoint, setCondition, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, __construct, arginfo_adw_breakpoint_construct, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, addSetter, arginfo_adw_breakpoint_setter, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -111,7 +142,13 @@ PHP_METHOD(Adw_Window, addBreakpoint)
 	adw_window_add_breakpoint(self, g_object_ref(breakpoint));
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_current_breakpoint, 0, 0, Adw\\Breakpoint, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Adw_Window, getCurrentBreakpoint, AdwWindow, adw_window_get_current_breakpoint)
+
 static const zend_function_entry adw_window_methods[] = {
+	PHP_ME(Adw_Window, getCurrentBreakpoint, arginfo_adw_current_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Window, addBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Window, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -131,7 +168,10 @@ PHP_METHOD(Adw_ApplicationWindow, addBreakpoint)
 	adw_application_window_add_breakpoint(self, g_object_ref(breakpoint));
 }
 
+GTK4_METHOD_GET_OBJECT(Adw_ApplicationWindow, getCurrentBreakpoint, AdwApplicationWindow, adw_application_window_get_current_breakpoint)
+
 static const zend_function_entry adw_application_window_methods[] = {
+	PHP_ME(Adw_ApplicationWindow, getCurrentBreakpoint, arginfo_adw_current_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ApplicationWindow, addBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ApplicationWindow, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -988,7 +1028,10 @@ PHP_METHOD(Adw_Dialog, addBreakpoint)
 	adw_dialog_add_breakpoint(self, g_object_ref(breakpoint));
 }
 
+GTK4_METHOD_GET_OBJECT(Adw_Dialog, getCurrentBreakpoint, AdwDialog, adw_dialog_get_current_breakpoint)
+
 static const zend_function_entry adw_dialog_methods[] = {
+	PHP_ME(Adw_Dialog, getCurrentBreakpoint, arginfo_adw_current_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, addBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, setPresentationMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, setContentHeight, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)

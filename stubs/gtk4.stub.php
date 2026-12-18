@@ -409,18 +409,22 @@ namespace Adw {
     {
         public function __construct(string $condition) {}
         public function addSetter(\G\ObjectStub $target, string $property, mixed $value): void {}
+        public function getCondition(): ?string {}
+        public function setCondition(string $value): void {}
     }
 
     class Window extends \Gtk\Window
     {
         public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
     }
 
     class ApplicationWindow extends \Gtk\ApplicationWindow
     {
         public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
     }
 
     class HeaderBar extends \Gtk\Widget
@@ -669,6 +673,7 @@ namespace Adw {
         public function setContentWidth(int $value): void {}
         public function setContentHeight(int $value): void {}
         public function setPresentationMode(int $value): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
     }
 
     /** @since libadwaita 1.5 */
