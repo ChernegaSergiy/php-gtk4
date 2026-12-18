@@ -1,6 +1,6 @@
 {
     "name": "chernegasergiy/php-gtk4",
-    "description": "Native GTK 4 and libadwaita bindings for PHP, written in C without FFI",
+    "description": "Native GTK 4 and libadwaita bindings for PHP, written in C without FFI.",
     "type": "php-ext",
     "license": "LicenseRef-CSSM-Unlimited-2.0",
     "keywords": ["gtk", "gtk4", "libadwaita", "gnome", "gui", "desktop", "extension"],
