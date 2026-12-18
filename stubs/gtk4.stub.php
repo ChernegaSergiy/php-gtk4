@@ -277,6 +277,8 @@ namespace Gtk {
         public function getStartWidget(): ?Widget {}
         public function getCenterWidget(): ?Widget {}
         public function getEndWidget(): ?Widget {}
+        public function getBaselinePosition(): int {}
+        public function setBaselinePosition(int $value): void {}
     }
 
     class Grid extends Widget
@@ -287,6 +289,17 @@ namespace Gtk {
         public function setColumnHomogeneous(bool $value): void {}
         public function setRowHomogeneous(bool $value): void {}
         public function attach(Widget $widget, int $column, int $row, int $width = 1, int $height = 1): void {}
+        public function getBaselineRow(): int {}
+        public function setBaselineRow(int $value): void {}
+        public function getColumnHomogeneous(): bool {}
+        public function getRowHomogeneous(): bool {}
+        public function getRowSpacing(): int {}
+        public function getColumnSpacing(): int {}
+        public function insertColumn(int $value): void {}
+        public function insertRow(int $value): void {}
+        public function removeColumn(int $value): void {}
+        public function removeRow(int $value): void {}
+        public function getChildAt(int $column, int $row): ?Widget {}
     }
 
     class FlowBox extends Widget
@@ -300,6 +313,20 @@ namespace Gtk {
         public function setMinChildrenPerLine(int $value): void {}
         public function setMaxChildrenPerLine(int $value): void {}
         public function setSelectionMode(int $value): void {}
+        public function getActivateOnSingleClick(): bool {}
+        public function setActivateOnSingleClick(bool $value): void {}
+        public function getColumnSpacing(): int {}
+        public function getRowSpacing(): int {}
+        public function getHomogeneous(): bool {}
+        public function getMaxChildrenPerLine(): int {}
+        public function getMinChildrenPerLine(): int {}
+        public function getSelectionMode(): int {}
+        public function selectAll(): void {}
+        public function unselectAll(): void {}
+        public function getChildAtIndex(int $index): ?FlowBoxChild {}
+        public function selectChild(FlowBoxChild $child): void {}
+        public function unselectChild(FlowBoxChild $child): void {}
+        public function getSelectedChildren(): array {}
     }
 
     class Separator extends Widget
@@ -432,6 +459,15 @@ namespace Gtk {
         public function getUseUnderline(): bool {}
         public function setUseUnderline(bool $value): void {}
         public function getPopover(): ?Popover {}
+    }
+
+    class FlowBoxChild extends Widget
+    {
+        public function getChild(): ?Widget {}
+        public function setChild(?Widget $widget): void {}
+        public function getIndex(): int {}
+        public function isSelected(): bool {}
+        public function changed(): void {}
     }
 }
 
