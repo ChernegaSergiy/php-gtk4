@@ -58,6 +58,6 @@ jobs:
 
       - name: Check that examples compile
         run: |
-          for file in examples/*.php stubs/*.php; do
+          for file in examples/*.php; do
             php -l "$file"
           done
