@@ -169,6 +169,14 @@ void php_gtk4_adw_minit(void);
 		fn(self, (int) value); \
 	}
 
+#define GTK4_METHOD_GET_DOUBLE(cls, name, ctype, fn) \
+	PHP_METHOD(cls, name) \
+	{ \
+		ZEND_PARSE_PARAMETERS_NONE(); \
+		GTK4_FETCH(ctype, self); \
+		RETURN_DOUBLE(fn(self)); \
+	}
+
 #define GTK4_METHOD_SET_DOUBLE(cls, name, ctype, fn) \
 	PHP_METHOD(cls, name) \
 	{ \

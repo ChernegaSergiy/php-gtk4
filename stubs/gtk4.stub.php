@@ -304,6 +304,73 @@ namespace Gtk {
         public function getContentFit(): int {}
         public function setAlternativeText(?string $value): void {}
     }
+
+    class Adjustment extends \G\Object
+    {
+        public function getValue(): float {}
+        public function setValue(float $value): void {}
+        public function getLower(): float {}
+        public function getUpper(): float {}
+        public function setLower(float $value): void {}
+        public function setUpper(float $value): void {}
+        public function setStepIncrement(float $value): void {}
+        public function getStepIncrement(): float {}
+        public function setPageIncrement(float $value): void {}
+        public function getPageIncrement(): float {}
+    }
+
+    class Scale extends Widget
+    {
+        public function setDrawValue(bool $value): void {}
+        public function getDrawValue(): bool {}
+        public function setDigits(int $value): void {}
+        public function getDigits(): int {}
+        public function setAdjustment(Adjustment $value): void {}
+        public function getAdjustment(): Adjustment {}
+        public function setValue(float $value): void {}
+        public function getValue(): float {}
+    }
+
+    class ProgressBar extends Widget
+    {
+        public function setFraction(float $value): void {}
+        public function getFraction(): float {}
+        public function setShowText(bool $value): void {}
+        public function setText(?string $value): void {}
+        public function pulse(): void {}
+    }
+
+    class SearchEntry extends Widget
+    {
+        public function getText(): string {}
+        public function setText(string $value): void {}
+        public function setSearchDelay(int $value): void {}
+        public function getSearchDelay(): int {}
+    }
+
+    class ToggleButton extends Button
+    {
+        public function getActive(): bool {}
+        public function setActive(bool $value): void {}
+    }
+
+    class Popover extends Widget
+    {
+        public function setChild(?Widget $widget): void {}
+        public function getChild(): ?Widget {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setAutohide(bool $value): void {}
+    }
+
+    class MenuButton extends Widget
+    {
+        public function setIconName(string $value): void {}
+        public function setLabel(string $value): void {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setPopover(?Popover $value): void {}
+    }
 }
 
 namespace Adw {
