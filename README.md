@@ -9,7 +9,8 @@ Native PHP extension for building desktop applications with [GTK 4](https://gtk.
 
 The extension is written in C on top of the Zend API, so it needs no FFI and works with a stock `php` binary.
 
-> **Status:** early development. The API may change between releases.
+> [!WARNING]
+> This project is in early development. The API may change between releases.
 
 ## Requirements
 
