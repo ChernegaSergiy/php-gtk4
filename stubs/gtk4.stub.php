@@ -39,6 +39,11 @@ namespace G {
 }
 
 namespace Gio {
+    final class AsyncResult extends \G\Object
+    {
+        private function __construct() {}
+    }
+
     interface ApplicationFlags
     {
         public const DEFAULT_FLAGS = 0;
@@ -723,6 +728,8 @@ namespace Adw {
         public function formatHeading(string $format, mixed ...$values): void {}
         public function formatBodyMarkup(string $format, mixed ...$values): void {}
         public function formatHeadingMarkup(string $format, mixed ...$values): void {}
+        public function choose(?\Gtk\Widget $parent, callable $callback): void {}
+        public function chooseFinish(\Gio\AsyncResult $result): string {}
     }
 
     /** @since libadwaita 1.5 */

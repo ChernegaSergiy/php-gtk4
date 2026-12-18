@@ -59,6 +59,7 @@ static inline php_gtk4_object *php_gtk4_object_from_obj(zend_object *obj)
 /* Class entries shared between source files. */
 extern zend_class_entry *gtk4_object_ce;
 extern zend_class_entry *gtk4_gio_application_ce;
+extern zend_class_entry *gtk4_async_result_ce;
 extern zend_class_entry *gtk4_application_ce;
 extern zend_class_entry *gtk4_widget_ce;
 extern zend_class_entry *gtk_adjustment_ce;

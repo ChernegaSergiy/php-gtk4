@@ -1388,7 +1388,81 @@ PHP_METHOD(Adw_AlertDialog, formatHeadingMarkup)
 	php_adw_alert_format(INTERNAL_FUNCTION_PARAM_PASSTHRU, true, true);
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_choose, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, parent, Gtk\\Widget, 1)
+	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_choose_finish, 0, 1, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO(0, result, Gio\\AsyncResult, 0)
+ZEND_END_ARG_INFO()
+
+/* Reuse the signal marshaller so request shutdown also releases pending PHP callbacks. */
+static void php_adw_choice_ready(GObject *source, GAsyncResult *result, gpointer data)
+{
+	GClosure *closure = data;
+	GValue args[2] = { G_VALUE_INIT, G_VALUE_INIT };
+	g_object_set_data(source, "php-gtk4-choice-pending", NULL);
+	g_value_init(&args[0], ADW_TYPE_ALERT_DIALOG);
+	g_value_set_object(&args[0], source);
+	g_value_init(&args[1], G_TYPE_TASK);
+	g_value_set_object(&args[1], result);
+	g_closure_invoke(closure, NULL, 2, args, NULL);
+	g_value_unset(&args[1]);
+	g_value_unset(&args[0]);
+	g_closure_unref(closure);
+}
+
+PHP_METHOD(Adw_AlertDialog, choose)
+{
+	zval *parent;
+	zend_fcall_info fci;
+	zend_fcall_info_cache fcc;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(parent, gtk4_widget_ce)
+		Z_PARAM_FUNC(fci, fcc)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	GtkWidget *widget = parent ? (GtkWidget *) php_gtk4_fetch(parent) : NULL;
+	if (parent && !widget) {
+		RETURN_THROWS();
+	}
+	if (g_object_get_data(G_OBJECT(self), "php-gtk4-choice-pending")) {
+		zend_throw_error(NULL, "This dialog already has a pending choice");
+		RETURN_THROWS();
+	}
+	GClosure *closure = php_gtk4_closure_new(&fci.function_name, NULL, 0);
+	g_closure_ref(closure);
+	g_closure_sink(closure);
+	g_object_set_data(G_OBJECT(self), "php-gtk4-choice-pending", GINT_TO_POINTER(1));
+	adw_alert_dialog_choose(self, widget, NULL, php_adw_choice_ready, closure);
+}
+
+PHP_METHOD(Adw_AlertDialog, chooseFinish)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_async_result_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	GTK4_FETCH_ARG(GAsyncResult, result, value);
+	if (!g_task_is_valid(result, self) || !g_async_result_is_tagged(result, adw_alert_dialog_choose)
+		|| g_object_get_data(G_OBJECT(result), "php-gtk4-choice-consumed")) {
+		zend_argument_value_error(1, "must be an unused result from this dialog");
+		RETURN_THROWS();
+	}
+	g_object_set_data(G_OBJECT(result), "php-gtk4-choice-consumed", GINT_TO_POINTER(1));
+	const char *response = adw_alert_dialog_choose_finish(self, result);
+	if (!response) {
+		zend_throw_error(NULL, "No response was returned");
+		RETURN_THROWS();
+	}
+	RETURN_STRING(response);
+}
+
 static const zend_function_entry adw_alert_dialog_methods[] = {
+	PHP_ME(Adw_AlertDialog, choose, arginfo_adw_alert_choose, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, chooseFinish, arginfo_adw_alert_choose_finish, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, addResponses, arginfo_adw_alert_responses, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, formatBody, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, formatHeading, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)

@@ -109,8 +109,26 @@ static const zend_function_entry gio_application_methods[] = {
 	PHP_FE_END
 };
 
+zend_class_entry *gtk4_async_result_ce;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_gio_async_result_construct, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Gio_AsyncResult, __construct)
+{
+	zend_throw_error(NULL, "Async results are supplied by completion callbacks");
+}
+
+static const zend_function_entry gio_async_result_methods[] = {
+	PHP_ME(Gio_AsyncResult, __construct, arginfo_gio_async_result_construct, ZEND_ACC_PRIVATE)
+	PHP_FE_END
+};
+
 void php_gtk4_gio_minit(void)
 {
+	gtk4_async_result_ce = php_gtk4_register_class("Gio\\AsyncResult", gtk4_object_ce,
+		G_TYPE_TASK, gio_async_result_methods);
+	gtk4_async_result_ce->ce_flags |= ZEND_ACC_FINAL;
 	gtk4_gio_application_ce = php_gtk4_register_class("Gio\\Application", gtk4_object_ce,
 		G_TYPE_APPLICATION, gio_application_methods);
 }
