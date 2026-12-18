@@ -13,12 +13,16 @@ $row = new Adw\SpinRow();
 $row->configure($adjustment, 0.25, 1);
 $scale = new Gtk\Scale(['adjustment' => $adjustment]);
 $scale->setValue(3.5);
-var_dump($row->getAdjustment() === $adjustment, $row->getValue(), $row->getDigits());
+$configuration = static fn() => [
+    $row->getAdjustment(), $row->getClimbRate(), $row->getDigits(), $row->getValue(),
+];
+$expected = [$adjustment, 0.25, 1, 3.5];
+var_dump($configuration() === $expected);
 foreach ([[-1, 1], [NAN, 2], [1, 21]] as [$rate, $digits]) {
     try {
         $row->configure(null, $rate, $digits);
     } catch (ValueError $e) {
-        var_dump($row->getAdjustment() === $adjustment);
+        var_dump($configuration() === $expected);
     }
 }
 $row->setAdjustment(null);
@@ -32,8 +36,6 @@ $window->destroy();
 ?>
 --EXPECT--
 bool(true)
-float(3.5)
-int(1)
 bool(true)
 bool(true)
 bool(true)
