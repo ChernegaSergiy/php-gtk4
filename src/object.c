@@ -22,11 +22,60 @@ static HashTable class_gtypes;
 /* GObject qdata that points back at the live PHP wrapper. */
 static GQuark wrapper_quark;
 
+/*
+ * Keeps one PHP wrapper per GObject for as long as the GObject lives.
+ *
+ * A wrapper cannot simply own a plain reference to its GObject and be owned
+ * by it in return, because the two would keep each other alive forever. The
+ * wrapper owns a toggle reference instead. GLib calls this function when that
+ * becomes the only reference left to the GObject (is_last_ref) and again when
+ * something else takes a reference (GTK adding the widget to a parent, for
+ * example):
+ *
+ *  - while anything else refers to the GObject, the GObject holds the wrapper
+ *    through an extra PHP reference, so the wrapper, its subclass and its PHP
+ *    state survive without a PHP variable pointing at it;
+ *  - once only the wrapper refers to the GObject, that extra reference is
+ *    dropped and the wrapper is freed together with its last PHP reference.
+ */
+static void php_gtk4_toggle_notify(gpointer data, GObject *gobj, gboolean is_last_ref)
+{
+	php_gtk4_object *intern = data;
+
+	if (is_last_ref) {
+		if (intern->held) {
+			intern->held = false;
+			OBJ_RELEASE(&intern->std);
+		}
+	} else if (!intern->held) {
+		intern->held = true;
+		GC_ADDREF(&intern->std);
+	}
+}
+
+/*
+ * Binds intern to gobj and takes over one reference to gobj that the caller
+ * owns, replacing it with the toggle reference. The wrapper starts out held;
+ * if the dropped reference was the last other one, the notification fires
+ * right here and releases the hold again.
+ */
+static void php_gtk4_object_attach(php_gtk4_object *intern, GObject *gobj)
+{
+	intern->gobj = gobj;
+	g_object_set_qdata(gobj, wrapper_quark, intern);
+
+	intern->held = true;
+	GC_ADDREF(&intern->std);
+	g_object_add_toggle_ref(gobj, php_gtk4_toggle_notify, intern);
+	g_object_unref(gobj);
+}
+
 static zend_object *php_gtk4_object_create(zend_class_entry *ce)
 {
 	php_gtk4_object *intern = zend_object_alloc(sizeof(php_gtk4_object), ce);
 
 	intern->gobj = NULL;
+	intern->held = false;
 	zend_object_std_init(&intern->std, ce);
 	object_properties_init(&intern->std, ce);
 	intern->std.handlers = &gtk4_object_handlers;
@@ -45,7 +94,8 @@ static void php_gtk4_object_free(zend_object *object)
 		if (g_object_get_qdata(gobj, wrapper_quark) == intern) {
 			g_object_set_qdata(gobj, wrapper_quark, NULL);
 		}
-		g_object_unref(gobj);
+		/* Also drops the reference to gobj that the toggle reference stands for. */
+		g_object_remove_toggle_ref(gobj, php_gtk4_toggle_notify, intern);
 	}
 
 	zend_object_std_dtor(object);
@@ -107,17 +157,17 @@ GObject *php_gtk4_fetch(zval *zv)
 }
 
 /*
- * Makes intern own a freshly created gobj. Widgets start with a floating
- * reference that we sink; windows are already owned by GTK, so ref_sink adds
- * our own reference; plain objects hand their initial reference to us.
+ * Makes intern the wrapper of a freshly created gobj. Widgets start with a
+ * floating reference that we sink; windows are already owned by GTK, so
+ * ref_sink adds our own reference; plain objects hand their initial reference
+ * to us. Either way we end up owning one reference, which attach() converts.
  */
 static void php_gtk4_object_adopt(php_gtk4_object *intern, GObject *gobj)
 {
 	if (G_IS_INITIALLY_UNOWNED(gobj)) {
 		g_object_ref_sink(gobj);
 	}
-	intern->gobj = gobj;
-	g_object_set_qdata(gobj, wrapper_quark, intern);
+	php_gtk4_object_attach(intern, gobj);
 }
 
 static bool php_gtk4_check_constructible(zval *object, GType *gtype)
@@ -175,9 +225,7 @@ void php_gtk4_object_wrap(zval *zv, GObject *gobj)
 	}
 
 	object_init_ex(zv, php_gtk4_class_for_gtype(G_OBJECT_TYPE(gobj)));
-	intern = Z_GTK4_OBJ_P(zv);
-	intern->gobj = g_object_ref(gobj);
-	g_object_set_qdata(gobj, wrapper_quark, intern);
+	php_gtk4_object_attach(Z_GTK4_OBJ_P(zv), g_object_ref(gobj));
 }
 
 static GParamSpec *php_gtk4_find_property(GObject *gobj, const char *name)

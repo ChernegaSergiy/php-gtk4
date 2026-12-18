@@ -38,9 +38,14 @@ ZEND_END_MODULE_GLOBALS(gtk4)
 ZEND_EXTERN_MODULE_GLOBALS(gtk4)
 #define GTK4_G(v) ZEND_MODULE_GLOBALS_ACCESSOR(gtk4, v)
 
-/* A PHP object that wraps one GObject instance and holds a reference to it. */
+/*
+ * A PHP object that wraps one GObject instance. The wrapper owns a toggle
+ * reference to the GObject, and `held` tells whether the GObject currently
+ * keeps the wrapper alive in return (see php_gtk4_toggle_notify()).
+ */
 typedef struct _php_gtk4_object {
 	GObject *gobj;
+	bool held;
 	zend_object std;
 } php_gtk4_object;
 
