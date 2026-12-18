@@ -218,7 +218,11 @@ PHP_METHOD(Gtk_Grid, getChildAt)
 		Z_PARAM_LONG(row)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(GtkGrid, self);
-	php_gtk4_object_wrap(return_value, (GObject *) gtk_grid_get_child_at(self, column, row));
+	if (column < G_MININT || column > G_MAXINT || row < G_MININT || row > G_MAXINT) {
+		zend_value_error("Invalid grid coordinates");
+		RETURN_THROWS();
+	}
+	php_gtk4_object_wrap(return_value, (GObject *) gtk_grid_get_child_at(self, (int) column, (int) row));
 }
 
 static const zend_function_entry gtk_grid_methods[] = {
