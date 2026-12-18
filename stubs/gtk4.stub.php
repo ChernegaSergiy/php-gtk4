@@ -718,6 +718,11 @@ namespace Adw {
         public function getPreferWideLayout(): bool {}
         /** @since libadwaita 1.6 */
         public function setPreferWideLayout(bool $value): void {}
+        public function addResponses(array $responses): void {}
+        public function formatBody(string $format, mixed ...$values): void {}
+        public function formatHeading(string $format, mixed ...$values): void {}
+        public function formatBodyMarkup(string $format, mixed ...$values): void {}
+        public function formatHeadingMarkup(string $format, mixed ...$values): void {}
     }
 
     /** @since libadwaita 1.5 */

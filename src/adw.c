@@ -1256,7 +1256,144 @@ GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getPreferWideLayout, AdwAlertDialog, adw_a
 GTK4_METHOD_SET_BOOL(Adw_AlertDialog, setPreferWideLayout, AdwAlertDialog, adw_alert_dialog_set_prefer_wide_layout)
 #endif
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_responses, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, responses, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, addResponses)
+{
+	HashTable *responses;
+	zend_string *key;
+	zend_ulong index;
+	zval *label;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(responses)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+
+	/* Validate all entries before modifying the dialog. PHP also converts numeric keys to integers. */
+	ZEND_HASH_FOREACH_KEY_VAL(responses, index, key, label) {
+		ZVAL_DEREF(label);
+		if (Z_TYPE_P(label) != IS_STRING || Z_STRLEN_P(label) != strlen(Z_STRVAL_P(label))) {
+			zend_argument_type_error(1, "must contain string labels without NUL bytes");
+			RETURN_THROWS();
+		}
+		zend_string *id = key ? key : zend_long_to_str((zend_long) index);
+		bool invalid = ZSTR_LEN(id) != strlen(ZSTR_VAL(id))
+			|| adw_alert_dialog_has_response(self, ZSTR_VAL(id));
+		if (!key) {
+			zend_string_release(id);
+		}
+		if (invalid) {
+			zend_argument_value_error(1, "contains a duplicate response ID or a NUL byte");
+			RETURN_THROWS();
+		}
+	} ZEND_HASH_FOREACH_END();
+
+	ZEND_HASH_FOREACH_KEY_VAL(responses, index, key, label) {
+		ZVAL_DEREF(label);
+		zend_string *id = key ? key : zend_long_to_str((zend_long) index);
+		adw_alert_dialog_add_response(self, ZSTR_VAL(id), Z_STRVAL_P(label));
+		if (!key) {
+			zend_string_release(id);
+		}
+	} ZEND_HASH_FOREACH_END();
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_format, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, format, IS_STRING, 0)
+	ZEND_ARG_VARIADIC_TYPE_INFO(0, values, IS_MIXED, 0)
+ZEND_END_ARG_INFO()
+
+/* PHP owns the format string and its variadic types. Never pass them to C varargs. */
+static void php_adw_alert_format(INTERNAL_FUNCTION_PARAMETERS, bool heading, bool markup)
+{
+	zend_string *format;
+	zval *args, function, result;
+	int count;
+	ZEND_PARSE_PARAMETERS_START(1, -1)
+		Z_PARAM_STR(format)
+		Z_PARAM_VARIADIC('*', args, count)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+
+	zval *params = safe_emalloc(count + 1, sizeof(zval), 0);
+	ZVAL_STR_COPY(&params[0], format);
+	int used = 1;
+	ZVAL_UNDEF(&result);
+	for (int i = 0; i < count; i++) {
+		zval *arg = &args[i];
+		ZVAL_DEREF(arg);
+		if (markup && (Z_TYPE_P(arg) == IS_STRING || Z_TYPE_P(arg) == IS_OBJECT)) {
+			zend_string *str = zval_try_get_string(arg);
+			if (!str) {
+				goto cleanup;
+			}
+			char *escaped = g_markup_escape_text(ZSTR_VAL(str), ZSTR_LEN(str));
+			zend_string_release(str);
+			ZVAL_STRING(&params[used], escaped);
+			g_free(escaped);
+		} else {
+			ZVAL_COPY(&params[used], arg);
+		}
+		used++;
+	}
+	ZVAL_STRING(&function, "sprintf");
+	call_user_function(NULL, NULL, &function, &result, used, params);
+	zval_ptr_dtor(&function);
+	if (!EG(exception) && Z_TYPE(result) == IS_STRING) {
+		const char *text = Z_STRVAL(result);
+		if (!g_utf8_validate(text, Z_STRLEN(result), NULL) ||
+			(markup && !pango_parse_markup(text, -1, 0, NULL, NULL, NULL, NULL))) {
+			zend_value_error("Invalid UTF-8 or Pango markup in formatted text");
+			goto cleanup;
+		}
+		g_object_freeze_notify(G_OBJECT(self));
+		if (heading) {
+			adw_alert_dialog_set_heading_use_markup(self, markup);
+			adw_alert_dialog_set_heading(self, text);
+		} else {
+			adw_alert_dialog_set_body_use_markup(self, markup);
+			adw_alert_dialog_set_body(self, text);
+		}
+		g_object_thaw_notify(G_OBJECT(self));
+	} else if (!EG(exception)) {
+		zend_throw_error(NULL, "Could not format dialog text with sprintf()");
+	}
+cleanup:
+	zval_ptr_dtor(&result);
+	for (int i = 0; i < used; i++) {
+		zval_ptr_dtor(&params[i]);
+	}
+	efree(params);
+}
+
+PHP_METHOD(Adw_AlertDialog, formatBody)
+{
+	php_adw_alert_format(INTERNAL_FUNCTION_PARAM_PASSTHRU, false, false);
+}
+
+PHP_METHOD(Adw_AlertDialog, formatHeading)
+{
+	php_adw_alert_format(INTERNAL_FUNCTION_PARAM_PASSTHRU, true, false);
+}
+
+PHP_METHOD(Adw_AlertDialog, formatBodyMarkup)
+{
+	php_adw_alert_format(INTERNAL_FUNCTION_PARAM_PASSTHRU, false, true);
+}
+
+PHP_METHOD(Adw_AlertDialog, formatHeadingMarkup)
+{
+	php_adw_alert_format(INTERNAL_FUNCTION_PARAM_PASSTHRU, true, true);
+}
+
 static const zend_function_entry adw_alert_dialog_methods[] = {
+	PHP_ME(Adw_AlertDialog, addResponses, arginfo_adw_alert_responses, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, formatBody, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, formatHeading, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, formatBodyMarkup, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, formatHeadingMarkup, arginfo_adw_alert_format, ZEND_ACC_PUBLIC)
 #if ADW_CHECK_VERSION(1, 6, 0)
 	PHP_ME(Adw_AlertDialog, getPreferWideLayout, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AlertDialog, setPreferWideLayout, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
