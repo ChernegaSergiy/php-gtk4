@@ -1470,7 +1470,298 @@ GTK4_METHOD_SET_STRING(Adw_AboutDialog, setIssueUrl, AdwAboutDialog, adw_about_d
 GTK4_METHOD_SET_STRING(Adw_AboutDialog, setCopyright, AdwAboutDialog, adw_about_dialog_set_copyright)
 GTK4_METHOD_SET_STRING(Adw_AboutDialog, setLicense, AdwAboutDialog, adw_about_dialog_set_license)
 
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getApplicationName, AdwAboutDialog, adw_about_dialog_get_application_name)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getApplicationIcon, AdwAboutDialog, adw_about_dialog_get_application_icon)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getDeveloperName, AdwAboutDialog, adw_about_dialog_get_developer_name)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getVersion, AdwAboutDialog, adw_about_dialog_get_version)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getComments, AdwAboutDialog, adw_about_dialog_get_comments)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getWebsite, AdwAboutDialog, adw_about_dialog_get_website)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getIssueUrl, AdwAboutDialog, adw_about_dialog_get_issue_url)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getCopyright, AdwAboutDialog, adw_about_dialog_get_copyright)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getLicense, AdwAboutDialog, adw_about_dialog_get_license)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getReleaseNotesVersion, AdwAboutDialog, adw_about_dialog_get_release_notes_version)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setReleaseNotesVersion, AdwAboutDialog, adw_about_dialog_set_release_notes_version)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getReleaseNotes, AdwAboutDialog, adw_about_dialog_get_release_notes)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setReleaseNotes, AdwAboutDialog, adw_about_dialog_set_release_notes)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getSupportUrl, AdwAboutDialog, adw_about_dialog_get_support_url)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setSupportUrl, AdwAboutDialog, adw_about_dialog_set_support_url)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getDebugInfo, AdwAboutDialog, adw_about_dialog_get_debug_info)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setDebugInfo, AdwAboutDialog, adw_about_dialog_set_debug_info)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getDebugInfoFilename, AdwAboutDialog, adw_about_dialog_get_debug_info_filename)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setDebugInfoFilename, AdwAboutDialog, adw_about_dialog_set_debug_info_filename)
+GTK4_METHOD_GET_STRING(Adw_AboutDialog, getTranslatorCredits, AdwAboutDialog, adw_about_dialog_get_translator_credits)
+GTK4_METHOD_SET_STRING(Adw_AboutDialog, setTranslatorCredits, AdwAboutDialog, adw_about_dialog_set_translator_credits)
+GTK4_METHOD_GET_LONG(Adw_AboutDialog, getLicenseType, AdwAboutDialog, adw_about_dialog_get_license_type)
+
+static bool php_adw_valid_license(zend_long value)
+{
+	return value >= GTK_LICENSE_UNKNOWN && value <= GTK_LICENSE_0BSD;
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_license_type, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, setLicenseType)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	if (!php_adw_valid_license(value)) {
+		zend_argument_value_error(1, "is outside the allowed range");
+		RETURN_THROWS();
+	}
+	adw_about_dialog_set_license_type(self, value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_link, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, url, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, addLink)
+{
+	zend_string *title;
+	zend_string *url;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(title)
+		Z_PARAM_STR(url)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	adw_about_dialog_add_link(self, ZSTR_VAL(title), ZSTR_VAL(url));
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_developers, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, getDevelopers)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwAboutDialog, self);
+	php_gtk4_get_property(G_OBJECT(self), "developers", return_value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_developers, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, setDevelopers)
+{
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	zval value;
+	ZVAL_ARR(&value, people);
+	php_gtk4_set_property(G_OBJECT(self), "developers", &value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_designers, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, getDesigners)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwAboutDialog, self);
+	php_gtk4_get_property(G_OBJECT(self), "designers", return_value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_designers, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, setDesigners)
+{
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	zval value;
+	ZVAL_ARR(&value, people);
+	php_gtk4_set_property(G_OBJECT(self), "designers", &value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_artists, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, getArtists)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwAboutDialog, self);
+	php_gtk4_get_property(G_OBJECT(self), "artists", return_value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_artists, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, setArtists)
+{
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	zval value;
+	ZVAL_ARR(&value, people);
+	php_gtk4_set_property(G_OBJECT(self), "artists", &value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_documenters, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, getDocumenters)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwAboutDialog, self);
+	php_gtk4_get_property(G_OBJECT(self), "documenters", return_value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_documenters, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, setDocumenters)
+{
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	zval value;
+	ZVAL_ARR(&value, people);
+	php_gtk4_set_property(G_OBJECT(self), "documenters", &value);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_credit_section, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 1)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, addCreditSection)
+{
+	zend_string *name;
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR_OR_NULL(name)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	GValue strings = G_VALUE_INIT;
+	zval value;
+	ZVAL_ARR(&value, people);
+	g_value_init(&strings, G_TYPE_STRV);
+	if (php_gtk4_zval_to_gvalue(&value, &strings)) {
+		adw_about_dialog_add_credit_section(self, name ? ZSTR_VAL(name) : NULL, g_value_get_boxed(&strings));
+	}
+	g_value_unset(&strings);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_acknowledgement_section, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 1)
+	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, addAcknowledgementSection)
+{
+	zend_string *name;
+	HashTable *people;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR_OR_NULL(name)
+		Z_PARAM_ARRAY_HT(people)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	GValue strings = G_VALUE_INIT;
+	zval value;
+	ZVAL_ARR(&value, people);
+	g_value_init(&strings, G_TYPE_STRV);
+	if (php_gtk4_zval_to_gvalue(&value, &strings)) {
+		adw_about_dialog_add_acknowledgement_section(self, name ? ZSTR_VAL(name) : NULL, g_value_get_boxed(&strings));
+	}
+	g_value_unset(&strings);
+}
+
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_legal_section, 0, 4, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, copyright, IS_STRING, 1)
+	ZEND_ARG_TYPE_INFO(0, licenseType, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, license, IS_STRING, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AboutDialog, addLegalSection)
+{
+	zend_string *title;
+	zend_string *copyright;
+	zend_long licenseType;
+	zend_string *license;
+	ZEND_PARSE_PARAMETERS_START(4, 4)
+		Z_PARAM_STR(title)
+		Z_PARAM_STR_OR_NULL(copyright)
+		Z_PARAM_LONG(licenseType)
+		Z_PARAM_STR_OR_NULL(license)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAboutDialog, self);
+	if (!php_adw_valid_license(licenseType)) {
+		zend_argument_value_error(3, "must be a valid GtkLicense");
+		RETURN_THROWS();
+	}
+	adw_about_dialog_add_legal_section(self, ZSTR_VAL(title), copyright ? ZSTR_VAL(copyright) : NULL,
+		licenseType, license ? ZSTR_VAL(license) : NULL);
+}
+
+
 static const zend_function_entry adw_about_dialog_methods[] = {
+	PHP_ME(Adw_AboutDialog, addLegalSection, arginfo_adw_about_dialog_add_legal_section, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, addAcknowledgementSection, arginfo_adw_about_dialog_add_acknowledgement_section, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, addCreditSection, arginfo_adw_about_dialog_add_credit_section, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDocumenters, arginfo_adw_about_dialog_set_documenters, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDocumenters, arginfo_adw_about_dialog_get_documenters, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setArtists, arginfo_adw_about_dialog_set_artists, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getArtists, arginfo_adw_about_dialog_get_artists, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDesigners, arginfo_adw_about_dialog_set_designers, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDesigners, arginfo_adw_about_dialog_get_designers, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDevelopers, arginfo_adw_about_dialog_set_developers, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDevelopers, arginfo_adw_about_dialog_get_developers, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, addLink, arginfo_adw_about_dialog_add_link, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setLicenseType, arginfo_adw_about_dialog_set_license_type, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getApplicationName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getApplicationIcon, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDeveloperName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getVersion, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getComments, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getWebsite, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getIssueUrl, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getCopyright, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getLicense, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getReleaseNotesVersion, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setReleaseNotesVersion, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getReleaseNotes, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setReleaseNotes, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getSupportUrl, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setSupportUrl, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDebugInfo, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDebugInfo, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getDebugInfoFilename, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setDebugInfoFilename, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getTranslatorCredits, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setTranslatorCredits, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, getLicenseType, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, setApplicationName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, setApplicationIcon, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, setDeveloperName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)

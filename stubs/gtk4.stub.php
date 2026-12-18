@@ -604,6 +604,41 @@ namespace Adw {
         public function setIssueUrl(string $value): void {}
         public function setCopyright(string $value): void {}
         public function setLicense(string $value): void {}
+        public function getApplicationName(): string {}
+        public function getApplicationIcon(): string {}
+        public function getDeveloperName(): string {}
+        public function getVersion(): string {}
+        public function getComments(): string {}
+        public function getWebsite(): string {}
+        public function getIssueUrl(): string {}
+        public function getCopyright(): string {}
+        public function getLicense(): string {}
+        public function getReleaseNotesVersion(): string {}
+        public function setReleaseNotesVersion(string $value): void {}
+        public function getReleaseNotes(): string {}
+        public function setReleaseNotes(string $value): void {}
+        public function getSupportUrl(): string {}
+        public function setSupportUrl(string $value): void {}
+        public function getDebugInfo(): string {}
+        public function setDebugInfo(string $value): void {}
+        public function getDebugInfoFilename(): string {}
+        public function setDebugInfoFilename(string $value): void {}
+        public function getTranslatorCredits(): string {}
+        public function setTranslatorCredits(string $value): void {}
+        public function getLicenseType(): int {}
+        public function setLicenseType(int $value): void {}
+        public function addLink(string $title, string $url): void {}
+        public function getDevelopers(): array {}
+        public function setDevelopers(array $people): void {}
+        public function getDesigners(): array {}
+        public function setDesigners(array $people): void {}
+        public function getArtists(): array {}
+        public function setArtists(array $people): void {}
+        public function getDocumenters(): array {}
+        public function setDocumenters(array $people): void {}
+        public function addCreditSection(?string $name, array $people): void {}
+        public function addAcknowledgementSection(?string $name, array $people): void {}
+        public function addLegalSection(string $title, ?string $copyright, int $licenseType, ?string $license): void {}
     }
 
     class PasswordEntryRow extends EntryRow
