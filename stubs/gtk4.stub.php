@@ -479,4 +479,28 @@ namespace Adw {
         public function close(): bool {}
         public function forceClose(): void {}
     }
+
+    /** @since libadwaita 1.5 */
+    interface ResponseAppearance
+    {
+        public const DEFAULT = 0;
+        public const SUGGESTED = 1;
+        public const DESTRUCTIVE = 2;
+    }
+
+    /** @since libadwaita 1.5 */
+    class AlertDialog extends Dialog
+    {
+        public function setHeading(string $value): void {}
+        public function getHeading(): string {}
+        public function setBody(string $value): void {}
+        public function getBody(): string {}
+        public function setDefaultResponse(?string $value): void {}
+        public function setCloseResponse(string $value): void {}
+        public function setExtraChild(?\Gtk\Widget $widget): void {}
+        public function removeResponse(string $value): void {}
+        public function addResponse(string $id, string $label): void {}
+        public function setResponseAppearance(string $id, int $appearance): void {}
+        public function setResponseEnabled(string $id, bool $enabled): void {}
+    }
 }

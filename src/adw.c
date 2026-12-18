@@ -487,6 +487,85 @@ static const zend_function_entry adw_dialog_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 5, 0)
+/* Adw\AlertDialog */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_add_response, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, label, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, addResponse)
+{
+	zend_string *id;
+	zend_string *label;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(id)
+		Z_PARAM_STR(label)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	adw_alert_dialog_add_response(self, ZSTR_VAL(id), ZSTR_VAL(label));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_set_response_appearance, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, appearance, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, setResponseAppearance)
+{
+	zend_string *id;
+	zend_long appearance;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(id)
+		Z_PARAM_LONG(appearance)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	adw_alert_dialog_set_response_appearance(self, ZSTR_VAL(id), appearance);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_set_response_enabled, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, enabled, _IS_BOOL, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_AlertDialog, setResponseEnabled)
+{
+	zend_string *id;
+	bool enabled;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_STR(id)
+		Z_PARAM_BOOL(enabled)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	adw_alert_dialog_set_response_enabled(self, ZSTR_VAL(id), enabled);
+}
+
+GTK4_METHOD_SET_STRING(Adw_AlertDialog, setHeading, AdwAlertDialog, adw_alert_dialog_set_heading)
+GTK4_METHOD_GET_STRING(Adw_AlertDialog, getHeading, AdwAlertDialog, adw_alert_dialog_get_heading)
+GTK4_METHOD_SET_STRING(Adw_AlertDialog, setBody, AdwAlertDialog, adw_alert_dialog_set_body)
+GTK4_METHOD_GET_STRING(Adw_AlertDialog, getBody, AdwAlertDialog, adw_alert_dialog_get_body)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_AlertDialog, setDefaultResponse, AdwAlertDialog, adw_alert_dialog_set_default_response)
+GTK4_METHOD_SET_STRING(Adw_AlertDialog, setCloseResponse, AdwAlertDialog, adw_alert_dialog_set_close_response)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_AlertDialog, setExtraChild, AdwAlertDialog, adw_alert_dialog_set_extra_child)
+GTK4_METHOD_SET_STRING(Adw_AlertDialog, removeResponse, AdwAlertDialog, adw_alert_dialog_remove_response)
+
+static const zend_function_entry adw_alert_dialog_methods[] = {
+	PHP_ME(Adw_AlertDialog, setHeading, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getHeading, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setBody, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, getBody, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setDefaultResponse, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setCloseResponse, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setExtraChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, removeResponse, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, addResponse, arginfo_adw_alert_dialog_add_response, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setResponseAppearance, arginfo_adw_alert_dialog_set_response_appearance, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AlertDialog, setResponseEnabled, arginfo_adw_alert_dialog_set_response_enabled, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -545,5 +624,10 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 5, 0)
 	adw_dialog_ce = php_gtk4_register_class("Adw\\Dialog", gtk4_widget_ce,
 		ADW_TYPE_DIALOG, adw_dialog_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+	php_gtk4_register_class("Adw\\AlertDialog", adw_dialog_ce,
+		ADW_TYPE_ALERT_DIALOG, adw_alert_dialog_methods);
 #endif
 }
