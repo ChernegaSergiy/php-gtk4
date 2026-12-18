@@ -275,6 +275,47 @@ static const zend_function_entry adw_style_manager_methods[] = {
 	PHP_FE_END
 };
 
+/* Both model getters return an owned reference. PHP arrays retain the page wrappers. */
+static void php_adw_page_snapshot(zval *return_value, GListModel *model)
+{
+	guint count = g_list_model_get_n_items(model);
+	array_init_size(return_value, count);
+	for (guint i = 0; i < count; i++) {
+		GObject *page = g_list_model_get_item(model, i);
+		zval item;
+		php_gtk4_object_wrap(&item, page);
+		add_next_index_zval(return_value, &item);
+		g_object_unref(page);
+	}
+	g_object_unref(model);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_get_double, 0, 0, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+#define ADW_GET_DOUBLE(cls, name, fn) \
+	PHP_METHOD(Adw_##cls, name) \
+	{ \
+		ZEND_PARSE_PARAMETERS_NONE(); \
+		GTK4_FETCH(Adw##cls, self); \
+		RETURN_DOUBLE(fn(self)); \
+	}
+
+#define ADW_SET_NUMBER(cls, name, fn, type, parse, invalid) \
+	PHP_METHOD(Adw_##cls, name) \
+	{ \
+		type value; \
+		ZEND_PARSE_PARAMETERS_START(1, 1) \
+			parse(value) \
+		ZEND_PARSE_PARAMETERS_END(); \
+		GTK4_FETCH(Adw##cls, self); \
+		if (invalid) { \
+			zend_argument_value_error(1, "is outside the allowed range"); \
+			RETURN_THROWS(); \
+		} \
+		fn(self, value); \
+	}
+
 /* Adw\NavigationPage */
 
 static zend_class_entry *adw_navigation_page_ce;
@@ -339,7 +380,6 @@ PHP_METHOD(Adw_NavigationView, findPage)
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_navigation_view_find_page(self, ZSTR_VAL(tag))));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_navigation_view_get_previous_page, 0, 1, Adw\\NavigationPage, 1)
 	ZEND_ARG_OBJ_INFO(0, page, Adw\\NavigationPage, 0)
 ZEND_END_ARG_INFO()
@@ -354,7 +394,6 @@ PHP_METHOD(Adw_NavigationView, getPreviousPage)
 	GTK4_FETCH_ARG(AdwNavigationPage, page, zpage);
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_navigation_view_get_previous_page(self, page)));
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_pop_to_page, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_OBJ_INFO(0, page, Adw\\NavigationPage, 0)
@@ -371,7 +410,6 @@ PHP_METHOD(Adw_NavigationView, popToPage)
 	RETURN_BOOL(adw_navigation_view_pop_to_page(self, page));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_pop_to_tag, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, tag, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -386,7 +424,6 @@ PHP_METHOD(Adw_NavigationView, popToTag)
 	RETURN_BOOL(adw_navigation_view_pop_to_tag(self, ZSTR_VAL(tag)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_view_get_navigation_stack, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
@@ -394,19 +431,8 @@ PHP_METHOD(Adw_NavigationView, getNavigationStack)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 	GTK4_FETCH(AdwNavigationView, self);
-	GListModel *model = adw_navigation_view_get_navigation_stack(self);
-	guint count = g_list_model_get_n_items(model);
-	array_init_size(return_value, count);
-	for (guint i = 0; i < count; i++) {
-		GObject *page = g_list_model_get_item(model, i);
-		zval item;
-		php_gtk4_object_wrap(&item, page);
-		add_next_index_zval(return_value, &item);
-		g_object_unref(page);
-	}
-	g_object_unref(model);
+	php_adw_page_snapshot(return_value, adw_navigation_view_get_navigation_stack(self));
 }
-
 
 static void php_adw_replace_stack(INTERNAL_FUNCTION_PARAMETERS, bool by_tag)
 {
@@ -522,123 +548,32 @@ ZEND_END_ARG_INFO()
 GTK4_METHOD_GET_OBJECT(Adw_NavigationSplitView, getContent, AdwNavigationSplitView, adw_navigation_split_view_get_content)
 GTK4_METHOD_GET_LONG(Adw_NavigationSplitView, getSidebarWidthUnit, AdwNavigationSplitView, adw_navigation_split_view_get_sidebar_width_unit)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_sidebar_width_unit, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(NavigationSplitView, setSidebarWidthUnit, adw_navigation_split_view_set_sidebar_width_unit,
+	zend_long, Z_PARAM_LONG, value < ADW_LENGTH_UNIT_PX || value > ADW_LENGTH_UNIT_SP)
 
-PHP_METHOD(Adw_NavigationSplitView, setSidebarWidthUnit)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	if (value < ADW_LENGTH_UNIT_PX || value > ADW_LENGTH_UNIT_SP) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_navigation_split_view_set_sidebar_width_unit(self, value);
-}
+ADW_GET_DOUBLE(NavigationSplitView, getMinSidebarWidth, adw_navigation_split_view_get_min_sidebar_width)
 
+ADW_SET_NUMBER(NavigationSplitView, setMinSidebarWidth, adw_navigation_split_view_set_min_sidebar_width,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_get_min_sidebar_width, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
+ADW_GET_DOUBLE(NavigationSplitView, getMaxSidebarWidth, adw_navigation_split_view_get_max_sidebar_width)
 
-PHP_METHOD(Adw_NavigationSplitView, getMinSidebarWidth)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	RETURN_DOUBLE(adw_navigation_split_view_get_min_sidebar_width(self));
-}
+ADW_SET_NUMBER(NavigationSplitView, setMaxSidebarWidth, adw_navigation_split_view_set_max_sidebar_width,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0)
 
+ADW_GET_DOUBLE(NavigationSplitView, getSidebarWidthFraction, adw_navigation_split_view_get_sidebar_width_fraction)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_min_sidebar_width, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_NavigationSplitView, setMinSidebarWidth)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	if (!zend_finite(value) || value < 0) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_navigation_split_view_set_min_sidebar_width(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_get_max_sidebar_width, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_NavigationSplitView, getMaxSidebarWidth)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	RETURN_DOUBLE(adw_navigation_split_view_get_max_sidebar_width(self));
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_max_sidebar_width, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_NavigationSplitView, setMaxSidebarWidth)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	if (!zend_finite(value) || value < 0) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_navigation_split_view_set_max_sidebar_width(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_get_sidebar_width_fraction, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_NavigationSplitView, getSidebarWidthFraction)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	RETURN_DOUBLE(adw_navigation_split_view_get_sidebar_width_fraction(self));
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_navigation_split_view_set_sidebar_width_fraction, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_NavigationSplitView, setSidebarWidthFraction)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwNavigationSplitView, self);
-	if (!zend_finite(value) || value < 0 || value > 1) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_navigation_split_view_set_sidebar_width_fraction(self, value);
-}
-
+ADW_SET_NUMBER(NavigationSplitView, setSidebarWidthFraction, adw_navigation_split_view_set_sidebar_width_fraction,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0 || value > 1)
 
 static const zend_function_entry adw_navigation_split_view_methods[] = {
-	PHP_ME(Adw_NavigationSplitView, setSidebarWidthFraction, arginfo_adw_navigation_split_view_set_sidebar_width_fraction, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, getSidebarWidthFraction, arginfo_adw_navigation_split_view_get_sidebar_width_fraction, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, setMaxSidebarWidth, arginfo_adw_navigation_split_view_set_max_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, getMaxSidebarWidth, arginfo_adw_navigation_split_view_get_max_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, setMinSidebarWidth, arginfo_adw_navigation_split_view_set_min_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, getMinSidebarWidth, arginfo_adw_navigation_split_view_get_min_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_NavigationSplitView, setSidebarWidthUnit, arginfo_adw_navigation_split_view_set_sidebar_width_unit, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setSidebarWidthFraction, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, getSidebarWidthFraction, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setMaxSidebarWidth, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, getMaxSidebarWidth, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setMinSidebarWidth, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, getMinSidebarWidth, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_NavigationSplitView, setSidebarWidthUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationSplitView, getSidebar, arginfo_adw_navigation_split_view_get_sidebar, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationSplitView, getContent, arginfo_adw_navigation_split_view_get_content, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationSplitView, getSidebarWidthUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
@@ -671,143 +606,36 @@ GTK4_METHOD_GET_BOOL(Adw_OverlaySplitView, getEnableHideGesture, AdwOverlaySplit
 GTK4_METHOD_SET_BOOL(Adw_OverlaySplitView, setEnableHideGesture, AdwOverlaySplitView, adw_overlay_split_view_set_enable_hide_gesture)
 GTK4_METHOD_GET_LONG(Adw_OverlaySplitView, getSidebarWidthUnit, AdwOverlaySplitView, adw_overlay_split_view_get_sidebar_width_unit)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_set_sidebar_width_unit, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(OverlaySplitView, setSidebarWidthUnit, adw_overlay_split_view_set_sidebar_width_unit,
+	zend_long, Z_PARAM_LONG, value < ADW_LENGTH_UNIT_PX || value > ADW_LENGTH_UNIT_SP)
 
-PHP_METHOD(Adw_OverlaySplitView, setSidebarWidthUnit)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	if (value < ADW_LENGTH_UNIT_PX || value > ADW_LENGTH_UNIT_SP) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_overlay_split_view_set_sidebar_width_unit(self, value);
-}
+ADW_GET_DOUBLE(OverlaySplitView, getMinSidebarWidth, adw_overlay_split_view_get_min_sidebar_width)
 
+ADW_SET_NUMBER(OverlaySplitView, setMinSidebarWidth, adw_overlay_split_view_set_min_sidebar_width,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_get_min_sidebar_width, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
+ADW_GET_DOUBLE(OverlaySplitView, getMaxSidebarWidth, adw_overlay_split_view_get_max_sidebar_width)
 
-PHP_METHOD(Adw_OverlaySplitView, getMinSidebarWidth)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	RETURN_DOUBLE(adw_overlay_split_view_get_min_sidebar_width(self));
-}
+ADW_SET_NUMBER(OverlaySplitView, setMaxSidebarWidth, adw_overlay_split_view_set_max_sidebar_width,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0)
 
+ADW_GET_DOUBLE(OverlaySplitView, getSidebarWidthFraction, adw_overlay_split_view_get_sidebar_width_fraction)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_set_min_sidebar_width, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(OverlaySplitView, setSidebarWidthFraction, adw_overlay_split_view_set_sidebar_width_fraction,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0 || value > 1)
 
-PHP_METHOD(Adw_OverlaySplitView, setMinSidebarWidth)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	if (!zend_finite(value) || value < 0) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_overlay_split_view_set_min_sidebar_width(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_get_max_sidebar_width, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_OverlaySplitView, getMaxSidebarWidth)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	RETURN_DOUBLE(adw_overlay_split_view_get_max_sidebar_width(self));
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_set_max_sidebar_width, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_OverlaySplitView, setMaxSidebarWidth)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	if (!zend_finite(value) || value < 0) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_overlay_split_view_set_max_sidebar_width(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_get_sidebar_width_fraction, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_OverlaySplitView, getSidebarWidthFraction)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	RETURN_DOUBLE(adw_overlay_split_view_get_sidebar_width_fraction(self));
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_set_sidebar_width_fraction, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_OverlaySplitView, setSidebarWidthFraction)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	if (!zend_finite(value) || value < 0 || value > 1) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_overlay_split_view_set_sidebar_width_fraction(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_overlay_split_view_set_sidebar_position, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_OverlaySplitView, setSidebarPosition)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwOverlaySplitView, self);
-	if (value != GTK_PACK_START && value != GTK_PACK_END) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_overlay_split_view_set_sidebar_position(self, value);
-}
-
+ADW_SET_NUMBER(OverlaySplitView, setSidebarPosition, adw_overlay_split_view_set_sidebar_position,
+	zend_long, Z_PARAM_LONG, value != GTK_PACK_START && value != GTK_PACK_END)
 
 static const zend_function_entry adw_overlay_split_view_methods[] = {
-	PHP_ME(Adw_OverlaySplitView, setSidebarPosition, arginfo_adw_overlay_split_view_set_sidebar_position, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, setSidebarWidthFraction, arginfo_adw_overlay_split_view_set_sidebar_width_fraction, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, getSidebarWidthFraction, arginfo_adw_overlay_split_view_get_sidebar_width_fraction, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, setMaxSidebarWidth, arginfo_adw_overlay_split_view_set_max_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, getMaxSidebarWidth, arginfo_adw_overlay_split_view_get_max_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, setMinSidebarWidth, arginfo_adw_overlay_split_view_set_min_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, getMinSidebarWidth, arginfo_adw_overlay_split_view_get_min_sidebar_width, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_OverlaySplitView, setSidebarWidthUnit, arginfo_adw_overlay_split_view_set_sidebar_width_unit, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setSidebarPosition, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setSidebarWidthFraction, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, getSidebarWidthFraction, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setMaxSidebarWidth, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, getMaxSidebarWidth, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setMinSidebarWidth, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, getMinSidebarWidth, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_OverlaySplitView, setSidebarWidthUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_OverlaySplitView, getSidebar, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_OverlaySplitView, getContent, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_OverlaySplitView, getPinSidebar, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -852,7 +680,6 @@ PHP_METHOD(Adw_ViewStack, add)
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_add(self, widget)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_stack_add_named, 0, 2, Adw\\ViewStackPage, 1)
 	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 1)
@@ -870,7 +697,6 @@ PHP_METHOD(Adw_ViewStack, addNamed)
 	GTK4_FETCH_ARG(GtkWidget, widget, zwidget);
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_add_named(self, widget, name ? ZSTR_VAL(name) : NULL)));
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_stack_add_titled, 0, 3, Adw\\ViewStackPage, 1)
 	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
@@ -892,7 +718,6 @@ PHP_METHOD(Adw_ViewStack, addTitled)
 	GTK4_FETCH_ARG(GtkWidget, widget, zwidget);
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_add_titled(self, widget, name ? ZSTR_VAL(name) : NULL, ZSTR_VAL(title))));
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_stack_add_titled_with_icon, 0, 4, Adw\\ViewStackPage, 1)
 	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
@@ -918,7 +743,6 @@ PHP_METHOD(Adw_ViewStack, addTitledWithIcon)
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_add_titled_with_icon(self, widget, name ? ZSTR_VAL(name) : NULL, ZSTR_VAL(title), ZSTR_VAL(iconName))));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_stack_get_page, 0, 1, Adw\\ViewStackPage, 1)
 	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
 ZEND_END_ARG_INFO()
@@ -934,7 +758,6 @@ PHP_METHOD(Adw_ViewStack, getPage)
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_get_page(self, widget)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_view_stack_get_child_by_name, 0, 1, Gtk\\Widget, 1)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -949,7 +772,6 @@ PHP_METHOD(Adw_ViewStack, getChildByName)
 	php_gtk4_object_wrap(return_value, G_OBJECT(adw_view_stack_get_child_by_name(self, ZSTR_VAL(name))));
 }
 
-
 GTK4_METHOD_GET_BOOL(Adw_ViewStack, getHhomogeneous, AdwViewStack, adw_view_stack_get_hhomogeneous)
 GTK4_METHOD_SET_BOOL(Adw_ViewStack, setHhomogeneous, AdwViewStack, adw_view_stack_set_hhomogeneous)
 GTK4_METHOD_GET_BOOL(Adw_ViewStack, getVhomogeneous, AdwViewStack, adw_view_stack_get_vhomogeneous)
@@ -962,19 +784,8 @@ PHP_METHOD(Adw_ViewStack, getPages)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 	GTK4_FETCH(AdwViewStack, self);
-	GtkSelectionModel *pages = adw_view_stack_get_pages(self);
-	guint count = g_list_model_get_n_items(G_LIST_MODEL(pages));
-	array_init_size(return_value, count);
-	for (guint i = 0; i < count; i++) {
-		GObject *page = g_list_model_get_item(G_LIST_MODEL(pages), i);
-		zval item;
-		php_gtk4_object_wrap(&item, page);
-		add_next_index_zval(return_value, &item);
-		g_object_unref(page);
-	}
-	g_object_unref(pages);
+	php_adw_page_snapshot(return_value, G_LIST_MODEL(adw_view_stack_get_pages(self)));
 }
-
 
 static const zend_function_entry adw_view_stack_methods[] = {
 	PHP_ME(Adw_ViewStack, getPages, arginfo_adw_view_stack_get_pages, ZEND_ACC_PUBLIC)
@@ -1008,27 +819,11 @@ GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcher, getStack, AdwViewSwitcher, adw_view_swi
 
 GTK4_METHOD_GET_LONG(Adw_ViewSwitcher, getPolicy, AdwViewSwitcher, adw_view_switcher_get_policy)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_view_switcher_set_policy, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_ViewSwitcher, setPolicy)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwViewSwitcher, self);
-	if (value < ADW_VIEW_SWITCHER_POLICY_NARROW || value > ADW_VIEW_SWITCHER_POLICY_WIDE) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_view_switcher_set_policy(self, value);
-}
-
+ADW_SET_NUMBER(ViewSwitcher, setPolicy, adw_view_switcher_set_policy,
+	zend_long, Z_PARAM_LONG, value < ADW_VIEW_SWITCHER_POLICY_NARROW || value > ADW_VIEW_SWITCHER_POLICY_WIDE)
 
 static const zend_function_entry adw_view_switcher_methods[] = {
-	PHP_ME(Adw_ViewSwitcher, setPolicy, arginfo_adw_view_switcher_set_policy, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcher, setPolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewSwitcher, getPolicy, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewSwitcher, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewSwitcher, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
@@ -1080,67 +875,19 @@ GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setFocus, AdwDialog, adw_dialog_set_
 GTK4_METHOD_GET_OBJECT(Adw_Dialog, getDefaultWidget, AdwDialog, adw_dialog_get_default_widget)
 GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Dialog, setDefaultWidget, AdwDialog, adw_dialog_set_default_widget)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_content_width, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(Dialog, setContentWidth, adw_dialog_set_content_width,
+	zend_long, Z_PARAM_LONG, value < -1 || value > G_MAXINT)
 
-PHP_METHOD(Adw_Dialog, setContentWidth)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwDialog, self);
-	if (value < -1 || value > G_MAXINT) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_dialog_set_content_width(self, value);
-}
+ADW_SET_NUMBER(Dialog, setContentHeight, adw_dialog_set_content_height,
+	zend_long, Z_PARAM_LONG, value < -1 || value > G_MAXINT)
 
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_content_height, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_Dialog, setContentHeight)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwDialog, self);
-	if (value < -1 || value > G_MAXINT) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_dialog_set_content_height(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_dialog_set_presentation_mode, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_Dialog, setPresentationMode)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwDialog, self);
-	if (value < ADW_DIALOG_AUTO || value > ADW_DIALOG_BOTTOM_SHEET) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_dialog_set_presentation_mode(self, value);
-}
-
+ADW_SET_NUMBER(Dialog, setPresentationMode, adw_dialog_set_presentation_mode,
+	zend_long, Z_PARAM_LONG, value < ADW_DIALOG_AUTO || value > ADW_DIALOG_BOTTOM_SHEET)
 
 static const zend_function_entry adw_dialog_methods[] = {
-	PHP_ME(Adw_Dialog, setPresentationMode, arginfo_adw_dialog_set_presentation_mode, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Dialog, setContentHeight, arginfo_adw_dialog_set_content_height, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Dialog, setContentWidth, arginfo_adw_dialog_set_content_width, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setPresentationMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentHeight, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Dialog, setContentWidth, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getContentWidth, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getContentHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Dialog, getFollowsContentSize, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -1263,7 +1010,6 @@ PHP_METHOD(Adw_AlertDialog, hasResponse)
 	RETURN_BOOL(adw_alert_dialog_has_response(self, ZSTR_VAL(id)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_label, 0, 1, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -1281,7 +1027,6 @@ PHP_METHOD(Adw_AlertDialog, getResponseLabel)
 	}
 	RETURN_STRING(adw_alert_dialog_get_response_label(self, ZSTR_VAL(id)));
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_enabled, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
@@ -1301,7 +1046,6 @@ PHP_METHOD(Adw_AlertDialog, getResponseEnabled)
 	RETURN_BOOL(adw_alert_dialog_get_response_enabled(self, ZSTR_VAL(id)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_get_response_appearance, 0, 1, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -1320,7 +1064,6 @@ PHP_METHOD(Adw_AlertDialog, getResponseAppearance)
 	RETURN_LONG(adw_alert_dialog_get_response_appearance(self, ZSTR_VAL(id)));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_remove_response, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
 ZEND_END_ARG_INFO()
@@ -1338,7 +1081,6 @@ PHP_METHOD(Adw_AlertDialog, removeResponse)
 	}
 	adw_alert_dialog_remove_response(self, ZSTR_VAL(id));
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_set_response_label, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, id, IS_STRING, 0)
@@ -1360,7 +1102,6 @@ PHP_METHOD(Adw_AlertDialog, setResponseLabel)
 	}
 	adw_alert_dialog_set_response_label(self, ZSTR_VAL(id), ZSTR_VAL(label));
 }
-
 
 #if ADW_CHECK_VERSION(1, 6, 0)
 GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getPreferWideLayout, AdwAlertDialog, adw_alert_dialog_get_prefer_wide_layout)
@@ -1498,24 +1239,8 @@ static bool php_adw_valid_license(zend_long value)
 	return value >= GTK_LICENSE_UNKNOWN && value <= GTK_LICENSE_0BSD;
 }
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_license_type, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_AboutDialog, setLicenseType)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwAboutDialog, self);
-	if (!php_adw_valid_license(value)) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_about_dialog_set_license_type(self, value);
-}
-
+ADW_SET_NUMBER(AboutDialog, setLicenseType, adw_about_dialog_set_license_type,
+	zend_long, Z_PARAM_LONG, !php_adw_valid_license(value))
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_link, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
@@ -1534,7 +1259,6 @@ PHP_METHOD(Adw_AboutDialog, addLink)
 	adw_about_dialog_add_link(self, ZSTR_VAL(title), ZSTR_VAL(url));
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_developers, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
@@ -1544,7 +1268,6 @@ PHP_METHOD(Adw_AboutDialog, getDevelopers)
 	GTK4_FETCH(AdwAboutDialog, self);
 	php_gtk4_get_property(G_OBJECT(self), "developers", return_value);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_developers, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
@@ -1562,7 +1285,6 @@ PHP_METHOD(Adw_AboutDialog, setDevelopers)
 	php_gtk4_set_property(G_OBJECT(self), "developers", &value);
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_designers, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
@@ -1572,7 +1294,6 @@ PHP_METHOD(Adw_AboutDialog, getDesigners)
 	GTK4_FETCH(AdwAboutDialog, self);
 	php_gtk4_get_property(G_OBJECT(self), "designers", return_value);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_designers, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
@@ -1590,7 +1311,6 @@ PHP_METHOD(Adw_AboutDialog, setDesigners)
 	php_gtk4_set_property(G_OBJECT(self), "designers", &value);
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_artists, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
@@ -1600,7 +1320,6 @@ PHP_METHOD(Adw_AboutDialog, getArtists)
 	GTK4_FETCH(AdwAboutDialog, self);
 	php_gtk4_get_property(G_OBJECT(self), "artists", return_value);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_artists, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
@@ -1618,7 +1337,6 @@ PHP_METHOD(Adw_AboutDialog, setArtists)
 	php_gtk4_set_property(G_OBJECT(self), "artists", &value);
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_get_documenters, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
@@ -1628,7 +1346,6 @@ PHP_METHOD(Adw_AboutDialog, getDocumenters)
 	GTK4_FETCH(AdwAboutDialog, self);
 	php_gtk4_get_property(G_OBJECT(self), "documenters", return_value);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_set_documenters, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
@@ -1645,7 +1362,6 @@ PHP_METHOD(Adw_AboutDialog, setDocumenters)
 	ZVAL_ARR(&value, people);
 	php_gtk4_set_property(G_OBJECT(self), "documenters", &value);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_credit_section, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 1)
@@ -1671,7 +1387,6 @@ PHP_METHOD(Adw_AboutDialog, addCreditSection)
 	g_value_unset(&strings);
 }
 
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_acknowledgement_section, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 1)
 	ZEND_ARG_TYPE_INFO(0, people, IS_ARRAY, 0)
@@ -1695,7 +1410,6 @@ PHP_METHOD(Adw_AboutDialog, addAcknowledgementSection)
 	}
 	g_value_unset(&strings);
 }
-
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_about_dialog_add_legal_section, 0, 4, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
@@ -1725,7 +1439,6 @@ PHP_METHOD(Adw_AboutDialog, addLegalSection)
 		licenseType, license ? ZSTR_VAL(license) : NULL);
 }
 
-
 static const zend_function_entry adw_about_dialog_methods[] = {
 	PHP_ME(Adw_AboutDialog, addLegalSection, arginfo_adw_about_dialog_add_legal_section, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, addAcknowledgementSection, arginfo_adw_about_dialog_add_acknowledgement_section, ZEND_ACC_PUBLIC)
@@ -1739,7 +1452,7 @@ static const zend_function_entry adw_about_dialog_methods[] = {
 	PHP_ME(Adw_AboutDialog, setDevelopers, arginfo_adw_about_dialog_set_developers, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, getDevelopers, arginfo_adw_about_dialog_get_developers, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, addLink, arginfo_adw_about_dialog_add_link, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_AboutDialog, setLicenseType, arginfo_adw_about_dialog_set_license_type, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_AboutDialog, setLicenseType, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, getApplicationName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, getApplicationIcon, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_AboutDialog, getDeveloperName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
@@ -1777,7 +1490,6 @@ static const zend_function_entry adw_about_dialog_methods[] = {
 
 /* Adw\PasswordEntryRow */
 
-
 /* Adw\ExpanderRow */
 
 GTK4_METHOD_SET_WIDGET(Adw_ExpanderRow, addRow, AdwExpanderRow, adw_expander_row_add_row)
@@ -1796,47 +1508,15 @@ GTK4_METHOD_GET_BOOL(Adw_ExpanderRow, getShowEnableSwitch, AdwExpanderRow, adw_e
 GTK4_METHOD_GET_LONG(Adw_ExpanderRow, getTitleLines, AdwExpanderRow, adw_expander_row_get_title_lines)
 GTK4_METHOD_GET_LONG(Adw_ExpanderRow, getSubtitleLines, AdwExpanderRow, adw_expander_row_get_subtitle_lines)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_expander_row_set_title_lines, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(ExpanderRow, setTitleLines, adw_expander_row_set_title_lines,
+	zend_long, Z_PARAM_LONG, value < 0 || value > G_MAXINT)
 
-PHP_METHOD(Adw_ExpanderRow, setTitleLines)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwExpanderRow, self);
-	if (value < 0 || value > G_MAXINT) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_expander_row_set_title_lines(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_expander_row_set_subtitle_lines, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_ExpanderRow, setSubtitleLines)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwExpanderRow, self);
-	if (value < 0 || value > G_MAXINT) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_expander_row_set_subtitle_lines(self, value);
-}
-
+ADW_SET_NUMBER(ExpanderRow, setSubtitleLines, adw_expander_row_set_subtitle_lines,
+	zend_long, Z_PARAM_LONG, value < 0 || value > G_MAXINT)
 
 static const zend_function_entry adw_expander_row_methods[] = {
-	PHP_ME(Adw_ExpanderRow, setSubtitleLines, arginfo_adw_expander_row_set_subtitle_lines, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_ExpanderRow, setTitleLines, arginfo_adw_expander_row_set_title_lines, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setSubtitleLines, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setTitleLines, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, getSubtitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, getEnableExpansion, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ExpanderRow, getShowEnableSwitch, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -1873,15 +1553,7 @@ static const zend_function_entry adw_button_row_methods[] = {
 
 /* Adw\SpinRow */
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_value, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_SpinRow, getValue)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwSpinRow, self);
-	RETURN_DOUBLE(adw_spin_row_get_value(self));
-}
+ADW_GET_DOUBLE(SpinRow, getValue, adw_spin_row_get_value)
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_range, 0, 2, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, min, IS_DOUBLE, 0)
@@ -1936,92 +1608,19 @@ GTK4_METHOD_GET_BOOL(Adw_SpinRow, getSnapToTicks, AdwSpinRow, adw_spin_row_get_s
 GTK4_METHOD_SET_BOOL(Adw_SpinRow, setSnapToTicks, AdwSpinRow, adw_spin_row_set_snap_to_ticks)
 GTK4_METHOD_GET_LONG(Adw_SpinRow, getUpdatePolicy, AdwSpinRow, adw_spin_row_get_update_policy)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_digits, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(SpinRow, setDigits, adw_spin_row_set_digits,
+	zend_long, Z_PARAM_LONG, value < 0 || value > 20)
 
-PHP_METHOD(Adw_SpinRow, setDigits)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwSpinRow, self);
-	if (value < 0 || value > 20) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_spin_row_set_digits(self, value);
-}
+ADW_SET_NUMBER(SpinRow, setClimbRate, adw_spin_row_set_climb_rate,
+	double, Z_PARAM_DOUBLE, !zend_finite(value) || value < 0)
 
+ADW_SET_NUMBER(SpinRow, setValue, adw_spin_row_set_value,
+	double, Z_PARAM_DOUBLE, !zend_finite(value))
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_climb_rate, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
+ADW_SET_NUMBER(SpinRow, setUpdatePolicy, adw_spin_row_set_update_policy,
+	zend_long, Z_PARAM_LONG, value != GTK_UPDATE_ALWAYS && value != GTK_UPDATE_IF_VALID)
 
-PHP_METHOD(Adw_SpinRow, setClimbRate)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwSpinRow, self);
-	if (!zend_finite(value) || value < 0) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_spin_row_set_climb_rate(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_value, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_SpinRow, setValue)
-{
-	double value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwSpinRow, self);
-	if (!zend_finite(value)) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_spin_row_set_value(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_update_policy, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_SpinRow, setUpdatePolicy)
-{
-	zend_long value;
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(value)
-	ZEND_PARSE_PARAMETERS_END();
-	GTK4_FETCH(AdwSpinRow, self);
-	if (value != GTK_UPDATE_ALWAYS && value != GTK_UPDATE_IF_VALID) {
-		zend_argument_value_error(1, "is outside the allowed range");
-		RETURN_THROWS();
-	}
-	adw_spin_row_set_update_policy(self, value);
-}
-
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_climb_rate, 0, 0, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-PHP_METHOD(Adw_SpinRow, getClimbRate)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-	GTK4_FETCH(AdwSpinRow, self);
-	RETURN_DOUBLE(adw_spin_row_get_climb_rate(self));
-}
-
+ADW_GET_DOUBLE(SpinRow, getClimbRate, adw_spin_row_get_climb_rate)
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_step_increment, 0, 0, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -2033,14 +1632,13 @@ PHP_METHOD(Adw_SpinRow, getStepIncrement)
 	RETURN_DOUBLE(gtk_adjustment_get_step_increment(adw_spin_row_get_adjustment(self)));
 }
 
-
 static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_ME(Adw_SpinRow, getStepIncrement, arginfo_adw_spin_row_get_step_increment, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, getClimbRate, arginfo_adw_spin_row_get_climb_rate, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setUpdatePolicy, arginfo_adw_spin_row_set_update_policy, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setValue, arginfo_adw_spin_row_set_value, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setClimbRate, arginfo_adw_spin_row_set_climb_rate, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, setDigits, arginfo_adw_spin_row_set_digits, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getClimbRate, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setUpdatePolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setValue, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setClimbRate, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setDigits, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getDigits, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getNumeric, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, getWrap, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -2051,7 +1649,7 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_ME(Adw_SpinRow, setNumeric, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setWrap, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, update, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_SpinRow, getValue, arginfo_adw_spin_row_get_value, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getValue, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_SpinRow, setRange, arginfo_adw_spin_row_set_range, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
@@ -2134,7 +1732,6 @@ PHP_METHOD(Adw_ViewStackPage, setBadgeNumber)
 	}
 	adw_view_stack_page_set_badge_number(self, value);
 }
-
 
 PHP_METHOD(Adw_ViewStackPage, __construct)
 {
