@@ -19,6 +19,7 @@ if test "$PHP_GTK4" != "no"; then
       src/closure.c
       src/containers.c
       src/controls.c
+      src/css.c
       src/enums.c
       src/gio.c
       src/object.c

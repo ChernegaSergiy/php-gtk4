@@ -77,6 +77,31 @@ namespace Gtk {
 
     function version(): string {}
 
+    interface StyleProviderPriority
+    {
+        public const FALLBACK = 1;
+        public const THEME = 200;
+        public const SETTINGS = 400;
+        public const APPLICATION = 600;
+        public const USER = 800;
+    }
+
+    interface Overflow
+    {
+        public const VISIBLE = 0;
+        public const HIDDEN = 1;
+    }
+
+    final class CssProvider extends \G\Object
+    {
+        public function loadFromString(string $css): void {}
+        public function loadFromPath(string $path): void {}
+        public function loadFromResource(string $path): void {}
+        public function toString(): string {}
+        public function addToDisplay(int $priority = StyleProviderPriority::APPLICATION): void {}
+        public function removeFromDisplay(): void {}
+    }
+
     interface Orientation
     {
         public const HORIZONTAL = 0;
