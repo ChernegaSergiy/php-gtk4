@@ -530,4 +530,30 @@ namespace Adw {
         public function setCopyright(string $value): void {}
         public function setLicense(string $value): void {}
     }
+
+    class PasswordEntryRow extends EntryRow
+    {
+    }
+
+    class ExpanderRow extends PreferencesRow
+    {
+        public function addRow(\Gtk\Widget $widget): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function addPrefix(\Gtk\Widget $widget): void {}
+        public function addSuffix(\Gtk\Widget $widget): void {}
+        public function setSubtitle(?string $value): void {}
+        public function setExpanded(bool $value): void {}
+        public function getExpanded(): bool {}
+        public function setEnableExpansion(bool $value): void {}
+        public function setShowEnableSwitch(bool $value): void {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class ButtonRow extends PreferencesRow
+    {
+        public function setStartIconName(?string $value): void {}
+        public function setEndIconName(?string $value): void {}
+        public function getStartIconName(): ?string {}
+        public function getEndIconName(): ?string {}
+    }
 }

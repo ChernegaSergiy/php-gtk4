@@ -10,6 +10,7 @@
 #include "../php_gtk4.h"
 #include "arginfo.h"
 
+static zend_class_entry *adw_entry_row_ce;
 static zend_class_entry *adw_toast_ce;
 static zend_class_entry *adw_preferences_page_ce;
 static zend_class_entry *adw_preferences_group_ce;
@@ -633,6 +634,51 @@ static const zend_function_entry adw_about_dialog_methods[] = {
 };
 #endif
 
+/* Adw\PasswordEntryRow */
+
+
+/* Adw\ExpanderRow */
+
+GTK4_METHOD_SET_WIDGET(Adw_ExpanderRow, addRow, AdwExpanderRow, adw_expander_row_add_row)
+GTK4_METHOD_SET_WIDGET(Adw_ExpanderRow, remove, AdwExpanderRow, adw_expander_row_remove)
+GTK4_METHOD_SET_WIDGET(Adw_ExpanderRow, addPrefix, AdwExpanderRow, adw_expander_row_add_prefix)
+GTK4_METHOD_SET_WIDGET(Adw_ExpanderRow, addSuffix, AdwExpanderRow, adw_expander_row_add_suffix)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ExpanderRow, setSubtitle, AdwExpanderRow, adw_expander_row_set_subtitle)
+GTK4_METHOD_SET_BOOL(Adw_ExpanderRow, setExpanded, AdwExpanderRow, adw_expander_row_set_expanded)
+GTK4_METHOD_GET_BOOL(Adw_ExpanderRow, getExpanded, AdwExpanderRow, adw_expander_row_get_expanded)
+GTK4_METHOD_SET_BOOL(Adw_ExpanderRow, setEnableExpansion, AdwExpanderRow, adw_expander_row_set_enable_expansion)
+GTK4_METHOD_SET_BOOL(Adw_ExpanderRow, setShowEnableSwitch, AdwExpanderRow, adw_expander_row_set_show_enable_switch)
+
+static const zend_function_entry adw_expander_row_methods[] = {
+	PHP_ME(Adw_ExpanderRow, addRow, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, addPrefix, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, addSuffix, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setSubtitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setExpanded, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, getExpanded, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setEnableExpansion, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ExpanderRow, setShowEnableSwitch, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+/* Adw\ButtonRow */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ButtonRow, setStartIconName, AdwButtonRow, adw_button_row_set_start_icon_name)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ButtonRow, setEndIconName, AdwButtonRow, adw_button_row_set_end_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ButtonRow, getStartIconName, AdwButtonRow, adw_button_row_get_start_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ButtonRow, getEndIconName, AdwButtonRow, adw_button_row_get_end_icon_name)
+
+static const zend_function_entry adw_button_row_methods[] = {
+	PHP_ME(Adw_ButtonRow, setStartIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonRow, setEndIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonRow, getStartIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonRow, getEndIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -662,7 +708,7 @@ void php_gtk4_adw_minit(void)
 	action_row_ce = php_gtk4_register_class("Adw\\ActionRow", preferences_row_ce,
 		ADW_TYPE_ACTION_ROW, adw_action_row_methods);
 	php_gtk4_register_class("Adw\\SwitchRow", action_row_ce, ADW_TYPE_SWITCH_ROW, adw_switch_row_methods);
-	php_gtk4_register_class("Adw\\EntryRow", preferences_row_ce, ADW_TYPE_ENTRY_ROW, adw_entry_row_methods);
+	adw_entry_row_ce = php_gtk4_register_class("Adw\\EntryRow", preferences_row_ce, ADW_TYPE_ENTRY_ROW, adw_entry_row_methods);
 
 	php_gtk4_register_class("Adw\\StyleManager", gtk4_object_ce,
 		ADW_TYPE_STYLE_MANAGER, adw_style_manager_methods);
@@ -706,5 +752,16 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 5, 0)
 	php_gtk4_register_class("Adw\\AboutDialog", adw_dialog_ce,
 		ADW_TYPE_ABOUT_DIALOG, adw_about_dialog_methods);
+#endif
+
+	php_gtk4_register_class("Adw\\PasswordEntryRow", adw_entry_row_ce,
+		ADW_TYPE_PASSWORD_ENTRY_ROW, NULL);
+
+	php_gtk4_register_class("Adw\\ExpanderRow", preferences_row_ce,
+		ADW_TYPE_EXPANDER_ROW, adw_expander_row_methods);
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+	php_gtk4_register_class("Adw\\ButtonRow", preferences_row_ce,
+		ADW_TYPE_BUTTON_ROW, adw_button_row_methods);
 #endif
 }
