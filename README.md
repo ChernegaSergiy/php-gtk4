@@ -225,6 +225,8 @@ $alert->choose($window, function (Adw\AlertDialog $dialog, Gio\AsyncResult $resu
 });
 ```
 
+Clearing an existing default response with `setDefaultResponse(null)` or a direct property write throws `ValueError` because libadwaita can crash on that transition. Calling it when no default is set is safe.
+
 Response keys are IDs. Integer keys become decimal strings. The formatting methods use PHP `sprintf` syntax. Keep markup templates trusted and pass user text through `%s` so the markup variants escape it.
 
 ### Working with pages

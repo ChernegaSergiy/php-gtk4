@@ -12,8 +12,16 @@ if (!Adw\init()) die('skip no display available');
 Adw\init();
 $dialog = new Adw\AlertDialog();
 $dialog->addResponse('ok', 'OK');
-$dialog->setDefaultResponse('ok');
 $dialog->setDefaultResponse(null);
+$dialog->setDefaultResponse('ok');
+foreach ([fn() => $dialog->setDefaultResponse(null), fn() => $dialog->set('default-response', null)] as $clear) {
+    try {
+        $clear();
+        echo "Unexpected reset\n";
+    } catch (ValueError $error) {
+        var_dump($dialog->getDefaultResponse());
+    }
+}
 $dialog->setCloseResponse('cancel');
 $id = "ok\0other";
 foreach ([
@@ -47,10 +55,12 @@ var_dump($dialog->hasResponse('new'), $dialog->getResponseLabel('ok'),
     $dialog->getDefaultResponse(), $dialog->getCloseResponse());
 ?>
 --EXPECT--
+string(2) "ok"
+string(2) "ok"
 bool(true)
 bool(false)
 string(2) "OK"
 bool(true)
 int(0)
-NULL
+string(2) "ok"
 string(6) "cancel"

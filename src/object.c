@@ -274,6 +274,14 @@ bool php_gtk4_set_property(GObject *gobj, const char *name, zval *zv)
 
 	g_value_init(&value, pspec->value_type);
 	ok = php_gtk4_zval_to_gvalue(zv, &value);
+#if ADW_CHECK_VERSION(1, 5, 0)
+	/* Clearing a non-null default makes libadwaita hash a NULL response ID. */
+	if (ok && ADW_IS_ALERT_DIALOG(gobj) && strcmp(pspec->name, "default-response") == 0
+			&& !g_value_get_string(&value) && adw_alert_dialog_get_default_response(ADW_ALERT_DIALOG(gobj))) {
+		zend_value_error("Cannot safely clear an existing default response in libadwaita");
+		ok = false;
+	}
+#endif
 	if (ok) {
 		g_object_set_property(gobj, pspec->name, &value);
 	}

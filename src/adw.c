@@ -1140,7 +1140,15 @@ PHP_METHOD(Adw_AlertDialog, setDefaultResponse)
 		Z_PARAM_PATH_STR_OR_NULL(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
-	adw_alert_dialog_set_default_response(self, id ? ZSTR_VAL(id) : NULL);
+	if (id) {
+		adw_alert_dialog_set_default_response(self, ZSTR_VAL(id));
+		return;
+	}
+	zval value;
+	ZVAL_NULL(&value);
+	if (!php_gtk4_set_property(G_OBJECT(self), "default-response", &value)) {
+		RETURN_THROWS();
+	}
 }
 
 PHP_METHOD(Adw_AlertDialog, setCloseResponse)
