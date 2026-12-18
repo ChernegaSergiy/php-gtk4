@@ -384,6 +384,15 @@ static void php_gtk4_connect(INTERNAL_FUNCTION_PARAMETERS, bool after)
 		RETURN_THROWS();
 	}
 
+	/* Earlier releases emit &new_value (double **) instead of new_value (double *). */
+	if (ADW_IS_SPIN_ROW(self) && signal_id == g_signal_lookup("input", ADW_TYPE_SPIN_ROW)) {
+		guint minor = adw_get_minor_version(), micro = adw_get_micro_version();
+		if ((minor == 4 && micro < 6) || (minor == 5 && micro < 2)) {
+			zend_throw_error(NULL, "SpinRow::input requires libadwaita 1.4.6 or 1.5.2 and later");
+			RETURN_THROWS();
+		}
+	}
+
 	closure = php_gtk4_closure_new(&fci.function_name, args, argc);
 	RETURN_LONG((zend_long) g_signal_connect_closure_by_id(self, signal_id, detail, closure, after));
 }
