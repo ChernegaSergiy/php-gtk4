@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ "main", "epic/**", "feature/**", "fix/**", "refactor/**" ]
   pull_request:
+    branches: [ "main", "epic/**" ]
 
 permissions:
   contents: read
@@ -56,8 +57,8 @@ jobs:
           xvfb-run -a dbus-run-session -- \
             make test TESTS="--show-diff tests"
 
-      - name: Check that examples compile
+      - name: Check PHP examples and stubs
         run: |
-          for file in examples/*.php; do
+          for file in examples/*.php stubs/*.php; do
             php -l "$file"
           done

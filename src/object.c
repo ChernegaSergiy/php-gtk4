@@ -274,6 +274,14 @@ bool php_gtk4_set_property(GObject *gobj, const char *name, zval *zv)
 
 	g_value_init(&value, pspec->value_type);
 	ok = php_gtk4_zval_to_gvalue(zv, &value);
+#if ADW_CHECK_VERSION(1, 5, 0)
+	/* Clearing a non-null default makes libadwaita hash a NULL response ID. */
+	if (ok && ADW_IS_ALERT_DIALOG(gobj) && strcmp(pspec->name, "default-response") == 0
+			&& !g_value_get_string(&value) && adw_alert_dialog_get_default_response(ADW_ALERT_DIALOG(gobj))) {
+		zend_value_error("Cannot safely clear an existing default response in libadwaita");
+		ok = false;
+	}
+#endif
 	if (ok) {
 		g_object_set_property(gobj, pspec->name, &value);
 	}
@@ -382,6 +390,15 @@ static void php_gtk4_connect(INTERNAL_FUNCTION_PARAMETERS, bool after)
 		zend_argument_value_error(1, "must be a signal of %s, \"%s\" given",
 			G_OBJECT_TYPE_NAME(self), ZSTR_VAL(signal));
 		RETURN_THROWS();
+	}
+
+	/* Earlier releases emit &new_value (double **) instead of new_value (double *). */
+	if (ADW_IS_SPIN_ROW(self) && signal_id == g_signal_lookup("input", ADW_TYPE_SPIN_ROW)) {
+		guint minor = adw_get_minor_version(), micro = adw_get_micro_version();
+		if ((minor == 4 && micro < 6) || (minor == 5 && micro < 2)) {
+			zend_throw_error(NULL, "SpinRow::input requires libadwaita 1.4.6 or 1.5.2 and later");
+			RETURN_THROWS();
+		}
 	}
 
 	closure = php_gtk4_closure_new(&fci.function_name, args, argc);

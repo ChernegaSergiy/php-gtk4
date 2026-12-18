@@ -59,8 +59,10 @@ static inline php_gtk4_object *php_gtk4_object_from_obj(zend_object *obj)
 /* Class entries shared between source files. */
 extern zend_class_entry *gtk4_object_ce;
 extern zend_class_entry *gtk4_gio_application_ce;
+extern zend_class_entry *gtk4_async_result_ce;
 extern zend_class_entry *gtk4_application_ce;
 extern zend_class_entry *gtk4_widget_ce;
+extern zend_class_entry *gtk_adjustment_ce;
 extern zend_class_entry *gtk4_window_ce;
 extern zend_class_entry *gtk4_application_window_ce;
 extern zend_class_entry *gtk4_list_box_row_ce;
@@ -167,6 +169,14 @@ void php_gtk4_adw_minit(void);
 		ZEND_PARSE_PARAMETERS_END(); \
 		GTK4_FETCH(ctype, self); \
 		fn(self, (int) value); \
+	}
+
+#define GTK4_METHOD_GET_DOUBLE(cls, name, ctype, fn) \
+	PHP_METHOD(cls, name) \
+	{ \
+		ZEND_PARSE_PARAMETERS_NONE(); \
+		GTK4_FETCH(ctype, self); \
+		RETURN_DOUBLE(fn(self)); \
 	}
 
 #define GTK4_METHOD_SET_DOUBLE(cls, name, ctype, fn) \

@@ -6,7 +6,10 @@
  */
 
 namespace G {
-    class Object
+    // Internal class names that PHP cannot declare directly are represented by aliases.
+    class_alias(ObjectStub::class, 'G\\Object');
+
+    class ObjectStub
     {
         /** @param array<string, mixed> $properties Construct properties by name. */
         public function __construct(array $properties = []) {}
@@ -36,6 +39,11 @@ namespace G {
 }
 
 namespace Gio {
+    final class AsyncResult extends \G\Object
+    {
+        private function __construct() {}
+    }
+
     interface ApplicationFlags
     {
         public const DEFAULT_FLAGS = 0;
@@ -196,6 +204,7 @@ namespace Gtk {
         public function remove(Widget $widget): void {}
         /** @param SelectionMode::* $value */
         public function setSelectionMode(int $value): void {}
+        public function selectRow(?ListBoxRow $row): void {}
         public function getSelectedRow(): ?ListBoxRow {}
     }
 
@@ -237,7 +246,9 @@ namespace Gtk {
         public function setVisibility(bool $value): void {}
     }
 
-    class Switch extends Widget
+    class_alias(SwitchStub::class, 'Gtk\\Switch');
+
+    class SwitchStub extends Widget
     {
         public function setActive(bool $value): void {}
         public function getActive(): bool {}
@@ -256,6 +267,285 @@ namespace Gtk {
         public function __construct(?string $iconName = null) {}
         public function setFromIconName(string $value): void {}
         public function setPixelSize(int $value): void {}
+    }
+
+    class CenterBox extends Widget
+    {
+        public function setStartWidget(?Widget $widget): void {}
+        public function setCenterWidget(?Widget $widget): void {}
+        public function setEndWidget(?Widget $widget): void {}
+        public function getStartWidget(): ?Widget {}
+        public function getCenterWidget(): ?Widget {}
+        public function getEndWidget(): ?Widget {}
+        public function getBaselinePosition(): int {}
+        public function setBaselinePosition(int $value): void {}
+    }
+
+    class Grid extends Widget
+    {
+        public function remove(Widget $widget): void {}
+        public function setRowSpacing(int $value): void {}
+        public function setColumnSpacing(int $value): void {}
+        public function setColumnHomogeneous(bool $value): void {}
+        public function setRowHomogeneous(bool $value): void {}
+        public function attach(Widget $widget, int $column, int $row, int $width = 1, int $height = 1): void {}
+        public function getBaselineRow(): int {}
+        public function setBaselineRow(int $value): void {}
+        public function getColumnHomogeneous(): bool {}
+        public function getRowHomogeneous(): bool {}
+        public function getRowSpacing(): int {}
+        public function getColumnSpacing(): int {}
+        public function insertColumn(int $value): void {}
+        public function insertRow(int $value): void {}
+        public function removeColumn(int $value): void {}
+        public function removeRow(int $value): void {}
+        public function getChildAt(int $column, int $row): ?Widget {}
+    }
+
+    class FlowBox extends Widget
+    {
+        public function append(Widget $widget): void {}
+        public function prepend(Widget $widget): void {}
+        public function remove(Widget $widget): void {}
+        public function setHomogeneous(bool $value): void {}
+        public function setRowSpacing(int $value): void {}
+        public function setColumnSpacing(int $value): void {}
+        public function setMinChildrenPerLine(int $value): void {}
+        public function setMaxChildrenPerLine(int $value): void {}
+        public function setSelectionMode(int $value): void {}
+        public function getActivateOnSingleClick(): bool {}
+        public function setActivateOnSingleClick(bool $value): void {}
+        public function getColumnSpacing(): int {}
+        public function getRowSpacing(): int {}
+        public function getHomogeneous(): bool {}
+        public function getMaxChildrenPerLine(): int {}
+        public function getMinChildrenPerLine(): int {}
+        public function getSelectionMode(): int {}
+        public function selectAll(): void {}
+        public function unselectAll(): void {}
+        public function getChildAtIndex(int $index): ?FlowBoxChild {}
+        public function selectChild(FlowBoxChild $child): void {}
+        public function unselectChild(FlowBoxChild $child): void {}
+        public function getSelectedChildren(): array {}
+    }
+
+    class Separator extends Widget
+    {
+    }
+
+    class Picture extends Widget
+    {
+        public function setFilename(?string $value): void {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+        public function setContentFit(int $value): void {}
+        public function getContentFit(): int {}
+        public function setAlternativeText(?string $value): void {}
+        public function getAlternativeText(): ?string {}
+        public function setResource(?string $value): void {}
+    }
+
+    class Adjustment extends \G\Object
+    {
+        public function getValue(): float {}
+        public function setValue(float $value): void {}
+        public function getLower(): float {}
+        public function getUpper(): float {}
+        public function setLower(float $value): void {}
+        public function setUpper(float $value): void {}
+        public function setStepIncrement(float $value): void {}
+        public function getStepIncrement(): float {}
+        public function setPageIncrement(float $value): void {}
+        public function getPageIncrement(): float {}
+        public function getPageSize(): float {}
+        public function setPageSize(float $value): void {}
+        public function getMinimumIncrement(): float {}
+        public function configure(float $value, float $lower, float $upper, float $stepIncrement, float $pageIncrement, float $pageSize): void {}
+    }
+
+    class Scale extends Widget
+    {
+        public function setDrawValue(bool $value): void {}
+        public function getDrawValue(): bool {}
+        public function setDigits(int $value): void {}
+        public function getDigits(): int {}
+        public function setAdjustment(Adjustment $value): void {}
+        public function getAdjustment(): Adjustment {}
+        public function setValue(float $value): void {}
+        public function getValue(): float {}
+        public function getValuePos(): int {}
+        public function setValuePos(int $value): void {}
+        public function getHasOrigin(): bool {}
+        public function setHasOrigin(bool $value): void {}
+        public function clearMarks(): void {}
+    }
+
+    class ProgressBar extends Widget
+    {
+        public function setFraction(float $value): void {}
+        public function getFraction(): float {}
+        public function setShowText(bool $value): void {}
+        public function setText(?string $value): void {}
+        public function pulse(): void {}
+        public function getShowText(): bool {}
+        public function getText(): ?string {}
+        public function getPulseStep(): float {}
+        public function setPulseStep(float $value): void {}
+        public function getInverted(): bool {}
+        public function setInverted(bool $value): void {}
+        public function getEllipsize(): int {}
+        public function setEllipsize(int $value): void {}
+    }
+
+    class SearchEntry extends Widget
+    {
+        public function getText(): string {}
+        public function setText(string $value): void {}
+        public function setSearchDelay(int $value): void {}
+        public function getSearchDelay(): int {}
+        public function getKeyCaptureWidget(): ?Widget {}
+        public function setKeyCaptureWidget(?Widget $widget): void {}
+        public function getPlaceholderText(): ?string {}
+        public function setPlaceholderText(?string $value): void {}
+    }
+
+    class ToggleButton extends Button
+    {
+        public function getActive(): bool {}
+        public function setActive(bool $value): void {}
+        public function setGroup(?ToggleButton $group): void {}
+    }
+
+    class Popover extends Widget
+    {
+        public function setChild(?Widget $widget): void {}
+        public function getChild(): ?Widget {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setAutohide(bool $value): void {}
+        public function getAutohide(): bool {}
+        public function getCascadePopdown(): bool {}
+        public function setCascadePopdown(bool $value): void {}
+        public function getHasArrow(): bool {}
+        public function setHasArrow(bool $value): void {}
+        public function getMnemonicsVisible(): bool {}
+        public function setMnemonicsVisible(bool $value): void {}
+        public function getPosition(): int {}
+        public function setPosition(int $value): void {}
+        public function present(): void {}
+        public function setDefaultWidget(?Widget $widget): void {}
+    }
+
+    class MenuButton extends Widget
+    {
+        public function setIconName(string $value): void {}
+        public function setLabel(string $value): void {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setPopover(?Popover $value): void {}
+        public function getActive(): bool {}
+        public function setActive(bool $value): void {}
+        public function getAlwaysShowArrow(): bool {}
+        public function setAlwaysShowArrow(bool $value): void {}
+        public function getChild(): ?Widget {}
+        public function setChild(?Widget $widget): void {}
+        public function getDirection(): int {}
+        public function getHasFrame(): bool {}
+        public function setHasFrame(bool $value): void {}
+        public function getIconName(): ?string {}
+        public function getLabel(): ?string {}
+        public function getPrimary(): bool {}
+        public function setPrimary(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setUseUnderline(bool $value): void {}
+        public function getPopover(): ?Popover {}
+    }
+
+    class FlowBoxChild extends Widget
+    {
+        public function getChild(): ?Widget {}
+        public function setChild(?Widget $widget): void {}
+        public function getIndex(): int {}
+        public function isSelected(): bool {}
+        public function changed(): void {}
+    }
+
+    interface ContentFit
+    {
+        public const FILL = 0;
+        public const CONTAIN = 1;
+        public const COVER = 2;
+        public const SCALE_DOWN = 3;
+    }
+
+    interface PackType
+    {
+        public const START = 0;
+        public const END = 1;
+    }
+
+    interface SpinButtonUpdatePolicy
+    {
+        public const ALWAYS = 0;
+        public const IF_VALID = 1;
+    }
+
+    interface BaselinePosition
+    {
+        public const TOP = 0;
+        public const CENTER = 1;
+        public const BOTTOM = 2;
+    }
+
+    interface PositionType
+    {
+        public const LEFT = 0;
+        public const RIGHT = 1;
+        public const TOP = 2;
+        public const BOTTOM = 3;
+    }
+
+    interface ArrowType
+    {
+        public const UP = 0;
+        public const DOWN = 1;
+        public const LEFT = 2;
+        public const RIGHT = 3;
+        public const NONE = 4;
+    }
+
+    interface License
+    {
+        public const UNKNOWN = 0;
+        public const CUSTOM = 1;
+        public const GPL_2_0 = 2;
+        public const GPL_3_0 = 3;
+        public const LGPL_2_1 = 4;
+        public const LGPL_3_0 = 5;
+        public const BSD = 6;
+        public const MIT_X11 = 7;
+        public const ARTISTIC = 8;
+        public const GPL_2_0_ONLY = 9;
+        public const GPL_3_0_ONLY = 10;
+        public const LGPL_2_1_ONLY = 11;
+        public const LGPL_3_0_ONLY = 12;
+        public const AGPL_3_0 = 13;
+        public const AGPL_3_0_ONLY = 14;
+        public const BSD_3 = 15;
+        public const APACHE_2_0 = 16;
+        public const MPL_2_0 = 17;
+        public const ZERO_BSD = 18;
+    }
+}
+
+namespace Pango {
+
+    interface EllipsizeMode
+    {
+        public const NONE = 0;
+        public const START = 1;
+        public const MIDDLE = 2;
+        public const END = 3;
     }
 }
 
@@ -285,14 +575,26 @@ namespace Adw {
         public function getStyleManager(): StyleManager {}
     }
 
+    class Breakpoint extends \G\Object
+    {
+        public function __construct(string $condition) {}
+        public function addSetter(\G\ObjectStub $target, string $property, mixed $value): void {}
+        public function getCondition(): ?string {}
+        public function setCondition(string $value): void {}
+    }
+
     class Window extends \Gtk\Window
     {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
     }
 
     class ApplicationWindow extends \Gtk\ApplicationWindow
     {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
     }
 
     class HeaderBar extends \Gtk\Widget
@@ -393,5 +695,390 @@ namespace Adw {
         public function setColorScheme(int $value): void {}
         public function getColorScheme(): int {}
         public function isDark(): bool {}
+    }
+
+    class NavigationPage extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setTag(?string $value): void {}
+        public function getTag(): ?string {}
+        public function setCanPop(bool $value): void {}
+        public function getCanPop(): bool {}
+    }
+
+    class NavigationView extends \Gtk\Widget
+    {
+        public function add(NavigationPage $value): void {}
+        public function remove(NavigationPage $value): void {}
+        public function push(NavigationPage $value): void {}
+        public function pushByTag(string $value): void {}
+        public function pop(): bool {}
+        public function getVisiblePage(): ?NavigationPage {}
+        public function setAnimateTransitions(bool $value): void {}
+        public function getAnimateTransitions(): bool {}
+        public function getPopOnEscape(): bool {}
+        public function setPopOnEscape(bool $value): void {}
+        public function findPage(string $tag): ?NavigationPage {}
+        public function getPreviousPage(NavigationPage $page): ?NavigationPage {}
+        public function popToPage(NavigationPage $page): bool {}
+        public function popToTag(string $tag): bool {}
+        /** @return list<NavigationPage> */
+        public function getNavigationStack(): array {}
+        /** @param list<NavigationPage> $pages */
+        public function replace(array $pages): void {}
+        /** @param list<string> $tags */
+        public function replaceWithTags(array $tags): void {}
+    }
+
+    class NavigationSplitView extends \Gtk\Widget
+    {
+        public function setSidebar(?NavigationPage $value): void {}
+        public function setContent(?NavigationPage $value): void {}
+        public function setCollapsed(bool $value): void {}
+        public function getCollapsed(): bool {}
+        public function setShowContent(bool $value): void {}
+        public function getShowContent(): bool {}
+        public function getSidebar(): ?NavigationPage {}
+        public function getContent(): ?NavigationPage {}
+        public function getSidebarWidthUnit(): int {}
+        public function setSidebarWidthUnit(int $value): void {}
+        public function getMinSidebarWidth(): float {}
+        public function setMinSidebarWidth(float $value): void {}
+        public function getMaxSidebarWidth(): float {}
+        public function setMaxSidebarWidth(float $value): void {}
+        public function getSidebarWidthFraction(): float {}
+        public function setSidebarWidthFraction(float $value): void {}
+    }
+
+    class OverlaySplitView extends \Gtk\Widget
+    {
+        public function setSidebar(?\Gtk\Widget $widget): void {}
+        public function setContent(?\Gtk\Widget $widget): void {}
+        public function setCollapsed(bool $value): void {}
+        public function getCollapsed(): bool {}
+        public function setShowSidebar(bool $value): void {}
+        public function getShowSidebar(): bool {}
+        public function setPinSidebar(bool $value): void {}
+        public function getSidebar(): ?\Gtk\Widget {}
+        public function getContent(): ?\Gtk\Widget {}
+        public function getPinSidebar(): bool {}
+        public function getSidebarPosition(): int {}
+        public function getEnableShowGesture(): bool {}
+        public function setEnableShowGesture(bool $value): void {}
+        public function getEnableHideGesture(): bool {}
+        public function setEnableHideGesture(bool $value): void {}
+        public function getSidebarWidthUnit(): int {}
+        public function setSidebarWidthUnit(int $value): void {}
+        public function getMinSidebarWidth(): float {}
+        public function setMinSidebarWidth(float $value): void {}
+        public function getMaxSidebarWidth(): float {}
+        public function setMaxSidebarWidth(float $value): void {}
+        public function getSidebarWidthFraction(): float {}
+        public function setSidebarWidthFraction(float $value): void {}
+        public function setSidebarPosition(int $value): void {}
+    }
+
+    class ViewStack extends \Gtk\Widget
+    {
+        public function remove(\Gtk\Widget $widget): void {}
+        public function setVisibleChild(\Gtk\Widget $widget): void {}
+        public function getVisibleChild(): ?\Gtk\Widget {}
+        public function setVisibleChildName(string $value): void {}
+        public function getVisibleChildName(): ?string {}
+        public function add(\Gtk\Widget $widget): ?ViewStackPage {}
+        public function addNamed(\Gtk\Widget $widget, ?string $name): ?ViewStackPage {}
+        public function addTitled(\Gtk\Widget $widget, ?string $name, string $title): ?ViewStackPage {}
+        public function addTitledWithIcon(\Gtk\Widget $widget, ?string $name, string $title, string $iconName): ?ViewStackPage {}
+        public function getPage(\Gtk\Widget $widget): ?ViewStackPage {}
+        public function getChildByName(string $name): ?\Gtk\Widget {}
+        public function getHhomogeneous(): bool {}
+        public function setHhomogeneous(bool $value): void {}
+        public function getVhomogeneous(): bool {}
+        public function setVhomogeneous(bool $value): void {}
+        /** @return list<ViewStackPage> */
+        public function getPages(): array {}
+    }
+
+    class ViewSwitcher extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+        public function getPolicy(): int {}
+        public function setPolicy(int $value): void {}
+    }
+
+    class ViewSwitcherBar extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+        public function setReveal(bool $value): void {}
+        public function getReveal(): bool {}
+    }
+
+    /** @since libadwaita 1.5 */
+    class Dialog extends \Gtk\Widget
+    {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setCanClose(bool $value): void {}
+        public function getCanClose(): bool {}
+        public function present(?\Gtk\Widget $widget): void {}
+        public function close(): bool {}
+        public function forceClose(): void {}
+        public function getContentWidth(): int {}
+        public function getContentHeight(): int {}
+        public function getFollowsContentSize(): bool {}
+        public function setFollowsContentSize(bool $value): void {}
+        public function getPresentationMode(): int {}
+        public function getFocus(): ?\Gtk\Widget {}
+        public function setFocus(?\Gtk\Widget $widget): void {}
+        public function getDefaultWidget(): ?\Gtk\Widget {}
+        public function setDefaultWidget(?\Gtk\Widget $widget): void {}
+        public function setContentWidth(int $value): void {}
+        public function setContentHeight(int $value): void {}
+        public function setPresentationMode(int $value): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
+    }
+
+    /** @since libadwaita 1.5 */
+    interface ResponseAppearance
+    {
+        public const DEFAULT = 0;
+        public const SUGGESTED = 1;
+        public const DESTRUCTIVE = 2;
+    }
+
+    /** @since libadwaita 1.5 */
+    class AlertDialog extends Dialog
+    {
+        public function setHeading(string $value): void {}
+        public function getHeading(): string {}
+        public function setBody(string $value): void {}
+        public function getBody(): string {}
+        public function setDefaultResponse(?string $value): void {}
+        public function setCloseResponse(string $value): void {}
+        public function setExtraChild(?\Gtk\Widget $widget): void {}
+        public function addResponse(string $id, string $label): void {}
+        public function setResponseAppearance(string $id, int $appearance): void {}
+        public function setResponseEnabled(string $id, bool $enabled): void {}
+        public function getHeadingUseMarkup(): bool {}
+        public function setHeadingUseMarkup(bool $value): void {}
+        public function getBodyUseMarkup(): bool {}
+        public function setBodyUseMarkup(bool $value): void {}
+        public function getExtraChild(): ?\Gtk\Widget {}
+        public function getDefaultResponse(): ?string {}
+        public function getCloseResponse(): string {}
+        public function hasResponse(string $id): bool {}
+        public function getResponseLabel(string $id): string {}
+        public function getResponseEnabled(string $id): bool {}
+        public function getResponseAppearance(string $id): int {}
+        public function removeResponse(string $id): void {}
+        public function setResponseLabel(string $id, string $label): void {}
+        /** @since libadwaita 1.6 */
+        public function getPreferWideLayout(): bool {}
+        /** @since libadwaita 1.6 */
+        public function setPreferWideLayout(bool $value): void {}
+        public function addResponses(array $responses): void {}
+        public function formatBody(string $format, mixed ...$values): void {}
+        public function formatHeading(string $format, mixed ...$values): void {}
+        public function formatBodyMarkup(string $format, mixed ...$values): void {}
+        public function formatHeadingMarkup(string $format, mixed ...$values): void {}
+        public function choose(?\Gtk\Widget $parent, callable $callback): void {}
+        public function chooseFinish(\Gio\AsyncResult $result): string {}
+    }
+
+    /** @since libadwaita 1.5 */
+    class PreferencesDialog extends Dialog
+    {
+        public function add(PreferencesPage $value): void {}
+        public function remove(PreferencesPage $value): void {}
+        public function setVisiblePage(PreferencesPage $value): void {}
+        public function getVisiblePage(): ?PreferencesPage {}
+        public function setSearchEnabled(bool $value): void {}
+        public function getSearchEnabled(): bool {}
+        public function pushSubpage(NavigationPage $value): void {}
+        public function popSubpage(): bool {}
+        public function getVisiblePageName(): ?string {}
+        public function setVisiblePageName(string $value): void {}
+        public function addToast(Toast $value): void {}
+    }
+
+    /** @since libadwaita 1.5 */
+    class AboutDialog extends Dialog
+    {
+        public function setApplicationName(string $value): void {}
+        public function setApplicationIcon(string $value): void {}
+        public function setDeveloperName(string $value): void {}
+        public function setVersion(string $value): void {}
+        public function setComments(string $value): void {}
+        public function setWebsite(string $value): void {}
+        public function setIssueUrl(string $value): void {}
+        public function setCopyright(string $value): void {}
+        public function setLicense(string $value): void {}
+        public function getApplicationName(): string {}
+        public function getApplicationIcon(): string {}
+        public function getDeveloperName(): string {}
+        public function getVersion(): string {}
+        public function getComments(): string {}
+        public function getWebsite(): string {}
+        public function getIssueUrl(): string {}
+        public function getCopyright(): string {}
+        public function getLicense(): string {}
+        public function getReleaseNotesVersion(): string {}
+        public function setReleaseNotesVersion(string $value): void {}
+        public function getReleaseNotes(): string {}
+        public function setReleaseNotes(string $value): void {}
+        public function getSupportUrl(): string {}
+        public function setSupportUrl(string $value): void {}
+        public function getDebugInfo(): string {}
+        public function setDebugInfo(string $value): void {}
+        public function getDebugInfoFilename(): string {}
+        public function setDebugInfoFilename(string $value): void {}
+        public function getTranslatorCredits(): string {}
+        public function setTranslatorCredits(string $value): void {}
+        public function getLicenseType(): int {}
+        public function setLicenseType(int $value): void {}
+        public function addLink(string $title, string $url): void {}
+        public function getDevelopers(): array {}
+        public function setDevelopers(array $people): void {}
+        public function getDesigners(): array {}
+        public function setDesigners(array $people): void {}
+        public function getArtists(): array {}
+        public function setArtists(array $people): void {}
+        public function getDocumenters(): array {}
+        public function setDocumenters(array $people): void {}
+        public function addCreditSection(?string $name, array $people): void {}
+        public function addAcknowledgementSection(?string $name, array $people): void {}
+        public function addLegalSection(string $title, ?string $copyright, int $licenseType, ?string $license): void {}
+    }
+
+    class PasswordEntryRow extends EntryRow
+    {
+    }
+
+    class ExpanderRow extends PreferencesRow
+    {
+        public function addRow(\Gtk\Widget $widget): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function addPrefix(\Gtk\Widget $widget): void {}
+        public function addSuffix(\Gtk\Widget $widget): void {}
+        public function setSubtitle(?string $value): void {}
+        public function setExpanded(bool $value): void {}
+        public function getExpanded(): bool {}
+        public function setEnableExpansion(bool $value): void {}
+        public function setShowEnableSwitch(bool $value): void {}
+        public function getSubtitle(): ?string {}
+        public function getEnableExpansion(): bool {}
+        public function getShowEnableSwitch(): bool {}
+        public function getTitleLines(): int {}
+        public function getSubtitleLines(): int {}
+        public function setTitleLines(int $value): void {}
+        public function setSubtitleLines(int $value): void {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class ButtonRow extends PreferencesRow
+    {
+        public function setStartIconName(?string $value): void {}
+        public function setEndIconName(?string $value): void {}
+        public function getStartIconName(): ?string {}
+        public function getEndIconName(): ?string {}
+    }
+
+    class SpinRow extends ActionRow
+    {
+        public function setStepIncrement(float $step): void {}
+        public function setNumeric(bool $value): void {}
+        public function setWrap(bool $value): void {}
+        public function update(): void {}
+        public function getValue(): float {}
+        public function setRange(float $min, float $max): void {}
+        public function getDigits(): int {}
+        public function getNumeric(): bool {}
+        public function getWrap(): bool {}
+        public function getSnapToTicks(): bool {}
+        public function setSnapToTicks(bool $value): void {}
+        public function getUpdatePolicy(): int {}
+        public function setDigits(int $value): void {}
+        public function setClimbRate(float $value): void {}
+        public function setValue(float $value): void {}
+        public function setUpdatePolicy(int $value): void {}
+        public function getClimbRate(): float {}
+        public function getStepIncrement(): float {}
+        public function getAdjustment(): \Gtk\Adjustment {}
+        public function setAdjustment(?\Gtk\Adjustment $value): void {}
+        public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
+    }
+
+    class WindowTitle extends \Gtk\Widget
+    {
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setSubtitle(string $value): void {}
+        public function getSubtitle(): string {}
+    }
+
+    class Banner extends \Gtk\Widget
+    {
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setButtonLabel(?string $value): void {}
+        public function getButtonLabel(): ?string {}
+        public function setRevealed(bool $value): void {}
+        public function getRevealed(): bool {}
+        public function setUseMarkup(bool $value): void {}
+        public function getUseMarkup(): bool {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class Spinner extends \Gtk\Widget
+    {
+    }
+
+    class ViewStackPage extends \G\Object
+    {
+        private function __construct() {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function getName(): ?string {}
+        public function setName(?string $value): void {}
+        public function getTitle(): ?string {}
+        public function setTitle(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getNeedsAttention(): bool {}
+        public function setNeedsAttention(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setUseUnderline(bool $value): void {}
+        public function getBadgeNumber(): int {}
+        public function getVisible(): bool {}
+        public function setVisible(bool $value): void {}
+        public function setBadgeNumber(int $value): void {}
+    }
+
+    interface ViewSwitcherPolicy
+    {
+        public const NARROW = 0;
+        public const WIDE = 1;
+    }
+
+    interface LengthUnit
+    {
+        public const PX = 0;
+        public const PT = 1;
+        public const SP = 2;
+    }
+
+    /** @since libadwaita 1.5 */
+    interface DialogPresentationMode
+    {
+        public const AUTO = 0;
+        public const FLOATING = 1;
+        public const BOTTOM_SHEET = 2;
     }
 }

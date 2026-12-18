@@ -63,6 +63,16 @@ static void php_gtk4_closure_marshal(GClosure *closure, GValue *return_value,
 	for (i = 0; i < n_param_values; i++) {
 		php_gtk4_gvalue_to_zval(&param_values[i], &argv[i]);
 	}
+	/* AdwSpinRow::input has a double* output parameter. Never expose the pointer to PHP. */
+	double *input = NULL;
+	GSignalInvocationHint *hint = invocation_hint;
+	if (hint && n_param_values == 2 && G_VALUE_HOLDS_POINTER(&param_values[1])
+		&& G_VALUE_HOLDS(&param_values[0], ADW_TYPE_SPIN_ROW)
+		&& hint->signal_id == g_signal_lookup("input", ADW_TYPE_SPIN_ROW)) {
+		input = g_value_get_pointer(&param_values[1]);
+		ZVAL_DOUBLE(&argv[1], 0.0);
+		ZVAL_MAKE_REF(&argv[1]);
+	}
 	if (extra) {
 		ZEND_HASH_FOREACH_VAL(Z_ARRVAL(pc->args), entry) {
 			ZVAL_COPY(&argv[i], entry);
@@ -75,7 +85,16 @@ static void php_gtk4_closure_marshal(GClosure *closure, GValue *return_value,
 		&& !EG(exception)
 		&& return_value && G_VALUE_TYPE(return_value) != G_TYPE_INVALID
 		&& Z_TYPE(retval) != IS_UNDEF) {
-		php_gtk4_zval_to_gvalue(&retval, return_value);
+		if (php_gtk4_zval_to_gvalue(&retval, return_value) && input && g_value_get_int(return_value) == TRUE) {
+			zval *number = Z_REFVAL(argv[1]);
+			if ((Z_TYPE_P(number) != IS_LONG && Z_TYPE_P(number) != IS_DOUBLE)
+				|| !zend_finite(zval_get_double(number))) {
+				g_value_set_int(return_value, GTK_INPUT_ERROR);
+				zend_type_error("SpinRow input must produce a finite number");
+			} else {
+				*input = zval_get_double(number);
+			}
+		}
 	}
 
 	zval_ptr_dtor(&retval);

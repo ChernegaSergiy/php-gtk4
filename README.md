@@ -93,6 +93,8 @@ More complete programs live in [`examples/`](examples):
 
 - [`hello.php`](examples/hello.php): status page, button and toasts
 - [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
+- [Navigation](examples/navigation.php) opens tagged pages and returns to the overview.
+- [Dialogs](examples/dialogs.php) resets a numeric preference after confirmation (libadwaita 1.5+).
 
 ![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
 ![preferences.php: preference rows and a dark mode switch](docs/screenshots/preferences.png)
@@ -152,13 +154,110 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | Namespace | Classes |
 | --- | --- |
 | `G` | `Object` |
-| `Gio` | `Application`, `ApplicationFlags` |
-| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image` |
-| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification` |
+| `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
+| `Gtk` | `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
+| `Gtk` enums | `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
+| `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
 
 Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applications initialize GTK themselves, so `init()` is only needed to create widgets without an application, for example in tests.
+
+### Additional Adwaita widgets by build version
+
+| Minimum libadwaita headers | Available in the `Adw` namespace |
+| --- | --- |
+| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
+| 1.4 | `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
+| 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
+| 1.6 | `ButtonRow`, `Spinner` |
+
+The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
+
+Inside an application's activation handler, create a navigation stack and open a second page from a button.
+
+```php
+$view = new Adw\NavigationView();
+$open = new Gtk\Button('Details');
+$back = new Gtk\Button('Back');
+$view->add(new Adw\NavigationPage(['title' => 'Home', 'child' => $open]));
+$view->add(new Adw\NavigationPage(['title' => 'Details', 'tag' => 'details', 'child' => $back]));
+$open->connect('clicked', fn () => $view->pushByTag('details'));
+$back->connect('clicked', fn () => $view->pop());
+$window->setContent($view);
+```
+
+### Responsive controls
+
+Set the minimum window size before attaching a breakpoint. Properties are restored when its condition stops matching.
+
+```php
+$window->setSizeRequest(360, 320);
+$small = new Adw\Breakpoint('max-width: 760px');
+$small->addSetter($split, 'collapsed', true);
+$window->addBreakpoint($small);
+
+$range = new Gtk\Adjustment(['upper' => 100, 'step-increment' => 1]);
+$scale = new Gtk\Scale(['adjustment' => $range]);
+$scale->setDrawValue(false);
+$scale->connect('value-changed', fn ($slider) => print($slider->getValue()));
+```
+
+Use `getCurrentBreakpoint()` on the window or dialog to inspect the active breakpoint. It returns `null` when none matches. To synchronize a numeric entry with the slider, pass the same adjustment to `$row->configure($range, 0.0, 0)` on an `Adw\SpinRow`.
+
+For selectable tiles, `Gtk\FlowBox::getChildAtIndex()` returns a `Gtk\FlowBoxChild` or `null`. Call `getChild()` on the wrapper to access the original widget. `getSelectedChildren()` returns a snapshot of selected wrappers.
+
+### Asynchronous alerts
+
+With libadwaita 1.5 or newer, call `choose()` inside the application loop. Read the result once on the dialog that issued it. This PHP signature takes a parent and a callback and has no cancellable parameter.
+
+```php
+$alert = new Adw\AlertDialog();
+$alert->formatHeading('Remove track?');
+$alert->formatBodyMarkup('Remove <b>%s</b> from the queue?', $trackTitle);
+$alert->addResponses(['cancel' => 'Cancel', 'remove' => 'Remove']);
+$alert->setCloseResponse('cancel');
+$alert->setResponseAppearance('remove', Adw\ResponseAppearance::DESTRUCTIVE);
+$alert->choose($window, function (Adw\AlertDialog $dialog, Gio\AsyncResult $result) {
+    if ($dialog->chooseFinish($result) === 'remove') {
+        echo "Removal confirmed\n";
+    }
+});
+```
+
+Clearing an existing default response with `setDefaultResponse(null)` or a direct property write throws `ValueError` because libadwaita can crash on that transition. Calling it when no default is set is safe.
+
+Response keys are IDs. Integer keys become decimal strings. The formatting methods use PHP `sprintf` syntax. Keep markup templates trusted and pass user text through `%s` so the markup variants escape it.
+
+### Working with pages
+
+`NavigationView::getNavigationStack()` returns an array of page objects ordered from the root to the visible page. `ViewStack::getPages()` returns a similar snapshot of all sections. Later changes to either stack leave the array unchanged. The objects keep their PHP identity.
+
+Use `replace([$home, $details])` or `replaceWithTags(['home', 'details'])` to change the navigation path. Tag replacement requires registered pages. The binding checks the entire array before replacing the path. Duplicate pages and unknown tags throw `ValueError`.
+
+```php
+$stack = new Adw\ViewStack();
+$inbox = $stack->addTitledWithIcon(new Gtk\Label('Messages'), 'inbox', 'Inbox', 'mail-unread-symbolic');
+$inbox->setBadgeNumber(3);
+$switcher = new Adw\ViewSwitcher();
+$switcher->setStack($stack);
+```
+
+### Numeric input
+
+Use `SpinRow::setRange()`, `setStepIncrement()` and `setDigits()` to configure number entry. To parse custom text, accept the second parameter by reference and return 1 on success, 0 for the default parser or −1 to reject the input.
+
+```php
+$row->connect('input', function (Adw\SpinRow $row, float &$value): int {
+    if ($row->text !== 'half') {
+        return 0;
+    }
+    $value = 0.5;
+    return 1;
+});
+```
+
+The upstream input signal passes an invalid output pointer in libadwaita 1.4.0–1.4.5 and 1.5.0–1.5.1. Connecting that signal throws `Error` on those runtime versions. Other SpinRow methods remain available.
 
 ## Testing
 
