@@ -1,7 +1,7 @@
 # php-gtk4
 
 [![CI](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml/badge.svg)](https://github.com/ChernegaSergiy/php-gtk4/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/packagist/l/chernegasergiy/php-gtk4.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/php-gtk4)
 
 Native PHP extension for building desktop applications with
 [GTK 4](https://gtk.org) and [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/).
