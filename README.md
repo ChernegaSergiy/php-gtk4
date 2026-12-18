@@ -160,6 +160,30 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 
 Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applications initialize GTK themselves, so `init()` is only needed to create widgets without an application, for example in tests.
 
+### Additional Adwaita widgets by build version
+
+| Minimum libadwaita headers | Available in the `Adw` namespace |
+| --- | --- |
+| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewSwitcher`, `ViewSwitcherBar` |
+| 1.4 | `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
+| 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `AboutDialog`, `PreferencesDialog` |
+| 1.6 | `ButtonRow`, `Spinner` |
+
+The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
+
+Inside an application's activation handler, create a navigation stack and open a second page from a button.
+
+```php
+$view = new Adw\NavigationView();
+$open = new Gtk\Button('Details');
+$back = new Gtk\Button('Back');
+$view->add(new Adw\NavigationPage(['title' => 'Home', 'child' => $open]));
+$view->add(new Adw\NavigationPage(['title' => 'Details', 'tag' => 'details', 'child' => $back]));
+$open->connect('clicked', fn () => $view->pushByTag('details'));
+$back->connect('clicked', fn () => $view->pop());
+$window->setContent($view);
+```
+
 ## Testing
 
 Tests that create widgets need a display. On a headless machine, run them under Xvfb and a private D-Bus session:
