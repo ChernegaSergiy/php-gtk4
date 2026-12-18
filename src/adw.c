@@ -1066,13 +1066,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_alert_dialog_add_response, 0
 	ZEND_ARG_TYPE_INFO(0, label, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+/* Zend path string parsers reject embedded NULs before libadwaita sees the strings. */
 PHP_METHOD(Adw_AlertDialog, addResponse)
 {
 	zend_string *id;
 	zend_string *label;
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_STR(id)
-		Z_PARAM_STR(label)
+		Z_PARAM_PATH_STR(id)
+		Z_PARAM_PATH_STR(label)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
@@ -1092,7 +1093,7 @@ PHP_METHOD(Adw_AlertDialog, setResponseAppearance)
 	zend_string *id;
 	zend_long appearance;
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 		Z_PARAM_LONG(appearance)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
@@ -1117,7 +1118,7 @@ PHP_METHOD(Adw_AlertDialog, setResponseEnabled)
 	zend_string *id;
 	bool enabled;
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 		Z_PARAM_BOOL(enabled)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
@@ -1132,8 +1133,26 @@ GTK4_METHOD_SET_STRING(Adw_AlertDialog, setHeading, AdwAlertDialog, adw_alert_di
 GTK4_METHOD_GET_STRING(Adw_AlertDialog, getHeading, AdwAlertDialog, adw_alert_dialog_get_heading)
 GTK4_METHOD_SET_STRING(Adw_AlertDialog, setBody, AdwAlertDialog, adw_alert_dialog_set_body)
 GTK4_METHOD_GET_STRING(Adw_AlertDialog, getBody, AdwAlertDialog, adw_alert_dialog_get_body)
-GTK4_METHOD_SET_NULLABLE_STRING(Adw_AlertDialog, setDefaultResponse, AdwAlertDialog, adw_alert_dialog_set_default_response)
-GTK4_METHOD_SET_STRING(Adw_AlertDialog, setCloseResponse, AdwAlertDialog, adw_alert_dialog_set_close_response)
+PHP_METHOD(Adw_AlertDialog, setDefaultResponse)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR_OR_NULL(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	adw_alert_dialog_set_default_response(self, id ? ZSTR_VAL(id) : NULL);
+}
+
+PHP_METHOD(Adw_AlertDialog, setCloseResponse)
+{
+	zend_string *id;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(id)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAlertDialog, self);
+	adw_alert_dialog_set_close_response(self, ZSTR_VAL(id));
+}
+
 GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_AlertDialog, setExtraChild, AdwAlertDialog, adw_alert_dialog_set_extra_child)
 
 GTK4_METHOD_GET_BOOL(Adw_AlertDialog, getHeadingUseMarkup, AdwAlertDialog, adw_alert_dialog_get_heading_use_markup)
@@ -1152,7 +1171,7 @@ PHP_METHOD(Adw_AlertDialog, hasResponse)
 {
 	zend_string *id;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	RETURN_BOOL(adw_alert_dialog_has_response(self, ZSTR_VAL(id)));
@@ -1166,7 +1185,7 @@ PHP_METHOD(Adw_AlertDialog, getResponseLabel)
 {
 	zend_string *id;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
@@ -1184,7 +1203,7 @@ PHP_METHOD(Adw_AlertDialog, getResponseEnabled)
 {
 	zend_string *id;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
@@ -1202,7 +1221,7 @@ PHP_METHOD(Adw_AlertDialog, getResponseAppearance)
 {
 	zend_string *id;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
@@ -1220,7 +1239,7 @@ PHP_METHOD(Adw_AlertDialog, removeResponse)
 {
 	zend_string *id;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(id)
+		Z_PARAM_PATH_STR(id)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
@@ -1240,8 +1259,8 @@ PHP_METHOD(Adw_AlertDialog, setResponseLabel)
 	zend_string *id;
 	zend_string *label;
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_STR(id)
-		Z_PARAM_STR(label)
+		Z_PARAM_PATH_STR(id)
+		Z_PARAM_PATH_STR(label)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwAlertDialog, self);
 	if (!adw_alert_dialog_has_response(self, ZSTR_VAL(id))) {
