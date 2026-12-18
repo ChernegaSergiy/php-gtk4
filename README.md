@@ -93,6 +93,8 @@ More complete programs live in [`examples/`](examples):
 
 - [`hello.php`](examples/hello.php): status page, button and toasts
 - [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
+- [Navigation](examples/navigation.php) opens tagged pages and returns to the overview.
+- [Dialogs](examples/dialogs.php) resets a numeric preference after confirmation (libadwaita 1.5+).
 
 ![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
 ![preferences.php: preference rows and a dark mode switch](docs/screenshots/preferences.png)
@@ -164,9 +166,9 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
-| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewSwitcher`, `ViewSwitcherBar` |
+| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit` |
 | 1.4 | `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
-| 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `AboutDialog`, `PreferencesDialog` |
+| 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `ButtonRow`, `Spinner` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
@@ -183,6 +185,36 @@ $open->connect('clicked', fn () => $view->pushByTag('details'));
 $back->connect('clicked', fn () => $view->pop());
 $window->setContent($view);
 ```
+
+### Working with pages
+
+`NavigationView::getNavigationStack()` returns an array of page objects ordered from the root to the visible page. `ViewStack::getPages()` returns a similar snapshot of all sections. Later changes to either stack leave the array unchanged. The objects keep their PHP identity.
+
+Use `replace([$home, $details])` or `replaceWithTags(['home', 'details'])` to change the navigation path. Tag replacement requires registered pages. The binding checks the entire array before replacing the path. Duplicate pages and unknown tags throw `ValueError`.
+
+```php
+$stack = new Adw\ViewStack();
+$inbox = $stack->addTitledWithIcon(new Gtk\Label('Messages'), 'inbox', 'Inbox', 'mail-unread-symbolic');
+$inbox->setBadgeNumber(3);
+$switcher = new Adw\ViewSwitcher();
+$switcher->setStack($stack);
+```
+
+### Numeric input
+
+Use `SpinRow::setRange()`, `setStepIncrement()` and `setDigits()` to configure number entry. To parse custom text, accept the second parameter by reference and return 1 on success, 0 for the default parser or −1 to reject the input.
+
+```php
+$row->connect('input', function (Adw\SpinRow $row, float &$value): int {
+    if ($row->text !== 'half') {
+        return 0;
+    }
+    $value = 0.5;
+    return 1;
+});
+```
+
+The upstream input signal passes an invalid output pointer in libadwaita 1.4.0–1.4.5 and 1.5.0–1.5.1. Connecting that signal throws `Error` on those runtime versions. Other SpinRow methods remain available.
 
 ## Testing
 

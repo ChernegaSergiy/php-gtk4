@@ -423,8 +423,11 @@ namespace Adw {
         public function getPreviousPage(NavigationPage $page): ?NavigationPage {}
         public function popToPage(NavigationPage $page): bool {}
         public function popToTag(string $tag): bool {}
+        /** @return list<NavigationPage> */
         public function getNavigationStack(): array {}
+        /** @param list<NavigationPage> $pages */
         public function replace(array $pages): void {}
+        /** @param list<string> $tags */
         public function replaceWithTags(array $tags): void {}
     }
 
@@ -493,6 +496,7 @@ namespace Adw {
         public function setHhomogeneous(bool $value): void {}
         public function getVhomogeneous(): bool {}
         public function setVhomogeneous(bool $value): void {}
+        /** @return list<ViewStackPage> */
         public function getPages(): array {}
     }
 
@@ -572,7 +576,9 @@ namespace Adw {
         public function getResponseAppearance(string $id): int {}
         public function removeResponse(string $id): void {}
         public function setResponseLabel(string $id, string $label): void {}
+        /** @since libadwaita 1.6 */
         public function getPreferWideLayout(): bool {}
+        /** @since libadwaita 1.6 */
         public function setPreferWideLayout(bool $value): void {}
     }
 
