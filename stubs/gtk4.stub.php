@@ -556,4 +556,16 @@ namespace Adw {
         public function getStartIconName(): ?string {}
         public function getEndIconName(): ?string {}
     }
+
+    class SpinRow extends ActionRow
+    {
+        public function setValue(float $value): void {}
+        public function setDigits(int $value): void {}
+        public function setNumeric(bool $value): void {}
+        public function setWrap(bool $value): void {}
+        public function setClimbRate(float $value): void {}
+        public function update(): void {}
+        public function getValue(): float {}
+        public function setRange(float $min, float $max): void {}
+    }
 }

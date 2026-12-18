@@ -679,6 +679,57 @@ static const zend_function_entry adw_button_row_methods[] = {
 };
 #endif
 
+/* Adw\SpinRow */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_get_value, 0, 0, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, getValue)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSpinRow, self);
+	RETURN_DOUBLE(adw_spin_row_get_value(self));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_spin_row_set_range, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, min, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, max, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SpinRow, setRange)
+{
+	double min, max;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_DOUBLE(min)
+		Z_PARAM_DOUBLE(max)
+	ZEND_PARSE_PARAMETERS_END();
+	if (min > max) {
+		zend_argument_value_error(2, "must be greater than or equal to $min");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwSpinRow, self);
+	adw_spin_row_set_range(self, min, max);
+}
+
+GTK4_METHOD_SET_DOUBLE(Adw_SpinRow, setValue, AdwSpinRow, adw_spin_row_set_value)
+GTK4_METHOD_SET_LONG(Adw_SpinRow, setDigits, AdwSpinRow, adw_spin_row_set_digits)
+GTK4_METHOD_SET_BOOL(Adw_SpinRow, setNumeric, AdwSpinRow, adw_spin_row_set_numeric)
+GTK4_METHOD_SET_BOOL(Adw_SpinRow, setWrap, AdwSpinRow, adw_spin_row_set_wrap)
+GTK4_METHOD_SET_DOUBLE(Adw_SpinRow, setClimbRate, AdwSpinRow, adw_spin_row_set_climb_rate)
+GTK4_METHOD_VOID(Adw_SpinRow, update, AdwSpinRow, adw_spin_row_update)
+
+static const zend_function_entry adw_spin_row_methods[] = {
+	PHP_ME(Adw_SpinRow, setValue, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setDigits, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setNumeric, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setWrap, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setClimbRate, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, update, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, getValue, arginfo_adw_spin_row_get_value, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SpinRow, setRange, arginfo_adw_spin_row_set_range, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
@@ -764,4 +815,7 @@ void php_gtk4_adw_minit(void)
 	php_gtk4_register_class("Adw\\ButtonRow", preferences_row_ce,
 		ADW_TYPE_BUTTON_ROW, adw_button_row_methods);
 #endif
+
+	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
+		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
 }
