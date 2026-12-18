@@ -2,7 +2,7 @@
  * php-gtk4: GTK 4 and libadwaita bindings for PHP
  *
  * Copyright (c) 2026 Serhii Cherneha
- * Licensed under the MIT License. See LICENSE for details.
+ * Licensed under the CSSM-ULv2. See LICENSE for details.
  *
  * GClosure that calls a PHP callable, so any signal can have a PHP handler.
  */

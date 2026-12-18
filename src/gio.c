@@ -2,7 +2,7 @@
  * php-gtk4: GTK 4 and libadwaita bindings for PHP
  *
  * Copyright (c) 2026 Serhii Cherneha
- * Licensed under the MIT License. See LICENSE for details.
+ * Licensed under the CSSM-ULv2. See LICENSE for details.
  *
  * Gio\Application, the base of Gtk\Application and Adw\Application.
  */
