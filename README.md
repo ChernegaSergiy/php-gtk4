@@ -184,4 +184,4 @@ Tests that need a display are skipped when none is available.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+This library is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
