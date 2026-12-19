@@ -39,10 +39,16 @@ PHP_METHOD(Gtk_CssProvider, loadFromPath)
 		Z_PARAM_PATH_STR(path)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(GtkCssProvider, self);
-	if (php_check_open_basedir(ZSTR_VAL(path)) || !g_file_test(ZSTR_VAL(path), G_FILE_TEST_IS_REGULAR)) {
-		zend_argument_value_error(1, "must point to an accessible CSS file");
+	/* GTK resets the provider before reading. Check the file first, then keep
+	 * the path-based loader so relative imports and URLs retain their base. */
+	gchar *contents;
+	if (php_check_open_basedir(ZSTR_VAL(path))
+			|| !g_file_test(ZSTR_VAL(path), G_FILE_TEST_IS_REGULAR)
+			|| !g_file_get_contents(ZSTR_VAL(path), &contents, NULL, NULL)) {
+		zend_argument_value_error(1, "must point to a readable CSS file");
 		RETURN_THROWS();
 	}
+	g_free(contents);
 	gtk_css_provider_load_from_path(self, ZSTR_VAL(path));
 }
 
