@@ -113,6 +113,9 @@ namespace Gtk {
         /** @param callable(self, \Gio\AsyncResult): void $callback */
         public function open(?Window $parent, callable $callback): void {}
         public function openFinish(\Gio\AsyncResult $result): ?string {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function save(?Window $parent, callable $callback): void {}
+        public function saveFinish(\Gio\AsyncResult $result): ?string {}
     }
 
     final class CssProvider extends \G\Object
