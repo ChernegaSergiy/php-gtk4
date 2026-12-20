@@ -106,6 +106,10 @@ namespace Gtk {
         public function setInitialFolder(?string $value): void {}
         public function getInitialFile(): ?string {}
         public function setInitialFile(?string $value): void {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function selectFolder(?Window $parent, callable $callback): void {}
+        public function selectFolderFinish(\Gio\AsyncResult $result): ?string {}
+        public function cancel(): void {}
     }
 
     final class CssProvider extends \G\Object
