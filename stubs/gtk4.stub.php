@@ -94,6 +94,12 @@ namespace Gtk {
 
     final class FileDialog extends \G\Object
     {
+        public function getTitle(): ?string {}
+        public function setTitle(string $value): void {}
+        public function getModal(): bool {}
+        public function setModal(bool $value): void {}
+        public function getAcceptLabel(): ?string {}
+        public function setAcceptLabel(?string $value): void {}
     }
 
     final class CssProvider extends \G\Object
