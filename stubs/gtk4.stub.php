@@ -1074,6 +1074,20 @@ namespace Adw {
         public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
     }
 
+    class Avatar extends \Gtk\Widget
+    {
+        public function setText(?string $value): void {}
+        public function getText(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setShowInitials(bool $value): void {}
+        public function getShowInitials(): bool {}
+        public function setSize(int $value): void {}
+        public function getSize(): int {}
+        public function setCustomImage(?\G\Object $image): void {}
+        public function getCustomImage(): ?\G\Object {}
+    }
+
     class WindowTitle extends \Gtk\Widget
     {
         public function setTitle(string $value): void {}

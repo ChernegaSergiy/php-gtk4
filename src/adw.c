@@ -2086,6 +2086,73 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\Avatar */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Avatar, getText, AdwAvatar, adw_avatar_get_text)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setIconName, AdwAvatar, adw_avatar_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Avatar, getIconName, AdwAvatar, adw_avatar_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_Avatar, setShowInitials, AdwAvatar, adw_avatar_set_show_initials)
+GTK4_METHOD_GET_BOOL(Adw_Avatar, getShowInitials, AdwAvatar, adw_avatar_get_show_initials)
+PHP_METHOD(Adw_Avatar, setSize)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < -1 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the supported range for size");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwAvatar, self);
+	adw_avatar_set_size(self, (int) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_Avatar, getSize, AdwAvatar, adw_avatar_get_size)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_avatar_set_image, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, image, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_avatar_get_image, 0, 0, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Avatar, setCustomImage)
+{
+	zval *image;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(image, gtk4_object_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAvatar, self);
+	if (!image) {
+		adw_avatar_set_custom_image(self, NULL);
+		return;
+	}
+
+	GTK4_FETCH_ARG(GObject, object, image);
+	if (!GDK_IS_PAINTABLE(object)) {
+		zend_argument_type_error(1, "must implement GdkPaintable");
+		RETURN_THROWS();
+	}
+	adw_avatar_set_custom_image(self, GDK_PAINTABLE(object));
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_Avatar, getCustomImage, AdwAvatar, adw_avatar_get_custom_image)
+
+static const zend_function_entry adw_avatar_methods[] = {
+	PHP_ME(Adw_Avatar, setText, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getText, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setShowInitials, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getShowInitials, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setCustomImage, arginfo_avatar_set_image, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getCustomImage, arginfo_avatar_get_image, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\WindowTitle */
 
 GTK4_METHOD_SET_STRING(Adw_WindowTitle, setTitle, AdwWindowTitle, adw_window_title_set_title)
@@ -2281,6 +2348,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
 		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
+
+	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
+		ADW_TYPE_AVATAR, adw_avatar_methods);
 
 	php_gtk4_register_class("Adw\\WindowTitle", gtk4_widget_ce,
 		ADW_TYPE_WINDOW_TITLE, adw_window_title_methods);
