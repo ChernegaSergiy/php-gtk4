@@ -203,6 +203,16 @@ PHP_METHOD(Gtk_FileDialog, selectFolderFinish)
 	php_gtk4_dialog_single(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_select_folder, gtk_file_dialog_select_folder_finish);
 }
 
+PHP_METHOD(Gtk_FileDialog, open)
+{
+	php_gtk4_dialog_begin(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_open);
+}
+
+PHP_METHOD(Gtk_FileDialog, openFinish)
+{
+	php_gtk4_dialog_single(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_open, gtk_file_dialog_open_finish);
+}
+
 static const zend_function_entry gtk_file_dialog_methods[] = {
 	PHP_ME(Gtk_FileDialog, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
@@ -219,6 +229,8 @@ static const zend_function_entry gtk_file_dialog_methods[] = {
 	PHP_ME(Gtk_FileDialog, selectFolder, arginfo_dialog_begin, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, selectFolderFinish, arginfo_dialog_single, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, cancel, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, open, arginfo_dialog_begin, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, openFinish, arginfo_dialog_single, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
 

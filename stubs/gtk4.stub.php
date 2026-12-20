@@ -110,6 +110,9 @@ namespace Gtk {
         public function selectFolder(?Window $parent, callable $callback): void {}
         public function selectFolderFinish(\Gio\AsyncResult $result): ?string {}
         public function cancel(): void {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function open(?Window $parent, callable $callback): void {}
+        public function openFinish(\Gio\AsyncResult $result): ?string {}
     }
 
     final class CssProvider extends \G\Object
