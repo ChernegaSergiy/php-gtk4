@@ -100,6 +100,12 @@ namespace Gtk {
         public function setModal(bool $value): void {}
         public function getAcceptLabel(): ?string {}
         public function setAcceptLabel(?string $value): void {}
+        public function getInitialName(): ?string {}
+        public function setInitialName(?string $value): void {}
+        public function getInitialFolder(): ?string {}
+        public function setInitialFolder(?string $value): void {}
+        public function getInitialFile(): ?string {}
+        public function setInitialFile(?string $value): void {}
     }
 
     final class CssProvider extends \G\Object
