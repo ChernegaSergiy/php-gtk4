@@ -101,6 +101,7 @@ void php_gtk4_window_minit(void);
 void php_gtk4_containers_minit(void);
 void php_gtk4_controls_minit(void);
 void php_gtk4_css_minit(void);
+void php_gtk4_file_dialog_minit(void);
 void php_gtk4_adw_minit(void);
 
 #define GTK4_CONST(ce, name, value) \

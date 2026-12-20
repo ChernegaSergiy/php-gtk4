@@ -20,6 +20,7 @@ if test "$PHP_GTK4" != "no"; then
       src/containers.c
       src/controls.c
       src/css.c
+      src/file_dialog.c
       src/enums.c
       src/gio.c
       src/object.c

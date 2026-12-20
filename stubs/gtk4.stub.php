@@ -92,6 +92,10 @@ namespace Gtk {
         public const HIDDEN = 1;
     }
 
+    final class FileDialog extends \G\Object
+    {
+    }
+
     final class CssProvider extends \G\Object
     {
         public function loadFromString(string $css): void {}
