@@ -98,6 +98,7 @@ PHP_MINIT_FUNCTION(gtk4)
 	php_gtk4_containers_minit();
 	php_gtk4_controls_minit();
 	php_gtk4_css_minit();
+	php_gtk4_file_dialog_minit();
 	php_gtk4_adw_minit();
 
 	return SUCCESS;

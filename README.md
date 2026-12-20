@@ -99,6 +99,34 @@ More complete programs live in [`examples/`](examples):
 ![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
 ![preferences.php: preference rows and a dark mode switch](docs/screenshots/preferences.png)
 
+### File dialogs
+
+Use `Gtk\FileDialog` to select local files and folders without blocking the GTK event loop. Pass the parent window or `null` and a callback. Each callback receives the originating dialog and a single-use `Gio\AsyncResult`.
+
+```php
+$dialog = new Gtk\FileDialog();
+$dialog->setTitle('Choose a music folder');
+$dialog->setAcceptLabel('Add');
+$dialog->selectFolder($window, function (Gtk\FileDialog $source, Gio\AsyncResult $result) {
+    $folder = $source->selectFolderFinish($result);
+    if ($folder !== null) {
+        echo $folder, PHP_EOL;
+    }
+});
+```
+
+| Operation | Finish method | Result on success |
+| --- | --- | --- |
+| `open()` | `openFinish()` | File path |
+| `save()` | `saveFinish()` | Destination path |
+| `selectFolder()` | `selectFolderFinish()` | Folder path |
+| `openMultiple()` | `openMultipleFinish()` | Array of file paths |
+| `selectMultipleFolders()` | `selectMultipleFoldersFinish()` | Array of folder paths |
+
+Set a starting location with `setInitialFolder()` or `setInitialFile()`. Use `setInitialName()` to suggest a filename when saving. The application writes the selected file itself.
+
+Only one request can be active per dialog. Dismissing the picker or calling `cancel()` returns `null` through the matching finish method. Other failures, including selections without a local path, raise an exception.
+
 ### Application styles
 
 Install a `Gtk\CssProvider` once during application startup, after GTK opens the default display. The provider applies to all widgets on that display, so use a CSS class to select the intended widgets.
@@ -178,7 +206,7 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | --- | --- |
 | `G` | `Object` |
 | `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
-| `Gtk` | `CssProvider`, `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
+| `Gtk` | `FileDialog`, `CssProvider`, `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
 | `Gtk` enums | `StyleProviderPriority`, `Overflow`, `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
 | `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |

@@ -22,7 +22,7 @@
 extern zend_module_entry gtk4_module_entry;
 #define phpext_gtk4_ptr &gtk4_module_entry
 
-#define PHP_GTK4_VERSION "0.2.0"
+#define PHP_GTK4_VERSION "0.3.0"
 
 #if defined(ZTS) && defined(COMPILE_DL_GTK4)
 ZEND_TSRMLS_CACHE_EXTERN()
@@ -101,6 +101,7 @@ void php_gtk4_window_minit(void);
 void php_gtk4_containers_minit(void);
 void php_gtk4_controls_minit(void);
 void php_gtk4_css_minit(void);
+void php_gtk4_file_dialog_minit(void);
 void php_gtk4_adw_minit(void);
 
 #define GTK4_CONST(ce, name, value) \

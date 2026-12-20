@@ -92,6 +92,39 @@ namespace Gtk {
         public const HIDDEN = 1;
     }
 
+    final class FileDialog extends \G\Object
+    {
+        public function getTitle(): ?string {}
+        public function setTitle(string $value): void {}
+        public function getModal(): bool {}
+        public function setModal(bool $value): void {}
+        public function getAcceptLabel(): ?string {}
+        public function setAcceptLabel(?string $value): void {}
+        public function getInitialName(): ?string {}
+        public function setInitialName(?string $value): void {}
+        public function getInitialFolder(): ?string {}
+        public function setInitialFolder(?string $value): void {}
+        public function getInitialFile(): ?string {}
+        public function setInitialFile(?string $value): void {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function selectFolder(?Window $parent, callable $callback): void {}
+        public function selectFolderFinish(\Gio\AsyncResult $result): ?string {}
+        public function cancel(): void {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function open(?Window $parent, callable $callback): void {}
+        public function openFinish(\Gio\AsyncResult $result): ?string {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function save(?Window $parent, callable $callback): void {}
+        public function saveFinish(\Gio\AsyncResult $result): ?string {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function openMultiple(?Window $parent, callable $callback): void {}
+        /** @return list<string>|null */
+        public function openMultipleFinish(\Gio\AsyncResult $result): ?array {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function selectMultipleFolders(?Window $parent, callable $callback): void {}
+        public function selectMultipleFoldersFinish(\Gio\AsyncResult $result): ?array {}
+    }
+
     final class CssProvider extends \G\Object
     {
         public function loadFromString(string $css): void {}
