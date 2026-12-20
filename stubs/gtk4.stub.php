@@ -116,6 +116,12 @@ namespace Gtk {
         /** @param callable(self, \Gio\AsyncResult): void $callback */
         public function save(?Window $parent, callable $callback): void {}
         public function saveFinish(\Gio\AsyncResult $result): ?string {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function openMultiple(?Window $parent, callable $callback): void {}
+        public function openMultipleFinish(\Gio\AsyncResult $result): ?array {}
+        /** @param callable(self, \Gio\AsyncResult): void $callback */
+        public function selectMultipleFolders(?Window $parent, callable $callback): void {}
+        public function selectMultipleFoldersFinish(\Gio\AsyncResult $result): ?array {}
     }
 
     final class CssProvider extends \G\Object

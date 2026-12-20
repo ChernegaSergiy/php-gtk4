@@ -223,6 +223,62 @@ PHP_METHOD(Gtk_FileDialog, saveFinish)
 	php_gtk4_dialog_single(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_save, gtk_file_dialog_save_finish);
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_dialog_many, 0, 1, IS_ARRAY, 1)
+	ZEND_ARG_OBJ_INFO(0, result, Gio\\AsyncResult, 0)
+ZEND_END_ARG_INFO()
+
+typedef GListModel *(*dialog_many_fn)(GtkFileDialog *, GAsyncResult *, GError **);
+
+static void php_gtk4_dialog_many(INTERNAL_FUNCTION_PARAMETERS, dialog_begin_fn operation, dialog_many_fn finish)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_async_result_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(GtkFileDialog, self);
+	GTK4_FETCH_ARG(GAsyncResult, result, value);
+	if (!php_gtk4_dialog_result(self, result, operation)) {
+		RETURN_THROWS();
+	}
+	GError *error = NULL;
+	GListModel *files = finish(self, result, &error);
+	if (!files) {
+		php_gtk4_dialog_error(error);
+		return;
+	}
+	guint count = g_list_model_get_n_items(files);
+	array_init_size(return_value, count);
+	for (guint i = 0; i < count; i++) {
+		char *path = php_gtk4_dialog_path(g_list_model_get_item(files, i));
+		if (!path) {
+			break;
+		}
+		add_next_index_string(return_value, path);
+		g_free(path);
+	}
+	g_object_unref(files);
+}
+
+PHP_METHOD(Gtk_FileDialog, openMultiple)
+{
+	php_gtk4_dialog_begin(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_open_multiple);
+}
+
+PHP_METHOD(Gtk_FileDialog, openMultipleFinish)
+{
+	php_gtk4_dialog_many(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_open_multiple, gtk_file_dialog_open_multiple_finish);
+}
+
+PHP_METHOD(Gtk_FileDialog, selectMultipleFolders)
+{
+	php_gtk4_dialog_begin(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_select_multiple_folders);
+}
+
+PHP_METHOD(Gtk_FileDialog, selectMultipleFoldersFinish)
+{
+	php_gtk4_dialog_many(INTERNAL_FUNCTION_PARAM_PASSTHRU, gtk_file_dialog_select_multiple_folders, gtk_file_dialog_select_multiple_folders_finish);
+}
+
 static const zend_function_entry gtk_file_dialog_methods[] = {
 	PHP_ME(Gtk_FileDialog, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
@@ -243,6 +299,10 @@ static const zend_function_entry gtk_file_dialog_methods[] = {
 	PHP_ME(Gtk_FileDialog, openFinish, arginfo_dialog_single, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, save, arginfo_dialog_begin, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_FileDialog, saveFinish, arginfo_dialog_single, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, openMultiple, arginfo_dialog_begin, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, openMultipleFinish, arginfo_dialog_many, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, selectMultipleFolders, arginfo_dialog_begin, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_FileDialog, selectMultipleFoldersFinish, arginfo_dialog_many, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
 
