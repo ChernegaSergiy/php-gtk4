@@ -139,13 +139,21 @@ static void php_gtk4_dialog_begin(INTERNAL_FUNCTION_PARAMETERS, dialog_begin_fn 
 	operation(self, window, cancel, php_gtk4_dialog_ready, request);
 }
 
+static gboolean php_gtk4_dialog_cancel_idle(gpointer data)
+{
+	g_cancellable_cancel(G_CANCELLABLE(data));
+	return G_SOURCE_REMOVE;
+}
+
 PHP_METHOD(Gtk_FileDialog, cancel)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 	GTK4_FETCH(GtkFileDialog, self);
 	GCancellable *cancel = g_object_get_data(G_OBJECT(self), "php-gtk4-dialog-pending");
 	if (cancel) {
-		g_cancellable_cancel(cancel);
+		/* Let GTK finish exporting the parent window handle before cancellation. */
+		g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, php_gtk4_dialog_cancel_idle,
+			g_object_ref(cancel), g_object_unref);
 	}
 }
 
