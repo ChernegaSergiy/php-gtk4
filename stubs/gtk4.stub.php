@@ -1084,8 +1084,8 @@ namespace Adw {
         public function getShowInitials(): bool {}
         public function setSize(int $value): void {}
         public function getSize(): int {}
-        public function setCustomImage(?\G\Object $image): void {}
-        public function getCustomImage(): ?\G\Object {}
+        public function setCustomImage(?\G\ObjectStub $image): void {}
+        public function getCustomImage(): ?\G\ObjectStub {}
     }
 
     class WindowTitle extends \Gtk\Widget
