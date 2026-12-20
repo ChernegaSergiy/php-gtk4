@@ -118,6 +118,7 @@ namespace Gtk {
         public function saveFinish(\Gio\AsyncResult $result): ?string {}
         /** @param callable(self, \Gio\AsyncResult): void $callback */
         public function openMultiple(?Window $parent, callable $callback): void {}
+        /** @return list<string>|null */
         public function openMultipleFinish(\Gio\AsyncResult $result): ?array {}
         /** @param callable(self, \Gio\AsyncResult): void $callback */
         public function selectMultipleFolders(?Window $parent, callable $callback): void {}
