@@ -39,7 +39,18 @@ static void php_gtk4_initial_path(INTERNAL_FUNCTION_PARAMETERS, gboolean folder,
 		return;
 	}
 	GFile *file = folder ? gtk_file_dialog_get_initial_folder(self) : gtk_file_dialog_get_initial_file(self);
+	/* GTK can store an initial file as separate folder and name properties. */
+	GFile *child = NULL;
+	if (!folder && !file) {
+		GFile *parent = gtk_file_dialog_get_initial_folder(self);
+		const char *name = gtk_file_dialog_get_initial_name(self);
+		if (parent && name && *name) {
+			child = g_file_get_child(parent, name);
+			file = child;
+		}
+	}
 	char *path = file ? g_file_get_path(file) : NULL;
+	g_clear_object(&child);
 	if (path) {
 		RETVAL_STRING(path);
 		g_free(path);
