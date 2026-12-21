@@ -1340,6 +1340,7 @@ namespace Adw {
     /** @since libadwaita 1.9 */
     class SidebarItem extends \G\Object
     {
+        public function getSection(): ?SidebarSection {}
         public function __construct(string $title) {}
         public function setIconPaintable(?\G\ObjectStub $paintable): void {}
         public function getIconPaintable(): ?\G\ObjectStub {}
@@ -1363,6 +1364,21 @@ namespace Adw {
         public function getIconName(): ?string {}
         public function setTooltip(?string $value): void {}
         public function getTooltip(): ?string {}
+    }
+
+    /** @since libadwaita 1.9 */
+    class SidebarSection extends \G\Object
+    {
+        public function append(SidebarItem $item): void {}
+        public function prepend(SidebarItem $item): void {}
+        public function insert(SidebarItem $item, int $position): void {}
+        public function remove(SidebarItem $item): void {}
+        public function removeAll(): void {}
+        public function getItem(int $index): ?SidebarItem {}
+        /** @return list<SidebarItem> */
+        public function getItems(): array {}
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
     }
 
     class Avatar extends \Gtk\Widget
