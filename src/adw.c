@@ -3614,6 +3614,192 @@ static const zend_function_entry adw_view_switcher_sidebar_methods[] = {
 };
 #endif
 
+/* Adw\Carousel */
+
+static zend_class_entry *adw_carousel_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_carousel_insert, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
+	ZEND_ARG_TYPE_INFO(0, position, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_carousel_scroll, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, widget, Gtk\\Widget, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, animate, _IS_BOOL, 0, "true")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_carousel_page, 0, 1, Gtk\\Widget, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Carousel, getNthPage)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	if (index < 0 || (zend_ulong) index >= adw_carousel_get_n_pages(self)) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_carousel_get_nth_page(self, (guint) index)));
+}
+
+ADW_GET_DOUBLE(Carousel, getPosition, adw_carousel_get_position)
+ADW_SET_NUMBER(Carousel, setSpacing, adw_carousel_set_spacing, zend_long, Z_PARAM_LONG,
+	value < 0 || (zend_ulong) value > G_MAXUINT)
+ADW_SET_NUMBER(Carousel, setRevealDuration, adw_carousel_set_reveal_duration, zend_long, Z_PARAM_LONG,
+	value < 0 || (zend_ulong) value > G_MAXUINT)
+
+static gboolean php_adw_carousel_can_add(AdwCarousel *self, GtkWidget *widget)
+{
+	if (gtk_widget_get_parent(widget) || GTK_WIDGET(self) == widget ||
+		gtk_widget_is_ancestor(GTK_WIDGET(self), widget) || GTK_IS_WINDOW(widget)) {
+		zend_argument_value_error(1, "must be an unparented page");
+		return FALSE;
+	}
+	return TRUE;
+}
+
+PHP_METHOD(Adw_Carousel, append)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (!php_adw_carousel_can_add(self, widget)) {
+		RETURN_THROWS();
+	}
+	adw_carousel_append(self, widget);
+}
+
+PHP_METHOD(Adw_Carousel, prepend)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (!php_adw_carousel_can_add(self, widget)) {
+		RETURN_THROWS();
+	}
+	adw_carousel_prepend(self, widget);
+}
+
+PHP_METHOD(Adw_Carousel, insert)
+{
+	zval *value;
+	zend_long position;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+		Z_PARAM_LONG(position)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (!php_adw_carousel_can_add(self, widget)) {
+		RETURN_THROWS();
+	}
+	if (position < -1 || position > G_MAXINT) {
+		zend_argument_value_error(2, "must be between -1 and G_MAXINT");
+		RETURN_THROWS();
+	}
+	adw_carousel_insert(self, widget, (int) position);
+}
+
+PHP_METHOD(Adw_Carousel, reorder)
+{
+	zval *value;
+	zend_long position;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+		Z_PARAM_LONG(position)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (gtk_widget_get_parent(widget) != GTK_WIDGET(self)) {
+		zend_argument_value_error(1, "must belong to this carousel");
+		RETURN_THROWS();
+	}
+	if (position < -1 || position > G_MAXINT) {
+		zend_argument_value_error(2, "must be between -1 and G_MAXINT");
+		RETURN_THROWS();
+	}
+	adw_carousel_reorder(self, widget, (int) position);
+}
+
+PHP_METHOD(Adw_Carousel, remove)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (gtk_widget_get_parent(widget) != GTK_WIDGET(self)) {
+		zend_argument_value_error(1, "must belong to this carousel");
+		RETURN_THROWS();
+	}
+	adw_carousel_remove(self, widget);
+}
+
+PHP_METHOD(Adw_Carousel, scrollTo)
+{
+	zval *value;
+	bool animate = true;
+	ZEND_PARSE_PARAMETERS_START(1, 2)
+		Z_PARAM_OBJECT_OF_CLASS(value, gtk4_widget_ce)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_BOOL(animate)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwCarousel, self);
+	GTK4_FETCH_ARG(GtkWidget, widget, value);
+	if (gtk_widget_get_parent(widget) != GTK_WIDGET(self)) {
+		zend_argument_value_error(1, "must belong to this carousel");
+		RETURN_THROWS();
+	}
+	adw_carousel_scroll_to(self, widget, animate);
+}
+
+GTK4_METHOD_SET_BOOL(Adw_Carousel, setInteractive, AdwCarousel, adw_carousel_set_interactive)
+GTK4_METHOD_GET_BOOL(Adw_Carousel, getInteractive, AdwCarousel, adw_carousel_get_interactive)
+GTK4_METHOD_SET_BOOL(Adw_Carousel, setAllowMouseDrag, AdwCarousel, adw_carousel_set_allow_mouse_drag)
+GTK4_METHOD_GET_BOOL(Adw_Carousel, getAllowMouseDrag, AdwCarousel, adw_carousel_get_allow_mouse_drag)
+GTK4_METHOD_SET_BOOL(Adw_Carousel, setAllowScrollWheel, AdwCarousel, adw_carousel_set_allow_scroll_wheel)
+GTK4_METHOD_GET_BOOL(Adw_Carousel, getAllowScrollWheel, AdwCarousel, adw_carousel_get_allow_scroll_wheel)
+GTK4_METHOD_SET_BOOL(Adw_Carousel, setAllowLongSwipes, AdwCarousel, adw_carousel_set_allow_long_swipes)
+GTK4_METHOD_GET_BOOL(Adw_Carousel, getAllowLongSwipes, AdwCarousel, adw_carousel_get_allow_long_swipes)
+GTK4_METHOD_GET_LONG(Adw_Carousel, getSpacing, AdwCarousel, adw_carousel_get_spacing)
+GTK4_METHOD_GET_LONG(Adw_Carousel, getRevealDuration, AdwCarousel, adw_carousel_get_reveal_duration)
+GTK4_METHOD_GET_LONG(Adw_Carousel, getNPages, AdwCarousel, adw_carousel_get_n_pages)
+
+static const zend_function_entry adw_carousel_methods[] = {
+	PHP_ME(Adw_Carousel, getNthPage, arginfo_carousel_page, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getPosition, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setRevealDuration, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, append, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, prepend, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, insert, arginfo_carousel_insert, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, reorder, arginfo_carousel_insert, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, scrollTo, arginfo_carousel_scroll, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setInteractive, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getInteractive, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setAllowMouseDrag, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getAllowMouseDrag, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setAllowScrollWheel, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getAllowScrollWheel, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, setAllowLongSwipes, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getAllowLongSwipes, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getRevealDuration, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Carousel, getNPages, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -4154,6 +4340,9 @@ void php_gtk4_adw_minit(void)
 	php_gtk4_register_class("Adw\\ViewSwitcherSidebar", gtk4_widget_ce,
 		ADW_TYPE_VIEW_SWITCHER_SIDEBAR, adw_view_switcher_sidebar_methods);
 #endif
+
+	adw_carousel_ce = php_gtk4_register_class("Adw\\Carousel", gtk4_widget_ce,
+		ADW_TYPE_CAROUSEL, adw_carousel_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

@@ -1419,6 +1419,31 @@ namespace Adw {
         public function getStack(): ?ViewStack {}
     }
 
+    class Carousel extends \Gtk\Widget
+    {
+        public function getNthPage(int $index): ?\Gtk\Widget {}
+        public function getPosition(): float {}
+        public function setSpacing(int $value): void {}
+        public function setRevealDuration(int $value): void {}
+        public function append(\Gtk\Widget $widget): void {}
+        public function prepend(\Gtk\Widget $widget): void {}
+        public function insert(\Gtk\Widget $widget, int $position): void {}
+        public function reorder(\Gtk\Widget $widget, int $position): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function scrollTo(\Gtk\Widget $widget, bool $animate = true): void {}
+        public function setInteractive(bool $value): void {}
+        public function getInteractive(): bool {}
+        public function setAllowMouseDrag(bool $value): void {}
+        public function getAllowMouseDrag(): bool {}
+        public function setAllowScrollWheel(bool $value): void {}
+        public function getAllowScrollWheel(): bool {}
+        public function setAllowLongSwipes(bool $value): void {}
+        public function getAllowLongSwipes(): bool {}
+        public function getSpacing(): int {}
+        public function getRevealDuration(): int {}
+        public function getNPages(): int {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
