@@ -1292,6 +1292,7 @@ namespace Adw {
         public const BOTH = 2;
     }
 
+    /** @since libadwaita 1.7 */
     interface JustifyMode
     {
         public const NONE = 0;
