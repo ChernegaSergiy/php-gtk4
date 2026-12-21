@@ -249,6 +249,21 @@ $avatar->setShowInitials(true);
 $avatar->setIconName('avatar-default-symbolic');
 ```
 
+### Button content
+
+Use `Adw\ButtonContent` as the child of a button to combine an icon with a label. Enable underlines to use the character after `_` as a mnemonic.
+
+```php
+$content = new Adw\ButtonContent();
+$content->setIconName('document-open-symbolic');
+$content->setLabel('_Open');
+$content->setUseUnderline(true);
+$content->setCanShrink(true);
+
+$button = new Gtk\Button();
+$button->setChild($content);
+```
+
 ### Responsive controls
 
 Set the minimum window size before attaching a breakpoint. Properties are restored when its condition stops matching.
