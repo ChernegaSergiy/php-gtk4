@@ -15,24 +15,206 @@ static zend_class_entry *adw_toast_ce;
 static zend_class_entry *adw_preferences_page_ce;
 static zend_class_entry *adw_preferences_group_ce;
 
+/* Adw\BreakpointCondition is a boxed value, not a GObject. */
+
+typedef struct {
+	AdwBreakpointCondition *value;
+	zend_object std;
+} php_adw_condition;
+
+static zend_class_entry *adw_condition_ce;
+static zend_object_handlers adw_condition_handlers;
+
+static inline php_adw_condition *adw_condition_from(zend_object *object)
+{
+	return (php_adw_condition *) ((char *) object - XtOffsetOf(php_adw_condition, std));
+}
+
+static zend_object *adw_condition_create(zend_class_entry *ce)
+{
+	php_adw_condition *condition = zend_object_alloc(sizeof(*condition), ce);
+	condition->value = NULL;
+	zend_object_std_init(&condition->std, ce);
+	object_properties_init(&condition->std, ce);
+	condition->std.handlers = &adw_condition_handlers;
+	return &condition->std;
+}
+
+static void adw_condition_free(zend_object *object)
+{
+	php_adw_condition *condition = adw_condition_from(object);
+	if (condition->value) {
+		adw_breakpoint_condition_free(condition->value);
+	}
+	zend_object_std_dtor(object);
+}
+
+static void adw_condition_wrap(zval *result, AdwBreakpointCondition *value)
+{
+	if (!value) {
+		zend_value_error("Invalid breakpoint condition");
+		return;
+	}
+	object_init_ex(result, adw_condition_ce);
+	adw_condition_from(Z_OBJ_P(result))->value = value;
+}
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_condition_construct, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, __construct)
+{
+	zend_throw_error(NULL, "Use BreakpointCondition::parse(), length() or ratio()");
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_parse, 0, 1, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, expression, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, parse)
+{
+	zend_string *expression;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(expression)
+	ZEND_PARSE_PARAMETERS_END();
+	adw_condition_wrap(return_value, adw_breakpoint_condition_parse(ZSTR_VAL(expression)));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_length, 0, 3, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, type, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, unit, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, length)
+{
+	zend_long type, unit;
+	double value;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_LONG(type)
+		Z_PARAM_DOUBLE(value)
+		Z_PARAM_LONG(unit)
+	ZEND_PARSE_PARAMETERS_END();
+	if (type < ADW_BREAKPOINT_CONDITION_MIN_WIDTH || type > ADW_BREAKPOINT_CONDITION_MAX_HEIGHT) {
+		zend_argument_value_error(1, "must be a valid breakpoint length type");
+		RETURN_THROWS();
+	}
+	if (!zend_finite(value) || value < 0) {
+		zend_argument_value_error(2, "must be finite and non-negative");
+		RETURN_THROWS();
+	}
+	if (unit < ADW_LENGTH_UNIT_PX || unit > ADW_LENGTH_UNIT_SP) {
+		zend_argument_value_error(3, "must be a valid length unit");
+		RETURN_THROWS();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_new_length(type, value, unit));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_ratio, 0, 3, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, type, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, ratio)
+{
+	zend_long type, width, height;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_LONG(type)
+		Z_PARAM_LONG(width)
+		Z_PARAM_LONG(height)
+	ZEND_PARSE_PARAMETERS_END();
+	if (type < ADW_BREAKPOINT_CONDITION_MIN_ASPECT_RATIO || type > ADW_BREAKPOINT_CONDITION_MAX_ASPECT_RATIO) {
+		zend_argument_value_error(1, "must be a valid breakpoint ratio type");
+		RETURN_THROWS();
+	}
+	if (width < 1 || width > G_MAXINT || height < 1 || height > G_MAXINT) {
+		zend_value_error("Width and height must be positive integers within the GTK int range");
+		RETURN_THROWS();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_new_ratio(type, (int) width, (int) height));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_combine, 0, 1, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_OBJ_INFO(0, other, Adw\\BreakpointCondition, 0)
+ZEND_END_ARG_INFO()
+
+static void adw_condition_combine(INTERNAL_FUNCTION_PARAMETERS, bool conjunction)
+{
+	zval *other;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(other, adw_condition_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	/* Both native constructors take ownership of their operands. */
+	AdwBreakpointCondition *a = adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(ZEND_THIS))->value);
+	AdwBreakpointCondition *b = adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(other))->value);
+	adw_condition_wrap(return_value, conjunction
+		? adw_breakpoint_condition_new_and(a, b) : adw_breakpoint_condition_new_or(a, b));
+}
+
+PHP_METHOD(Adw_BreakpointCondition, andWith)
+{
+	adw_condition_combine(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
+}
+
+PHP_METHOD(Adw_BreakpointCondition, orWith)
+{
+	adw_condition_combine(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+
+PHP_METHOD(Adw_BreakpointCondition, __toString)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	char *text = adw_breakpoint_condition_to_string(adw_condition_from(Z_OBJ_P(ZEND_THIS))->value);
+	RETVAL_STRING(text);
+	g_free(text);
+}
+
+static const zend_function_entry adw_condition_methods[] = {
+	PHP_ME(Adw_BreakpointCondition, __construct, arginfo_condition_construct, ZEND_ACC_PRIVATE)
+	PHP_ME(Adw_BreakpointCondition, parse, arginfo_condition_parse, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, length, arginfo_condition_length, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, ratio, arginfo_condition_ratio, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, andWith, arginfo_condition_combine, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointCondition, orWith, arginfo_condition_combine, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointCondition, __toString, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Breakpoint */
 
 static zend_class_entry *adw_breakpoint_ce;
 
+static AdwBreakpointCondition *adw_condition_argument(zval *value)
+{
+	if (Z_TYPE_P(value) == IS_OBJECT && Z_OBJCE_P(value) == adw_condition_ce) {
+		return adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(value))->value);
+	}
+	if (Z_TYPE_P(value) != IS_STRING) {
+		zend_argument_type_error(1, "must be of type Adw\\BreakpointCondition|string");
+		return NULL;
+	}
+	AdwBreakpointCondition *parsed = memchr(Z_STRVAL_P(value), 0, Z_STRLEN_P(value)) ? NULL
+		: adw_breakpoint_condition_parse(Z_STRVAL_P(value));
+	if (!parsed) {
+		zend_argument_value_error(1, "must be a valid breakpoint condition");
+	}
+	return parsed;
+}
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_adw_breakpoint_construct, 0, 0, 1)
-	ZEND_ARG_TYPE_INFO(0, condition, IS_STRING, 0)
+	ZEND_ARG_OBJ_TYPE_MASK(0, condition, Adw\\BreakpointCondition, MAY_BE_STRING, NULL)
 ZEND_END_ARG_INFO()
 
 PHP_METHOD(Adw_Breakpoint, __construct)
 {
-	zend_string *condition;
+	zval *condition;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(condition)
+		Z_PARAM_ZVAL(condition)
 	ZEND_PARSE_PARAMETERS_END();
 
-	AdwBreakpointCondition *parsed = adw_breakpoint_condition_parse(ZSTR_VAL(condition));
+	AdwBreakpointCondition *parsed = adw_condition_argument(condition);
 	if (!parsed) {
-		zend_argument_value_error(1, "must be a valid breakpoint condition");
 		RETURN_THROWS();
 	}
 	php_gtk4_construct(ZEND_THIS, "condition", parsed, NULL);
@@ -87,16 +269,33 @@ PHP_METHOD(Adw_Breakpoint, getCondition)
 	g_free(text);
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_breakpoint_condition_object, 0, 0, Adw\\BreakpointCondition, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Breakpoint, getConditionObject)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwBreakpoint, self);
+	AdwBreakpointCondition *condition = adw_breakpoint_get_condition(self);
+	if (!condition) {
+		RETURN_NULL();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_copy(condition));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_breakpoint_set_condition, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_TYPE_MASK(0, value, Adw\\BreakpointCondition, MAY_BE_STRING, NULL)
+ZEND_END_ARG_INFO()
+
 PHP_METHOD(Adw_Breakpoint, setCondition)
 {
-	zend_string *value;
+	zval *value;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(value)
+		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwBreakpoint, self);
-	AdwBreakpointCondition *parsed = adw_breakpoint_condition_parse(ZSTR_VAL(value));
+	AdwBreakpointCondition *parsed = adw_condition_argument(value);
 	if (!parsed) {
-		zend_argument_value_error(1, "must be a valid breakpoint condition");
 		RETURN_THROWS();
 	}
 	adw_breakpoint_set_condition(self, parsed);
@@ -105,7 +304,8 @@ PHP_METHOD(Adw_Breakpoint, setCondition)
 
 static const zend_function_entry adw_breakpoint_methods[] = {
 	PHP_ME(Adw_Breakpoint, getCondition, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Breakpoint, setCondition, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Breakpoint, getConditionObject, arginfo_breakpoint_condition_object, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Breakpoint, setCondition, arginfo_breakpoint_set_condition, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, __construct, arginfo_adw_breakpoint_construct, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, addSetter, arginfo_adw_breakpoint_setter, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -3075,6 +3275,17 @@ static const zend_function_entry adw_view_stack_page_methods[] = {
 void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
+
+	zend_class_entry condition;
+	INIT_NS_CLASS_ENTRY(condition, "Adw", "BreakpointCondition", adw_condition_methods);
+	adw_condition_ce = zend_register_internal_class(&condition);
+	adw_condition_ce->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+	adw_condition_ce->create_object = adw_condition_create;
+	memcpy(&adw_condition_handlers, zend_get_std_object_handlers(), sizeof(adw_condition_handlers));
+	adw_condition_handlers.offset = XtOffsetOf(php_adw_condition, std);
+	adw_condition_handlers.free_obj = adw_condition_free;
+	adw_condition_handlers.clone_obj = NULL;
+	adw_condition_handlers.compare = zend_objects_not_comparable;
 
 	adw_breakpoint_ce = php_gtk4_register_class("Adw\\Breakpoint", gtk4_object_ce,
 		ADW_TYPE_BREAKPOINT, adw_breakpoint_methods);

@@ -648,12 +648,24 @@ namespace Adw {
         public function getStyleManager(): StyleManager {}
     }
 
+    final class BreakpointCondition implements \Stringable
+    {
+        private function __construct() {}
+        public static function parse(string $expression): BreakpointCondition {}
+        public static function length(int $type, float $value, int $unit): BreakpointCondition {}
+        public static function ratio(int $type, int $width, int $height): BreakpointCondition {}
+        public function andWith(BreakpointCondition $other): BreakpointCondition {}
+        public function orWith(BreakpointCondition $other): BreakpointCondition {}
+        public function __toString(): string {}
+    }
+
     class Breakpoint extends \G\Object
     {
-        public function __construct(string $condition) {}
+        public function __construct(string|BreakpointCondition $condition) {}
         public function addSetter(\G\ObjectStub $target, string $property, mixed $value): void {}
         public function getCondition(): ?string {}
-        public function setCondition(string $value): void {}
+        public function getConditionObject(): ?BreakpointCondition {}
+        public function setCondition(string|BreakpointCondition $value): void {}
     }
 
     class Window extends \Gtk\Window
