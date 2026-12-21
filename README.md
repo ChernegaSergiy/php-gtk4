@@ -219,7 +219,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
-| 1.4 | `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
+| 1.4 | `Avatar`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `ButtonRow`, `Spinner` |
 
@@ -236,6 +236,17 @@ $view->add(new Adw\NavigationPage(['title' => 'Details', 'tag' => 'details', 'ch
 $open->connect('clicked', fn () => $view->pushByTag('details'));
 $back->connect('clicked', fn () => $view->pop());
 $window->setContent($view);
+```
+
+### Avatars
+
+Use `Adw\Avatar` to display initials or a fallback icon. A custom image supplied through `setCustomImage()` takes priority. Pass `null` to restore the fallback.
+
+```php
+$avatar = new Adw\Avatar(['size' => 48]);
+$avatar->setText('Lesia Ukrainka');
+$avatar->setShowInitials(true);
+$avatar->setIconName('avatar-default-symbolic');
 ```
 
 ### Responsive controls
