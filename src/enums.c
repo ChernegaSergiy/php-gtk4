@@ -93,6 +93,21 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "NARROW", ADW_VIEW_SWITCHER_POLICY_NARROW);
 	GTK4_CONST(ce, "WIDE", ADW_VIEW_SWITCHER_POLICY_WIDE);
 
+#if ADW_CHECK_VERSION(1, 7, 0)
+	ce = php_gtk4_register_enum("Adw\\JustifyMode");
+	GTK4_CONST(ce, "NONE", ADW_JUSTIFY_NONE);
+	GTK4_CONST(ce, "FILL", ADW_JUSTIFY_FILL);
+	GTK4_CONST(ce, "SPREAD", ADW_JUSTIFY_SPREAD);
+
+	ce = php_gtk4_register_enum("Adw\\PackDirection");
+	GTK4_CONST(ce, "START_TO_END", ADW_PACK_START_TO_END);
+	GTK4_CONST(ce, "END_TO_START", ADW_PACK_END_TO_START);
+
+	ce = php_gtk4_register_enum("Adw\\WrapPolicy");
+	GTK4_CONST(ce, "MINIMUM", ADW_WRAP_MINIMUM);
+	GTK4_CONST(ce, "NATURAL", ADW_WRAP_NATURAL);
+#endif
+
 	ce = php_gtk4_register_enum("Adw\\LengthUnit");
 	GTK4_CONST(ce, "PX", ADW_LENGTH_UNIT_PX);
 	GTK4_CONST(ce, "PT", ADW_LENGTH_UNIT_PT);
