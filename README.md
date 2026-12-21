@@ -219,9 +219,10 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
-| 1.4 | `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
+| 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `ButtonRow`, `Spinner` |
+| 1.7 | `Toggle`, `ToggleGroup`, `InlineViewSwitcher`, `InlineViewSwitcherDisplayMode` |
 | 1.7 | `WrapBox`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
@@ -251,6 +252,30 @@ $avatar->setIconName('avatar-default-symbolic');
 ```
 
 ### Button content
+
+Use `Adw\ComboRow` for a searchable list of strings. Calling `setItems()` replaces the list. Selection indices start at zero, and `getSelectedItem()` returns the selected string or `null` for an empty list.
+
+```php
+$row = new Adw\ComboRow();
+$row->setTitle('Audio output');
+$row->setItems(['Speakers', 'Headphones']);
+$row->setEnableSearch(true);
+$row->setUseSubtitle(true);
+$row->setSelected(1);
+```
+
+With libadwaita 1.6 or later, use `setSearchMatchMode(Gtk\StringFilterMatchMode::PREFIX)` to match the beginning of each item. An `Adw\SplitButton` combines a primary `clicked` action with a separate dropdown configured through `setPopover()`.
+
+With libadwaita 1.7 or later, use `Adw\ToggleGroup` for mutually exclusive choices. Each named toggle must have a unique name within its group. Use `getToggles()` for an ordered array of the current toggles. Toggle descriptions for screen readers require libadwaita 1.9.
+
+```php
+$group = new Adw\ToggleGroup();
+$group->add(new Adw\Toggle(['name' => 'grid', 'label' => 'Grid']));
+$group->add(new Adw\Toggle(['name' => 'list', 'label' => 'List']));
+$group->setActiveName('grid');
+```
+
+To switch between pages of an existing `Adw\ViewStack`, pass it to `Adw\InlineViewSwitcher::setStack()`. Choose `LABELS`, `ICONS` or `BOTH` from `Adw\InlineViewSwitcherDisplayMode` with `setDisplayMode()`.
 
 Use `Adw\ButtonContent` as the child of a button to combine an icon with a label. Enable underlines to use the character after `_` as a mnemonic.
 
