@@ -16,6 +16,8 @@ foreach ([new Adw\CarouselIndicatorDots(), new Adw\CarouselIndicatorLines()] as 
     $indicator->setCarousel($a);
     var_dump($indicator->getCarousel() === $a);
     unset($a);
+    gc_collect_cycles();
+    var_dump($weak->get() !== null);
     $b = new Adw\Carousel();
     $indicator->setCarousel($b);
     gc_collect_cycles();
@@ -23,6 +25,8 @@ foreach ([new Adw\CarouselIndicatorDots(), new Adw\CarouselIndicatorLines()] as 
     var_dump($indicator->getCarousel() === $b);
     $weak = WeakReference::create($b);
     unset($b);
+    gc_collect_cycles();
+    var_dump($weak->get() !== null);
     $indicator->setCarousel(null);
     gc_collect_cycles();
     var_dump($weak->get());
@@ -32,13 +36,17 @@ foreach ([new Adw\CarouselIndicatorDots(), new Adw\CarouselIndicatorLines()] as 
 --EXPECT--
 NULL
 bool(true)
+bool(true)
 NULL
+bool(true)
 bool(true)
 NULL
 NULL
 NULL
 bool(true)
+bool(true)
 NULL
+bool(true)
 bool(true)
 NULL
 NULL
