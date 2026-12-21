@@ -1490,6 +1490,13 @@ namespace Adw {
         public function setBadgeNumber(int $value): void {}
     }
 
+    /** @since libadwaita 1.9 */
+    interface SidebarMode
+    {
+        public const SIDEBAR = 0;
+        public const PAGE = 1;
+    }
+
     interface ViewSwitcherPolicy
     {
         public const NARROW = 0;

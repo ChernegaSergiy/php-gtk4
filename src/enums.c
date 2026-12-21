@@ -89,6 +89,12 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "DESTRUCTIVE", ADW_RESPONSE_DESTRUCTIVE);
 #endif
 
+#if ADW_CHECK_VERSION(1, 9, 0)
+	ce = php_gtk4_register_enum("Adw\\SidebarMode");
+	GTK4_CONST(ce, "SIDEBAR", ADW_SIDEBAR_MODE_SIDEBAR);
+	GTK4_CONST(ce, "PAGE", ADW_SIDEBAR_MODE_PAGE);
+#endif
+
 	ce = php_gtk4_register_enum("Adw\\ViewSwitcherPolicy");
 	GTK4_CONST(ce, "NARROW", ADW_VIEW_SWITCHER_POLICY_NARROW);
 	GTK4_CONST(ce, "WIDE", ADW_VIEW_SWITCHER_POLICY_WIDE);
