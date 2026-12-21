@@ -178,8 +178,16 @@ namespace Gtk {
         public function getActiveWindow(): ?Window {}
     }
 
+    abstract class LayoutManager extends \G\Object
+    {
+        public function getWidget(): ?Widget {}
+        public function layoutChanged(): void {}
+    }
+
     class Widget extends \G\Object
     {
+        public function getLayoutManager(): ?LayoutManager {}
+        public function setLayoutManager(?LayoutManager $manager): void {}
         public function show(): void {}
         public function hide(): void {}
         public function setVisible(bool $value): void {}

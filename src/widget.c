@@ -11,6 +11,47 @@
 #include "arginfo.h"
 
 zend_class_entry *gtk4_widget_ce;
+zend_class_entry *gtk4_layout_manager_ce;
+
+GTK4_METHOD_GET_OBJECT(Gtk_LayoutManager, getWidget, GtkLayoutManager, gtk_layout_manager_get_widget)
+GTK4_METHOD_VOID(Gtk_LayoutManager, layoutChanged, GtkLayoutManager, gtk_layout_manager_layout_changed)
+
+static const zend_function_entry gtk_layout_manager_methods[] = {
+	PHP_ME(Gtk_LayoutManager, getWidget, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_LayoutManager, layoutChanged, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_widget_get_layout, 0, 0, Gtk\\LayoutManager, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_widget_set_layout, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, manager, Gtk\\LayoutManager, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Gtk_Widget, getLayoutManager, GtkWidget, gtk_widget_get_layout_manager)
+
+PHP_METHOD(Gtk_Widget, setLayoutManager)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(value, gtk4_layout_manager_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(GtkWidget, self);
+	if (!value) {
+		gtk_widget_set_layout_manager(self, NULL);
+		return;
+	}
+	GTK4_FETCH_ARG(GtkLayoutManager, manager, value);
+	if (gtk_widget_get_layout_manager(self) == manager) {
+		return;
+	}
+	if (gtk_layout_manager_get_widget(manager)) {
+		zend_argument_value_error(1, "already belongs to another widget");
+		RETURN_THROWS();
+	}
+	gtk_widget_set_layout_manager(self, g_object_ref(manager));
+}
 
 PHP_METHOD(Gtk_Widget, show)
 {
@@ -81,6 +122,8 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_widget_has_css_class, 0, 1, 
 ZEND_END_ARG_INFO()
 
 static const zend_function_entry gtk_widget_methods[] = {
+	PHP_ME(Gtk_Widget, getLayoutManager, arginfo_widget_get_layout, ZEND_ACC_PUBLIC)
+	PHP_ME(Gtk_Widget, setLayoutManager, arginfo_widget_set_layout, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Widget, show, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Widget, hide, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_ME(Gtk_Widget, setVisible, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
@@ -110,6 +153,8 @@ static const zend_function_entry gtk_widget_methods[] = {
 
 void php_gtk4_widget_minit(void)
 {
+	gtk4_layout_manager_ce = php_gtk4_register_class("Gtk\\LayoutManager", gtk4_object_ce,
+		GTK_TYPE_LAYOUT_MANAGER, gtk_layout_manager_methods);
 	gtk4_widget_ce = php_gtk4_register_class("Gtk\\Widget", gtk4_object_ce,
 		GTK_TYPE_WIDGET, gtk_widget_methods);
 }
