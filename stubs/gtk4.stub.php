@@ -1138,6 +1138,25 @@ namespace Adw {
         public function getIndex(): int {}
     }
 
+    class ToggleGroup extends \Gtk\Widget
+    {
+        public function add(Toggle $toggle): void {}
+        public function remove(Toggle $toggle): void {}
+        public function removeAll(): void {}
+        public function getToggle(int $index): ?Toggle {}
+        public function getToggleByName(string $name): ?Toggle {}
+        public function getToggles(): array {}
+        public function getNToggles(): int {}
+        public function setActive(int $value): void {}
+        public function getActive(): int {}
+        public function setActiveName(?string $value): void {}
+        public function getActiveName(): ?string {}
+        public function setHomogeneous(bool $value): void {}
+        public function getHomogeneous(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

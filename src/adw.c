@@ -2296,6 +2296,144 @@ static const zend_function_entry adw_toggle_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\ToggleGroup */
+
+static zend_class_entry *adw_toggle_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_group_toggle, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, toggle, Adw\\Toggle, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_group_index, 0, 1, Adw\\Toggle, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_group_name, 0, 1, Adw\\Toggle, 1)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_group_toggles, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ToggleGroup, add)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_toggle_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	GTK4_FETCH_ARG(AdwToggle, toggle, value);
+	const char *name = adw_toggle_get_name(toggle);
+	if (adw_toggle_get_index(toggle) != GTK_INVALID_LIST_POSITION) {
+		zend_argument_value_error(1, "already belongs to a group");
+		RETURN_THROWS();
+	}
+	if (name && adw_toggle_group_get_toggle_by_name(self, name)) {
+		zend_argument_value_error(1, "must have a unique name in this group");
+		RETURN_THROWS();
+	}
+	/* The group takes ownership of one reference. */
+	adw_toggle_group_add(self, g_object_ref(toggle));
+}
+
+PHP_METHOD(Adw_ToggleGroup, remove)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_toggle_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	GTK4_FETCH_ARG(AdwToggle, toggle, value);
+	guint index = adw_toggle_get_index(toggle);
+	if (index >= adw_toggle_group_get_n_toggles(self) || adw_toggle_group_get_toggle(self, index) != toggle) {
+		zend_argument_value_error(1, "must belong to this group");
+		RETURN_THROWS();
+	}
+	adw_toggle_group_remove(self, toggle);
+}
+
+GTK4_METHOD_VOID(Adw_ToggleGroup, removeAll, AdwToggleGroup, adw_toggle_group_remove_all)
+
+PHP_METHOD(Adw_ToggleGroup, getToggle)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	if (index < 0 || index >= adw_toggle_group_get_n_toggles(self)) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_toggle_group_get_toggle(self, (guint) index)));
+}
+
+PHP_METHOD(Adw_ToggleGroup, getToggleByName)
+{
+	zend_string *name;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(name)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_toggle_group_get_toggle_by_name(self, ZSTR_VAL(name))));
+}
+
+PHP_METHOD(Adw_ToggleGroup, getToggles)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwToggleGroup, self);
+	guint count = adw_toggle_group_get_n_toggles(self);
+	array_init_size(return_value, count);
+	for (guint i = 0; i < count; i++) {
+		zval item;
+		php_gtk4_object_wrap(&item, G_OBJECT(adw_toggle_group_get_toggle(self, i)));
+		add_next_index_zval(return_value, &item);
+	}
+}
+
+PHP_METHOD(Adw_ToggleGroup, setActive)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	if (value < 0 || value >= adw_toggle_group_get_n_toggles(self)) {
+		zend_argument_value_error(1, "must refer to an existing toggle");
+		RETURN_THROWS();
+	}
+	adw_toggle_group_set_active(self, (guint) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_ToggleGroup, getNToggles, AdwToggleGroup, adw_toggle_group_get_n_toggles)
+GTK4_METHOD_GET_LONG(Adw_ToggleGroup, getActive, AdwToggleGroup, adw_toggle_group_get_active)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ToggleGroup, setActiveName, AdwToggleGroup, adw_toggle_group_set_active_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ToggleGroup, getActiveName, AdwToggleGroup, adw_toggle_group_get_active_name)
+GTK4_METHOD_SET_BOOL(Adw_ToggleGroup, setHomogeneous, AdwToggleGroup, adw_toggle_group_set_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_ToggleGroup, getHomogeneous, AdwToggleGroup, adw_toggle_group_get_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_ToggleGroup, setCanShrink, AdwToggleGroup, adw_toggle_group_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_ToggleGroup, getCanShrink, AdwToggleGroup, adw_toggle_group_get_can_shrink)
+
+static const zend_function_entry adw_toggle_group_methods[] = {
+	PHP_ME(Adw_ToggleGroup, add, arginfo_group_toggle, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, remove, arginfo_group_toggle, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, removeAll, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggle, arginfo_group_index, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggleByName, arginfo_group_name, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggles, arginfo_group_toggles, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getNToggles, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setActive, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getActive, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setActiveName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getActiveName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2774,8 +2912,13 @@ void php_gtk4_adw_minit(void)
 		ADW_TYPE_SPLIT_BUTTON, adw_split_button_methods);
 
 #if ADW_CHECK_VERSION(1, 7, 0)
-	php_gtk4_register_class("Adw\\Toggle", gtk4_object_ce,
+	adw_toggle_ce = php_gtk4_register_class("Adw\\Toggle", gtk4_object_ce,
 		ADW_TYPE_TOGGLE, adw_toggle_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\ToggleGroup", gtk4_widget_ce,
+		ADW_TYPE_TOGGLE_GROUP, adw_toggle_group_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
