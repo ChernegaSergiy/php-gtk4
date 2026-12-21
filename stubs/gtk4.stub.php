@@ -1157,6 +1157,18 @@ namespace Adw {
         public function getCanShrink(): bool {}
     }
 
+    class InlineViewSwitcher extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+        public function setDisplayMode(int $value): void {}
+        public function getDisplayMode(): int {}
+        public function setHomogeneous(bool $value): void {}
+        public function getHomogeneous(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
@@ -1273,6 +1285,13 @@ namespace Adw {
     }
 
     /** @since libadwaita 1.7 */
+    interface InlineViewSwitcherDisplayMode
+    {
+        public const LABELS = 0;
+        public const ICONS = 1;
+        public const BOTH = 2;
+    }
+
     interface JustifyMode
     {
         public const NONE = 0;

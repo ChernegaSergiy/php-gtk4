@@ -2434,6 +2434,46 @@ static const zend_function_entry adw_toggle_group_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\InlineViewSwitcher */
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_InlineViewSwitcher, setStack, AdwInlineViewSwitcher,
+	adw_inline_view_switcher_set_stack, adw_view_stack_ce, AdwViewStack)
+GTK4_METHOD_GET_OBJECT(Adw_InlineViewSwitcher, getStack, AdwInlineViewSwitcher, adw_inline_view_switcher_get_stack)
+
+PHP_METHOD(Adw_InlineViewSwitcher, setDisplayMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < ADW_INLINE_VIEW_SWITCHER_LABELS || value > ADW_INLINE_VIEW_SWITCHER_BOTH) {
+		zend_argument_value_error(1, "must be a valid inline view switcher display mode");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwInlineViewSwitcher, self);
+	adw_inline_view_switcher_set_display_mode(self, (AdwInlineViewSwitcherDisplayMode) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_InlineViewSwitcher, getDisplayMode, AdwInlineViewSwitcher, adw_inline_view_switcher_get_display_mode)
+GTK4_METHOD_SET_BOOL(Adw_InlineViewSwitcher, setHomogeneous, AdwInlineViewSwitcher, adw_inline_view_switcher_set_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_InlineViewSwitcher, getHomogeneous, AdwInlineViewSwitcher, adw_inline_view_switcher_get_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_InlineViewSwitcher, setCanShrink, AdwInlineViewSwitcher, adw_inline_view_switcher_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_InlineViewSwitcher, getCanShrink, AdwInlineViewSwitcher, adw_inline_view_switcher_get_can_shrink)
+
+static const zend_function_entry adw_inline_view_switcher_methods[] = {
+	PHP_ME(Adw_InlineViewSwitcher, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setDisplayMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getDisplayMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2919,6 +2959,11 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 7, 0)
 	php_gtk4_register_class("Adw\\ToggleGroup", gtk4_widget_ce,
 		ADW_TYPE_TOGGLE_GROUP, adw_toggle_group_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\InlineViewSwitcher", gtk4_widget_ce,
+		ADW_TYPE_INLINE_VIEW_SWITCHER, adw_inline_view_switcher_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,

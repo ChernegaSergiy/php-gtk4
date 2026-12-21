@@ -94,6 +94,11 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "WIDE", ADW_VIEW_SWITCHER_POLICY_WIDE);
 
 #if ADW_CHECK_VERSION(1, 7, 0)
+	ce = php_gtk4_register_enum("Adw\\InlineViewSwitcherDisplayMode");
+	GTK4_CONST(ce, "LABELS", ADW_INLINE_VIEW_SWITCHER_LABELS);
+	GTK4_CONST(ce, "ICONS", ADW_INLINE_VIEW_SWITCHER_ICONS);
+	GTK4_CONST(ce, "BOTH", ADW_INLINE_VIEW_SWITCHER_BOTH);
+
 	ce = php_gtk4_register_enum("Adw\\JustifyMode");
 	GTK4_CONST(ce, "NONE", ADW_JUSTIFY_NONE);
 	GTK4_CONST(ce, "FILL", ADW_JUSTIFY_FILL);
