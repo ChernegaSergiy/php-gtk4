@@ -22,11 +22,13 @@ $bar->setExpandTabs(false);
 $bar->setEndActionWidget($button);
 var_dump($bar->getAutohide(), $bar->getExpandTabs(), $bar->getEndActionWidget() === $button);
 $bar->setEndActionWidget(null);
+var_dump($bar->getEndActionWidget());
 $overview->setChild($view);
 $overview->setEnableSearch(false);
 $overview->setEnableNewTab(true);
 var_dump($overview->getChild() === $view, $overview->getEnableSearch(), $overview->getEnableNewTab());
 $overview->setChild(null);
+var_dump($overview->getChild());
 foreach ([$bar, $button, $overview] as $control) {
     $control->setView(null);
     var_dump($control->getView());
@@ -39,9 +41,11 @@ bool(true)
 bool(false)
 bool(false)
 bool(true)
+NULL
 bool(true)
 bool(false)
 bool(true)
+NULL
 NULL
 NULL
 NULL
