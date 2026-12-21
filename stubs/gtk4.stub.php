@@ -1495,6 +1495,29 @@ namespace Adw {
         public function getCarousel(): ?Carousel {}
     }
 
+    class SwipeTracker extends \G\Object
+    {
+        public function __construct(Swipeable $swipeable) {}
+        public function getSwipeable(): Swipeable {}
+        public function shiftPosition(float $value): void {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function setReversed(bool $value): void {}
+        public function getReversed(): bool {}
+        public function setAllowMouseDrag(bool $value): void {}
+        public function getAllowMouseDrag(): bool {}
+        public function setAllowLongSwipes(bool $value): void {}
+        public function getAllowLongSwipes(): bool {}
+        public function setLowerOvershoot(bool $value): void {}
+        public function getLowerOvershoot(): bool {}
+        public function setUpperOvershoot(bool $value): void {}
+        public function getUpperOvershoot(): bool {}
+        /** @since libadwaita 1.5 */
+        public function setAllowWindowHandle(bool $value): void {}
+        /** @since libadwaita 1.5 */
+        public function getAllowWindowHandle(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
