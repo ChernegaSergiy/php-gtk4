@@ -3215,8 +3215,9 @@ static void php_adw_sidebar_section_insert(INTERNAL_FUNCTION_PARAMETERS, int arg
 	zval *value;
 	ZEND_PARSE_PARAMETERS_START(argc, argc)
 		Z_PARAM_OBJECT_OF_CLASS(value, adw_sidebar_item_ce)
-		Z_PARAM_OPTIONAL
-		Z_PARAM_LONG(position)
+		if (argc == 2) {
+			Z_PARAM_LONG(position)
+		}
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwSidebarSection, self);
 	GTK4_FETCH_ARG(AdwSidebarItem, item, value);
