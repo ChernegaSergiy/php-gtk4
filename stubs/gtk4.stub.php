@@ -1497,6 +1497,7 @@ namespace Adw {
 
     class SwipeTracker extends \G\Object
     {
+        /** @param \Gtk\Widget&Swipeable $swipeable */
         public function __construct(Swipeable $swipeable) {}
         public function getSwipeable(): Swipeable {}
         public function shiftPosition(float $value): void {}
