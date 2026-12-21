@@ -219,9 +219,10 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
-| 1.4 | `Avatar`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
+| 1.4 | `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `ButtonRow`, `Spinner` |
+| 1.7 | `WrapBox`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
 
@@ -263,6 +264,28 @@ $content->setCanShrink(true);
 $button = new Gtk\Button();
 $button->setChild($content);
 ```
+
+### Wrapping rows
+
+With libadwaita 1.7 or later, `Adw\WrapBox` moves children to another line as space runs out. This example centers each line and falls back to a vertical box on older builds.
+
+```php
+if (class_exists(Adw\WrapBox::class)) {
+    $box = new Adw\WrapBox();
+    $box->setChildSpacing(8);
+    $box->setLineSpacing(6);
+    $box->setAlign(0.5);
+    $box->setWrapPolicy(Adw\WrapPolicy::NATURAL);
+} else {
+    $box = new Gtk\Box(Gtk\Orientation::VERTICAL, 6);
+}
+
+foreach (['Albums', 'Artists', 'Songs'] as $label) {
+    $box->append(new Gtk\Button($label));
+}
+```
+
+Pass `null` as the sibling to `insertChildAfter()` or `reorderChildAfter()` to place a child first. The `removeAll()` method requires libadwaita 1.8 or later.
 
 ### Responsive controls
 
