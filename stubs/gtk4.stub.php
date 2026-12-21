@@ -1407,6 +1407,17 @@ namespace Adw {
         public function getSelectedItem(): ?SidebarItem {}
     }
 
+    /** @since libadwaita 1.9 */
+    class ViewSwitcherSidebar extends \Gtk\Widget
+    {
+        public function setPlaceholder(?\Gtk\Widget $widget): void {}
+        public function getPlaceholder(): ?\Gtk\Widget {}
+        public function getMode(): int {}
+        public function setMode(int $value): void {}
+        public function setStack(?ViewStack $stack): void {}
+        public function getStack(): ?ViewStack {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

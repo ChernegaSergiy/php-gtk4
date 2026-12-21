@@ -3491,6 +3491,42 @@ static const zend_function_entry adw_sidebar_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\ViewSwitcherSidebar */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ViewSwitcherSidebar, setPlaceholder, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_set_placeholder)
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcherSidebar, getPlaceholder, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_placeholder)
+GTK4_METHOD_GET_LONG(Adw_ViewSwitcherSidebar, getMode, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_mode)
+
+PHP_METHOD(Adw_ViewSwitcherSidebar, setMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewSwitcherSidebar, self);
+	if (value != ADW_SIDEBAR_MODE_SIDEBAR && value != ADW_SIDEBAR_MODE_PAGE) {
+		zend_argument_value_error(1, "must be a valid sidebar mode");
+		RETURN_THROWS();
+	}
+	adw_view_switcher_sidebar_set_mode(self, (AdwSidebarMode) value);
+}
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_ViewSwitcherSidebar, setStack, AdwViewSwitcherSidebar,
+	adw_view_switcher_sidebar_set_stack, adw_view_stack_ce, AdwViewStack)
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcherSidebar, getStack, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_stack)
+
+static const zend_function_entry adw_view_switcher_sidebar_methods[] = {
+	PHP_ME(Adw_ViewSwitcherSidebar, setPlaceholder, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getPlaceholder, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, setMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -4025,6 +4061,11 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 9, 0)
 	php_gtk4_register_class("Adw\\Sidebar", gtk4_widget_ce,
 		ADW_TYPE_SIDEBAR, adw_sidebar_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+	php_gtk4_register_class("Adw\\ViewSwitcherSidebar", gtk4_widget_ce,
+		ADW_TYPE_VIEW_SWITCHER_SIDEBAR, adw_view_switcher_sidebar_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
