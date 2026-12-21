@@ -66,6 +66,7 @@ extern zend_class_entry *gtk_adjustment_ce;
 extern zend_class_entry *gtk4_window_ce;
 extern zend_class_entry *gtk4_application_window_ce;
 extern zend_class_entry *gtk4_list_box_row_ce;
+extern zend_class_entry *gtk4_popover_ce;
 
 /* object.c */
 zend_class_entry *php_gtk4_register_class(const char *name, zend_class_entry *parent,

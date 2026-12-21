@@ -2086,6 +2086,394 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\ComboRow */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_combo_items, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, items, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ComboRow, setItems)
+{
+	HashTable *items;
+	zval *item;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(items)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwComboRow, self);
+	GtkStringList *list = gtk_string_list_new(NULL);
+	ZEND_HASH_FOREACH_VAL(items, item) {
+		ZVAL_DEREF(item);
+		if (Z_TYPE_P(item) != IS_STRING || !g_utf8_validate(Z_STRVAL_P(item), Z_STRLEN_P(item), NULL)) {
+			g_object_unref(list);
+			zend_argument_value_error(1, "must contain only valid UTF-8 strings without null bytes");
+			RETURN_THROWS();
+		}
+		gtk_string_list_append(list, Z_STRVAL_P(item));
+	} ZEND_HASH_FOREACH_END();
+	adw_combo_row_set_model(self, G_LIST_MODEL(list));
+	g_object_unref(list);
+}
+
+PHP_METHOD(Adw_ComboRow, getSelectedItem)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwComboRow, self);
+	GObject *item = adw_combo_row_get_selected_item(self);
+	if (!GTK_IS_STRING_OBJECT(item)) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(gtk_string_object_get_string(GTK_STRING_OBJECT(item)));
+}
+
+PHP_METHOD(Adw_ComboRow, setSelected)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwComboRow, self);
+	GListModel *model = adw_combo_row_get_model(self);
+	if (!model || value < 0 || value >= g_list_model_get_n_items(model)) {
+		zend_argument_value_error(1, "must refer to an existing item");
+		RETURN_THROWS();
+	}
+	adw_combo_row_set_selected(self, (guint) value);
+}
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+PHP_METHOD(Adw_ComboRow, setSearchMatchMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < GTK_STRING_FILTER_MATCH_MODE_EXACT || value > GTK_STRING_FILTER_MATCH_MODE_PREFIX) {
+		zend_argument_value_error(1, "must be a valid string filter match mode");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwComboRow, self);
+	adw_combo_row_set_search_match_mode(self, (GtkStringFilterMatchMode) value);
+}
+#endif
+
+GTK4_METHOD_GET_LONG(Adw_ComboRow, getSelected, AdwComboRow, adw_combo_row_get_selected)
+GTK4_METHOD_SET_BOOL(Adw_ComboRow, setUseSubtitle, AdwComboRow, adw_combo_row_set_use_subtitle)
+GTK4_METHOD_GET_BOOL(Adw_ComboRow, getUseSubtitle, AdwComboRow, adw_combo_row_get_use_subtitle)
+GTK4_METHOD_SET_BOOL(Adw_ComboRow, setEnableSearch, AdwComboRow, adw_combo_row_set_enable_search)
+GTK4_METHOD_GET_BOOL(Adw_ComboRow, getEnableSearch, AdwComboRow, adw_combo_row_get_enable_search)
+#if ADW_CHECK_VERSION(1, 6, 0)
+GTK4_METHOD_GET_LONG(Adw_ComboRow, getSearchMatchMode, AdwComboRow, adw_combo_row_get_search_match_mode)
+#endif
+
+static const zend_function_entry adw_combo_row_methods[] = {
+	PHP_ME(Adw_ComboRow, setItems, arginfo_combo_items, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getSelectedItem, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setSelected, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getSelected, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setUseSubtitle, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getUseSubtitle, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setEnableSearch, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getEnableSearch, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 6, 0)
+	PHP_ME(Adw_ComboRow, setSearchMatchMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 6, 0)
+	PHP_ME(Adw_ComboRow, getSearchMatchMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+#endif
+	PHP_FE_END
+};
+
+/* Adw\SplitButton */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_split_set_popover, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Gtk\\Popover, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_split_get_popover, 0, 0, Gtk\\Popover, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SplitButton, setDirection)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < GTK_ARROW_UP || value > GTK_ARROW_NONE) {
+		zend_argument_value_error(1, "must be a valid Gtk arrow type");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwSplitButton, self);
+	adw_split_button_set_direction(self, (GtkArrowType) value);
+}
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_SplitButton, setPopover, AdwSplitButton, adw_split_button_set_popover,
+	gtk4_popover_ce, GtkPopover)
+GTK4_METHOD_GET_OBJECT(Adw_SplitButton, getPopover, AdwSplitButton, adw_split_button_get_popover)
+GTK4_METHOD_VOID(Adw_SplitButton, popup, AdwSplitButton, adw_split_button_popup)
+GTK4_METHOD_VOID(Adw_SplitButton, popdown, AdwSplitButton, adw_split_button_popdown)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setLabel, AdwSplitButton, adw_split_button_set_label)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SplitButton, getLabel, AdwSplitButton, adw_split_button_get_label)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setIconName, AdwSplitButton, adw_split_button_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SplitButton, getIconName, AdwSplitButton, adw_split_button_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_SplitButton, setUseUnderline, AdwSplitButton, adw_split_button_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_SplitButton, getUseUnderline, AdwSplitButton, adw_split_button_get_use_underline)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_SplitButton, setChild, AdwSplitButton, adw_split_button_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_SplitButton, getChild, AdwSplitButton, adw_split_button_get_child)
+GTK4_METHOD_SET_BOOL(Adw_SplitButton, setCanShrink, AdwSplitButton, adw_split_button_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_SplitButton, getCanShrink, AdwSplitButton, adw_split_button_get_can_shrink)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setDropdownTooltip, AdwSplitButton, adw_split_button_set_dropdown_tooltip)
+GTK4_METHOD_GET_STRING(Adw_SplitButton, getDropdownTooltip, AdwSplitButton, adw_split_button_get_dropdown_tooltip)
+GTK4_METHOD_GET_LONG(Adw_SplitButton, getDirection, AdwSplitButton, adw_split_button_get_direction)
+
+static const zend_function_entry adw_split_button_methods[] = {
+	PHP_ME(Adw_SplitButton, setPopover, arginfo_split_set_popover, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getPopover, arginfo_split_get_popover, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, popup, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, popdown, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setLabel, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setIconName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setDropdownTooltip, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getDropdownTooltip, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\Toggle */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setName, AdwToggle, adw_toggle_set_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getName, AdwToggle, adw_toggle_get_name)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setLabel, AdwToggle, adw_toggle_set_label)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getLabel, AdwToggle, adw_toggle_get_label)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setIconName, AdwToggle, adw_toggle_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getIconName, AdwToggle, adw_toggle_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_Toggle, setUseUnderline, AdwToggle, adw_toggle_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_Toggle, getUseUnderline, AdwToggle, adw_toggle_get_use_underline)
+GTK4_METHOD_SET_STRING(Adw_Toggle, setTooltip, AdwToggle, adw_toggle_set_tooltip)
+GTK4_METHOD_GET_STRING(Adw_Toggle, getTooltip, AdwToggle, adw_toggle_get_tooltip)
+#if ADW_CHECK_VERSION(1, 9, 0)
+GTK4_METHOD_SET_STRING(Adw_Toggle, setDescription, AdwToggle, adw_toggle_set_description)
+GTK4_METHOD_GET_STRING(Adw_Toggle, getDescription, AdwToggle, adw_toggle_get_description)
+#endif
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Toggle, setChild, AdwToggle, adw_toggle_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_Toggle, getChild, AdwToggle, adw_toggle_get_child)
+GTK4_METHOD_SET_BOOL(Adw_Toggle, setEnabled, AdwToggle, adw_toggle_set_enabled)
+GTK4_METHOD_GET_BOOL(Adw_Toggle, getEnabled, AdwToggle, adw_toggle_get_enabled)
+GTK4_METHOD_GET_LONG(Adw_Toggle, getIndex, AdwToggle, adw_toggle_get_index)
+
+static const zend_function_entry adw_toggle_methods[] = {
+	PHP_ME(Adw_Toggle, setName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setLabel, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setTooltip, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getTooltip, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 9, 0)
+	PHP_ME(Adw_Toggle, setDescription, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 9, 0)
+	PHP_ME(Adw_Toggle, getDescription, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+#endif
+	PHP_ME(Adw_Toggle, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setEnabled, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getEnabled, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\ToggleGroup */
+
+static zend_class_entry *adw_toggle_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_group_toggle, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, toggle, Adw\\Toggle, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_group_index, 0, 1, Adw\\Toggle, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_group_name, 0, 1, Adw\\Toggle, 1)
+	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_group_toggles, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ToggleGroup, add)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_toggle_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	GTK4_FETCH_ARG(AdwToggle, toggle, value);
+	const char *name = adw_toggle_get_name(toggle);
+	if (adw_toggle_get_index(toggle) != GTK_INVALID_LIST_POSITION) {
+		zend_argument_value_error(1, "already belongs to a group");
+		RETURN_THROWS();
+	}
+	if (name && adw_toggle_group_get_toggle_by_name(self, name)) {
+		zend_argument_value_error(1, "must have a unique name in this group");
+		RETURN_THROWS();
+	}
+	/* The group takes ownership of one reference. */
+	adw_toggle_group_add(self, g_object_ref(toggle));
+}
+
+PHP_METHOD(Adw_ToggleGroup, remove)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_toggle_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	GTK4_FETCH_ARG(AdwToggle, toggle, value);
+	guint index = adw_toggle_get_index(toggle);
+	if (index >= adw_toggle_group_get_n_toggles(self) || adw_toggle_group_get_toggle(self, index) != toggle) {
+		zend_argument_value_error(1, "must belong to this group");
+		RETURN_THROWS();
+	}
+	adw_toggle_group_remove(self, toggle);
+}
+
+GTK4_METHOD_VOID(Adw_ToggleGroup, removeAll, AdwToggleGroup, adw_toggle_group_remove_all)
+
+PHP_METHOD(Adw_ToggleGroup, getToggle)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	if (index < 0 || index >= adw_toggle_group_get_n_toggles(self)) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_toggle_group_get_toggle(self, (guint) index)));
+}
+
+PHP_METHOD(Adw_ToggleGroup, getToggleByName)
+{
+	zend_string *name;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(name)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_toggle_group_get_toggle_by_name(self, ZSTR_VAL(name))));
+}
+
+PHP_METHOD(Adw_ToggleGroup, getToggles)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwToggleGroup, self);
+	guint count = adw_toggle_group_get_n_toggles(self);
+	array_init_size(return_value, count);
+	for (guint i = 0; i < count; i++) {
+		zval item;
+		php_gtk4_object_wrap(&item, G_OBJECT(adw_toggle_group_get_toggle(self, i)));
+		add_next_index_zval(return_value, &item);
+	}
+}
+
+PHP_METHOD(Adw_ToggleGroup, setActive)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwToggleGroup, self);
+	if (value < 0 || value >= adw_toggle_group_get_n_toggles(self)) {
+		zend_argument_value_error(1, "must refer to an existing toggle");
+		RETURN_THROWS();
+	}
+	adw_toggle_group_set_active(self, (guint) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_ToggleGroup, getNToggles, AdwToggleGroup, adw_toggle_group_get_n_toggles)
+GTK4_METHOD_GET_LONG(Adw_ToggleGroup, getActive, AdwToggleGroup, adw_toggle_group_get_active)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ToggleGroup, setActiveName, AdwToggleGroup, adw_toggle_group_set_active_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ToggleGroup, getActiveName, AdwToggleGroup, adw_toggle_group_get_active_name)
+GTK4_METHOD_SET_BOOL(Adw_ToggleGroup, setHomogeneous, AdwToggleGroup, adw_toggle_group_set_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_ToggleGroup, getHomogeneous, AdwToggleGroup, adw_toggle_group_get_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_ToggleGroup, setCanShrink, AdwToggleGroup, adw_toggle_group_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_ToggleGroup, getCanShrink, AdwToggleGroup, adw_toggle_group_get_can_shrink)
+
+static const zend_function_entry adw_toggle_group_methods[] = {
+	PHP_ME(Adw_ToggleGroup, add, arginfo_group_toggle, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, remove, arginfo_group_toggle, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, removeAll, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggle, arginfo_group_index, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggleByName, arginfo_group_name, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getToggles, arginfo_group_toggles, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getNToggles, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setActive, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getActive, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setActiveName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getActiveName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ToggleGroup, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\InlineViewSwitcher */
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_InlineViewSwitcher, setStack, AdwInlineViewSwitcher,
+	adw_inline_view_switcher_set_stack, adw_view_stack_ce, AdwViewStack)
+GTK4_METHOD_GET_OBJECT(Adw_InlineViewSwitcher, getStack, AdwInlineViewSwitcher, adw_inline_view_switcher_get_stack)
+
+PHP_METHOD(Adw_InlineViewSwitcher, setDisplayMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < ADW_INLINE_VIEW_SWITCHER_LABELS || value > ADW_INLINE_VIEW_SWITCHER_BOTH) {
+		zend_argument_value_error(1, "must be a valid inline view switcher display mode");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwInlineViewSwitcher, self);
+	adw_inline_view_switcher_set_display_mode(self, (AdwInlineViewSwitcherDisplayMode) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_InlineViewSwitcher, getDisplayMode, AdwInlineViewSwitcher, adw_inline_view_switcher_get_display_mode)
+GTK4_METHOD_SET_BOOL(Adw_InlineViewSwitcher, setHomogeneous, AdwInlineViewSwitcher, adw_inline_view_switcher_set_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_InlineViewSwitcher, getHomogeneous, AdwInlineViewSwitcher, adw_inline_view_switcher_get_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_InlineViewSwitcher, setCanShrink, AdwInlineViewSwitcher, adw_inline_view_switcher_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_InlineViewSwitcher, getCanShrink, AdwInlineViewSwitcher, adw_inline_view_switcher_get_can_shrink)
+
+static const zend_function_entry adw_inline_view_switcher_methods[] = {
+	PHP_ME(Adw_InlineViewSwitcher, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setDisplayMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getDisplayMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_InlineViewSwitcher, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2556,6 +2944,27 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
 		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
+
+	php_gtk4_register_class("Adw\\ComboRow", action_row_ce,
+		ADW_TYPE_COMBO_ROW, adw_combo_row_methods);
+
+	php_gtk4_register_class("Adw\\SplitButton", gtk4_widget_ce,
+		ADW_TYPE_SPLIT_BUTTON, adw_split_button_methods);
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	adw_toggle_ce = php_gtk4_register_class("Adw\\Toggle", gtk4_object_ce,
+		ADW_TYPE_TOGGLE, adw_toggle_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\ToggleGroup", gtk4_widget_ce,
+		ADW_TYPE_TOGGLE_GROUP, adw_toggle_group_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\InlineViewSwitcher", gtk4_widget_ce,
+		ADW_TYPE_INLINE_VIEW_SWITCHER, adw_inline_view_switcher_methods);
+#endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

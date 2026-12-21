@@ -563,6 +563,13 @@ namespace Gtk {
         public const BOTTOM = 3;
     }
 
+    interface StringFilterMatchMode
+    {
+        public const EXACT = 0;
+        public const SUBSTRING = 1;
+        public const PREFIX = 2;
+    }
+
     interface ArrowType
     {
         public const UP = 0;
@@ -1074,6 +1081,94 @@ namespace Adw {
         public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
     }
 
+    class ComboRow extends ActionRow
+    {
+        public function setItems(array $items): void {}
+        public function getSelectedItem(): ?string {}
+        public function setSelected(int $value): void {}
+        public function getSelected(): int {}
+        public function setUseSubtitle(bool $value): void {}
+        public function getUseSubtitle(): bool {}
+        public function setEnableSearch(bool $value): void {}
+        public function getEnableSearch(): bool {}
+        public function setSearchMatchMode(int $value): void {}
+        public function getSearchMatchMode(): int {}
+    }
+
+    class SplitButton extends \Gtk\Widget
+    {
+        public function setPopover(?\Gtk\Popover $value): void {}
+        public function getPopover(): ?\Gtk\Popover {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setLabel(string $value): void {}
+        public function getLabel(): ?string {}
+        public function setIconName(string $value): void {}
+        public function getIconName(): ?string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+        public function setDropdownTooltip(string $value): void {}
+        public function getDropdownTooltip(): string {}
+        public function setDirection(int $value): void {}
+        public function getDirection(): int {}
+    }
+
+    class Toggle extends \G\Object
+    {
+        public function setName(?string $value): void {}
+        public function getName(): ?string {}
+        public function setLabel(?string $value): void {}
+        public function getLabel(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setTooltip(string $value): void {}
+        public function getTooltip(): string {}
+        public function setDescription(string $value): void {}
+        public function getDescription(): string {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function getIndex(): int {}
+    }
+
+    class ToggleGroup extends \Gtk\Widget
+    {
+        public function add(Toggle $toggle): void {}
+        public function remove(Toggle $toggle): void {}
+        public function removeAll(): void {}
+        public function getToggle(int $index): ?Toggle {}
+        public function getToggleByName(string $name): ?Toggle {}
+        public function getToggles(): array {}
+        public function getNToggles(): int {}
+        public function setActive(int $value): void {}
+        public function getActive(): int {}
+        public function setActiveName(?string $value): void {}
+        public function getActiveName(): ?string {}
+        public function setHomogeneous(bool $value): void {}
+        public function getHomogeneous(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
+    class InlineViewSwitcher extends \Gtk\Widget
+    {
+        public function setStack(?ViewStack $value): void {}
+        public function getStack(): ?ViewStack {}
+        public function setDisplayMode(int $value): void {}
+        public function getDisplayMode(): int {}
+        public function setHomogeneous(bool $value): void {}
+        public function getHomogeneous(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
@@ -1187,6 +1282,14 @@ namespace Adw {
     {
         public const NARROW = 0;
         public const WIDE = 1;
+    }
+
+    /** @since libadwaita 1.7 */
+    interface InlineViewSwitcherDisplayMode
+    {
+        public const LABELS = 0;
+        public const ICONS = 1;
+        public const BOTH = 2;
     }
 
     /** @since libadwaita 1.7 */
