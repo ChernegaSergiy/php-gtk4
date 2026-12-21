@@ -1322,6 +1322,15 @@ namespace Adw {
         public function getActionName(): string {}
     }
 
+    /** @since libadwaita 1.8 */
+    class ShortcutsSection extends \G\Object
+    {
+        public function __construct(?string $title = null) {}
+        public function add(ShortcutsItem $item): void {}
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
