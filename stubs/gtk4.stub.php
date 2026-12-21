@@ -1198,6 +1198,7 @@ namespace Adw {
     class BreakpointBin extends \Gtk\Widget
     {
         public function addBreakpoint(Breakpoint $breakpoint): void {}
+        /** @since libadwaita 1.5 */
         public function removeBreakpoint(Breakpoint $breakpoint): void {}
         public function getCurrentBreakpoint(): ?Breakpoint {}
         public function setChild(?\Gtk\Widget $widget): void {}
