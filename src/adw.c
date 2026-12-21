@@ -3096,6 +3096,100 @@ static const zend_function_entry adw_shortcuts_dialog_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\SidebarItem */
+
+static zend_class_entry *adw_sidebar_item_ce;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_sidebar_item_construct, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SidebarItem, __construct)
+{
+	zend_string *title;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(title)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "title", ZSTR_VAL(title), NULL);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_item_set_paintable, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, paintable, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_item_get_paintable, 0, 0, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SidebarItem, setIconPaintable)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(value, gtk4_object_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebarItem, self);
+	if (!value) {
+		adw_sidebar_item_set_icon_paintable(self, NULL);
+		return;
+	}
+	GTK4_FETCH_ARG(GObject, paintable, value);
+	if (!GDK_IS_PAINTABLE(paintable)) {
+		zend_argument_type_error(1, "must implement GdkPaintable");
+		RETURN_THROWS();
+	}
+	adw_sidebar_item_set_icon_paintable(self, GDK_PAINTABLE(paintable));
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_SidebarItem, getIconPaintable, AdwSidebarItem, adw_sidebar_item_get_icon_paintable)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setUseUnderline, AdwSidebarItem, adw_sidebar_item_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getUseUnderline, AdwSidebarItem, adw_sidebar_item_get_use_underline)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setVisible, AdwSidebarItem, adw_sidebar_item_set_visible)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getVisible, AdwSidebarItem, adw_sidebar_item_get_visible)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setEnabled, AdwSidebarItem, adw_sidebar_item_set_enabled)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getEnabled, AdwSidebarItem, adw_sidebar_item_get_enabled)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setDragMotionActivate, AdwSidebarItem, adw_sidebar_item_set_drag_motion_activate)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getDragMotionActivate, AdwSidebarItem, adw_sidebar_item_get_drag_motion_activate)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_SidebarItem, setSuffix, AdwSidebarItem, adw_sidebar_item_set_suffix)
+GTK4_METHOD_GET_OBJECT(Adw_SidebarItem, getSuffix, AdwSidebarItem, adw_sidebar_item_get_suffix)
+GTK4_METHOD_GET_LONG(Adw_SidebarItem, getIndex, AdwSidebarItem, adw_sidebar_item_get_index)
+GTK4_METHOD_GET_LONG(Adw_SidebarItem, getSectionIndex, AdwSidebarItem, adw_sidebar_item_get_section_index)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setTitle, AdwSidebarItem, adw_sidebar_item_set_title)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getTitle, AdwSidebarItem, adw_sidebar_item_get_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setSubtitle, AdwSidebarItem, adw_sidebar_item_set_subtitle)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getSubtitle, AdwSidebarItem, adw_sidebar_item_get_subtitle)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setIconName, AdwSidebarItem, adw_sidebar_item_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getIconName, AdwSidebarItem, adw_sidebar_item_get_icon_name)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setTooltip, AdwSidebarItem, adw_sidebar_item_set_tooltip)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getTooltip, AdwSidebarItem, adw_sidebar_item_get_tooltip)
+
+static const zend_function_entry adw_sidebar_item_methods[] = {
+	PHP_ME(Adw_SidebarItem, __construct, arginfo_sidebar_item_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setIconPaintable, arginfo_sidebar_item_set_paintable, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIconPaintable, arginfo_sidebar_item_get_paintable, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setVisible, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getVisible, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setEnabled, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getEnabled, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setDragMotionActivate, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getDragMotionActivate, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setSuffix, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSuffix, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSectionIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setTitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setSubtitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSubtitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setTooltip, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getTooltip, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3615,6 +3709,11 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 8, 0)
 	php_gtk4_register_class("Adw\\ShortcutsDialog", adw_dialog_ce,
 		ADW_TYPE_SHORTCUTS_DIALOG, adw_shortcuts_dialog_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+	adw_sidebar_item_ce = php_gtk4_register_class("Adw\\SidebarItem", gtk4_object_ce,
+		ADW_TYPE_SIDEBAR_ITEM, adw_sidebar_item_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,

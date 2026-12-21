@@ -1337,6 +1337,34 @@ namespace Adw {
         public function add(ShortcutsSection $section): void {}
     }
 
+    /** @since libadwaita 1.9 */
+    class SidebarItem extends \G\Object
+    {
+        public function __construct(string $title) {}
+        public function setIconPaintable(?\G\ObjectStub $paintable): void {}
+        public function getIconPaintable(): ?\G\ObjectStub {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setVisible(bool $value): void {}
+        public function getVisible(): bool {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function setDragMotionActivate(bool $value): void {}
+        public function getDragMotionActivate(): bool {}
+        public function setSuffix(?\Gtk\Widget $widget): void {}
+        public function getSuffix(): ?\Gtk\Widget {}
+        public function getIndex(): int {}
+        public function getSectionIndex(): int {}
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
+        public function setSubtitle(?string $value): void {}
+        public function getSubtitle(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setTooltip(?string $value): void {}
+        public function getTooltip(): ?string {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
