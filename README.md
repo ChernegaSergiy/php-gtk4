@@ -251,7 +251,7 @@ $avatar->setShowInitials(true);
 $avatar->setIconName('avatar-default-symbolic');
 ```
 
-### Button content
+### Selection controls
 
 Use `Adw\ComboRow` for a searchable list of strings. Calling `setItems()` replaces the list. Selection indices start at zero, and `getSelectedItem()` returns the selected string or `null` for an empty list.
 
@@ -276,6 +276,8 @@ $group->setActiveName('grid');
 ```
 
 To switch between pages of an existing `Adw\ViewStack`, pass it to `Adw\InlineViewSwitcher::setStack()`. Choose `LABELS`, `ICONS` or `BOTH` from `Adw\InlineViewSwitcherDisplayMode` with `setDisplayMode()`.
+
+### Button content
 
 Use `Adw\ButtonContent` as the child of a button to combine an icon with a label. Enable underlines to use the character after `_` as a mnemonic.
 
