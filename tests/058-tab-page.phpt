@@ -1,0 +1,45 @@
+--TEST--
+TabPage retains its child and metadata until detached from TabView
+--EXTENSIONS--
+gtk4
+--SKIPIF--
+<?php
+if (!Adw\init()) die('skip no display available');
+?>
+--FILE--
+<?php
+Adw\init();
+$view = new Adw\TabView();
+$page = $view->append($child = new Gtk\Label('A'));
+$page->setTitle('Notes');
+$page->setTooltip('First tab');
+$page->setKeyword('draft');
+$page->setLoading(true);
+var_dump($page->getTitle(), $page->getTooltip(), $page->getKeyword(), $page->getLoading());
+var_dump($page->getChild() === $child, $page->getParent());
+$weak = WeakReference::create($page);
+unset($page);
+gc_collect_cycles();
+var_dump($weak->get() === $view->getPage($child), $weak->get()->getTitle());
+$view->closePage($weak->get());
+gc_collect_cycles();
+var_dump($view->getNPages(), $view->getPage($child), $weak->get());
+try {
+    new Adw\TabPage();
+} catch (Error) {
+    echo "private constructor\n";
+}
+?>
+--EXPECT--
+string(5) "Notes"
+string(9) "First tab"
+string(5) "draft"
+bool(true)
+bool(true)
+NULL
+bool(true)
+string(5) "Notes"
+int(0)
+NULL
+NULL
+private constructor
