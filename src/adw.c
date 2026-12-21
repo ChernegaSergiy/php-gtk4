@@ -2086,6 +2086,281 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\Avatar */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Avatar, getText, AdwAvatar, adw_avatar_get_text)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setIconName, AdwAvatar, adw_avatar_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Avatar, getIconName, AdwAvatar, adw_avatar_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_Avatar, setShowInitials, AdwAvatar, adw_avatar_set_show_initials)
+GTK4_METHOD_GET_BOOL(Adw_Avatar, getShowInitials, AdwAvatar, adw_avatar_get_show_initials)
+PHP_METHOD(Adw_Avatar, setSize)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < -1 || value > G_MAXINT) {
+		zend_argument_value_error(1, "is outside the supported range for size");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwAvatar, self);
+	adw_avatar_set_size(self, (int) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_Avatar, getSize, AdwAvatar, adw_avatar_get_size)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_avatar_set_image, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, image, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_avatar_get_image, 0, 0, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Avatar, setCustomImage)
+{
+	zval *image;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(image, gtk4_object_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwAvatar, self);
+	if (!image) {
+		adw_avatar_set_custom_image(self, NULL);
+		return;
+	}
+
+	GTK4_FETCH_ARG(GObject, object, image);
+	if (!GDK_IS_PAINTABLE(object)) {
+		zend_argument_type_error(1, "must implement GdkPaintable");
+		RETURN_THROWS();
+	}
+	adw_avatar_set_custom_image(self, GDK_PAINTABLE(object));
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_Avatar, getCustomImage, AdwAvatar, adw_avatar_get_custom_image)
+
+static const zend_function_entry adw_avatar_methods[] = {
+	PHP_ME(Adw_Avatar, setText, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getText, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setShowInitials, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getShowInitials, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, setCustomImage, arginfo_avatar_set_image, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Avatar, getCustomImage, arginfo_avatar_get_image, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ButtonContent */
+
+GTK4_METHOD_SET_STRING(Adw_ButtonContent, setLabel, AdwButtonContent, adw_button_content_set_label)
+GTK4_METHOD_GET_STRING(Adw_ButtonContent, getLabel, AdwButtonContent, adw_button_content_get_label)
+GTK4_METHOD_SET_STRING(Adw_ButtonContent, setIconName, AdwButtonContent, adw_button_content_set_icon_name)
+GTK4_METHOD_GET_STRING(Adw_ButtonContent, getIconName, AdwButtonContent, adw_button_content_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_ButtonContent, setUseUnderline, AdwButtonContent, adw_button_content_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_ButtonContent, getUseUnderline, AdwButtonContent, adw_button_content_get_use_underline)
+GTK4_METHOD_SET_BOOL(Adw_ButtonContent, setCanShrink, AdwButtonContent, adw_button_content_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_ButtonContent, getCanShrink, AdwButtonContent, adw_button_content_get_can_shrink)
+
+static const zend_function_entry adw_button_content_methods[] = {
+	PHP_ME(Adw_ButtonContent, setLabel, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getLabel, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setIconName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getIconName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\WrapBox */
+
+#define ADW_WRAP_BOX_INT(Name, prop, min_value, max_value) \
+	PHP_METHOD(Adw_WrapBox, set##Name) \
+	{ \
+		zend_long value; \
+		ZEND_PARSE_PARAMETERS_START(1, 1) \
+			Z_PARAM_LONG(value) \
+		ZEND_PARSE_PARAMETERS_END(); \
+		if (value < (min_value) || value > (max_value)) { \
+			zend_argument_value_error(1, "is outside the supported range for " #prop); \
+			RETURN_THROWS(); \
+		} \
+		GTK4_FETCH(AdwWrapBox, self); \
+		adw_wrap_box_set_##prop(self, (int) value); \
+	} \
+	GTK4_METHOD_GET_LONG(Adw_WrapBox, get##Name, AdwWrapBox, adw_wrap_box_get_##prop)
+
+ADW_WRAP_BOX_INT(ChildSpacing, child_spacing, 0, G_MAXINT)
+ADW_WRAP_BOX_INT(LineSpacing, line_spacing, 0, G_MAXINT)
+ADW_WRAP_BOX_INT(NaturalLineLength, natural_line_length, -1, G_MAXINT)
+ADW_WRAP_BOX_INT(PackDirection, pack_direction, ADW_PACK_START_TO_END, ADW_PACK_END_TO_START)
+ADW_WRAP_BOX_INT(Justify, justify, ADW_JUSTIFY_NONE, ADW_JUSTIFY_SPREAD)
+ADW_WRAP_BOX_INT(WrapPolicy, wrap_policy, ADW_WRAP_MINIMUM, ADW_WRAP_NATURAL)
+ADW_WRAP_BOX_INT(ChildSpacingUnit, child_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+ADW_WRAP_BOX_INT(LineSpacingUnit, line_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+ADW_WRAP_BOX_INT(NaturalLineLengthUnit, natural_line_length_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+#undef ADW_WRAP_BOX_INT
+
+GTK4_METHOD_SET_BOOL(Adw_WrapBox, setJustifyLastLine, AdwWrapBox, adw_wrap_box_set_justify_last_line)
+GTK4_METHOD_GET_BOOL(Adw_WrapBox, getJustifyLastLine, AdwWrapBox, adw_wrap_box_get_justify_last_line)
+GTK4_METHOD_SET_BOOL(Adw_WrapBox, setLineHomogeneous, AdwWrapBox, adw_wrap_box_set_line_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_WrapBox, getLineHomogeneous, AdwWrapBox, adw_wrap_box_get_line_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_WrapBox, setWrapReverse, AdwWrapBox, adw_wrap_box_set_wrap_reverse)
+GTK4_METHOD_GET_BOOL(Adw_WrapBox, getWrapReverse, AdwWrapBox, adw_wrap_box_get_wrap_reverse)
+
+PHP_METHOD(Adw_WrapBox, setAlign)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(value >= 0.0 && value <= 1.0)) {
+		zend_argument_value_error(1, "must be between 0 and 1");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwWrapBox, self);
+	adw_wrap_box_set_align(self, (float) value);
+}
+
+GTK4_METHOD_GET_DOUBLE(Adw_WrapBox, getAlign, AdwWrapBox, adw_wrap_box_get_align)
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_wrap_box_after, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, child, Gtk\\Widget, 0)
+	ZEND_ARG_OBJ_INFO(0, sibling, Gtk\\Widget, 1)
+ZEND_END_ARG_INFO()
+
+static bool php_gtk4_wrap_box_check_child(AdwWrapBox *self, GtkWidget *child, bool existing)
+{
+	if (existing) {
+		if (gtk_widget_get_parent(child) != GTK_WIDGET(self)) {
+			zend_argument_value_error(1, "must be a child of this box");
+			return false;
+		}
+	} else if (gtk_widget_get_parent(child) || child == GTK_WIDGET(self) ||
+		gtk_widget_is_ancestor(GTK_WIDGET(self), child)) {
+		zend_argument_value_error(1, "must be an unparented widget outside this box");
+		return false;
+	}
+	return true;
+}
+
+static void php_gtk4_wrap_box_place(INTERNAL_FUNCTION_PARAMETERS, bool reorder)
+{
+	zval *zchild, *zsibling;
+	GtkWidget *sibling = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(zchild, gtk4_widget_ce)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(zsibling, gtk4_widget_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwWrapBox, self);
+	GTK4_FETCH_ARG(GtkWidget, child, zchild);
+	if (zsibling) {
+		GTK4_FETCH_ARG(GtkWidget, widget, zsibling);
+		if (widget == child || gtk_widget_get_parent(widget) != GTK_WIDGET(self)) {
+			zend_argument_value_error(2, "must be another child of this box or null");
+			RETURN_THROWS();
+		}
+		sibling = widget;
+	}
+	if (!php_gtk4_wrap_box_check_child(self, child, reorder)) {
+		RETURN_THROWS();
+	}
+	if (reorder) {
+		adw_wrap_box_reorder_child_after(self, child, sibling);
+	} else {
+		adw_wrap_box_insert_child_after(self, child, sibling);
+	}
+}
+
+PHP_METHOD(Adw_WrapBox, insertChildAfter)
+{
+	php_gtk4_wrap_box_place(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+
+PHP_METHOD(Adw_WrapBox, reorderChildAfter)
+{
+	php_gtk4_wrap_box_place(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
+}
+
+static void php_gtk4_wrap_box_child(INTERNAL_FUNCTION_PARAMETERS, void (*action)(AdwWrapBox *, GtkWidget *))
+{
+	zval *zchild;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(zchild, gtk4_widget_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwWrapBox, self);
+	GTK4_FETCH_ARG(GtkWidget, child, zchild);
+	if (!php_gtk4_wrap_box_check_child(self, child, action == adw_wrap_box_remove)) {
+		RETURN_THROWS();
+	}
+	action(self, child);
+}
+
+PHP_METHOD(Adw_WrapBox, append)
+{
+	php_gtk4_wrap_box_child(INTERNAL_FUNCTION_PARAM_PASSTHRU, adw_wrap_box_append);
+}
+
+PHP_METHOD(Adw_WrapBox, prepend)
+{
+	php_gtk4_wrap_box_child(INTERNAL_FUNCTION_PARAM_PASSTHRU, adw_wrap_box_prepend);
+}
+
+PHP_METHOD(Adw_WrapBox, remove)
+{
+	php_gtk4_wrap_box_child(INTERNAL_FUNCTION_PARAM_PASSTHRU, adw_wrap_box_remove);
+}
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+GTK4_METHOD_VOID(Adw_WrapBox, removeAll, AdwWrapBox, adw_wrap_box_remove_all)
+#endif
+
+static const zend_function_entry adw_wrap_box_methods[] = {
+	PHP_ME(Adw_WrapBox, setChildSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getChildSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setLineSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getLineSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setNaturalLineLength, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getNaturalLineLength, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setPackDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getPackDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setJustify, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getJustify, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setWrapPolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getWrapPolicy, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setChildSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getChildSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setLineSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getLineSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setNaturalLineLengthUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getNaturalLineLengthUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setJustifyLastLine, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getJustifyLastLine, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setLineHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getLineHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setWrapReverse, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getWrapReverse, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, append, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, prepend, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, remove, arginfo_gtk4_set_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, insertChildAfter, arginfo_wrap_box_after, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapBox, reorderChildAfter, arginfo_wrap_box_after, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 8, 0)
+	PHP_ME(Adw_WrapBox, removeAll, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+#endif
+	PHP_FE_END
+};
+#endif
+
 /* Adw\WindowTitle */
 
 GTK4_METHOD_SET_STRING(Adw_WindowTitle, setTitle, AdwWindowTitle, adw_window_title_set_title)
@@ -2281,6 +2556,17 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
 		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
+
+	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
+		ADW_TYPE_AVATAR, adw_avatar_methods);
+
+	php_gtk4_register_class("Adw\\ButtonContent", gtk4_widget_ce,
+		ADW_TYPE_BUTTON_CONTENT, adw_button_content_methods);
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\WrapBox", gtk4_widget_ce,
+		ADW_TYPE_WRAP_BOX, adw_wrap_box_methods);
+#endif
 
 	php_gtk4_register_class("Adw\\WindowTitle", gtk4_widget_ce,
 		ADW_TYPE_WINDOW_TITLE, adw_window_title_methods);

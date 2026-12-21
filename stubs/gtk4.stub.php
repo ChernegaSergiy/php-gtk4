@@ -1074,6 +1074,70 @@ namespace Adw {
         public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
     }
 
+    class Avatar extends \Gtk\Widget
+    {
+        public function setText(?string $value): void {}
+        public function getText(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setShowInitials(bool $value): void {}
+        public function getShowInitials(): bool {}
+        public function setSize(int $value): void {}
+        public function getSize(): int {}
+        public function setCustomImage(?\G\ObjectStub $image): void {}
+        public function getCustomImage(): ?\G\ObjectStub {}
+    }
+
+    class ButtonContent extends \Gtk\Widget
+    {
+        public function setLabel(string $value): void {}
+        public function getLabel(): string {}
+        public function setIconName(string $value): void {}
+        public function getIconName(): string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
+    /** @since libadwaita 1.7 */
+    class WrapBox extends \Gtk\Widget
+    {
+        public function setChildSpacing(int $value): void {}
+        public function getChildSpacing(): int {}
+        public function setLineSpacing(int $value): void {}
+        public function getLineSpacing(): int {}
+        public function setNaturalLineLength(int $value): void {}
+        public function getNaturalLineLength(): int {}
+        public function setPackDirection(int $value): void {}
+        public function getPackDirection(): int {}
+        public function setJustify(int $value): void {}
+        public function getJustify(): int {}
+        public function setWrapPolicy(int $value): void {}
+        public function getWrapPolicy(): int {}
+        public function setChildSpacingUnit(int $value): void {}
+        public function getChildSpacingUnit(): int {}
+        public function setLineSpacingUnit(int $value): void {}
+        public function getLineSpacingUnit(): int {}
+        public function setNaturalLineLengthUnit(int $value): void {}
+        public function getNaturalLineLengthUnit(): int {}
+        public function setJustifyLastLine(bool $value): void {}
+        public function getJustifyLastLine(): bool {}
+        public function setLineHomogeneous(bool $value): void {}
+        public function getLineHomogeneous(): bool {}
+        public function setWrapReverse(bool $value): void {}
+        public function getWrapReverse(): bool {}
+        public function setAlign(float $value): void {}
+        public function getAlign(): float {}
+        public function append(\Gtk\Widget $widget): void {}
+        public function prepend(\Gtk\Widget $widget): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function insertChildAfter(\Gtk\Widget $child, ?\Gtk\Widget $sibling): void {}
+        public function reorderChildAfter(\Gtk\Widget $child, ?\Gtk\Widget $sibling): void {}
+        /** @since libadwaita 1.8 */
+        public function removeAll(): void {}
+    }
+
     class WindowTitle extends \Gtk\Widget
     {
         public function setTitle(string $value): void {}
@@ -1123,6 +1187,28 @@ namespace Adw {
     {
         public const NARROW = 0;
         public const WIDE = 1;
+    }
+
+    /** @since libadwaita 1.7 */
+    interface JustifyMode
+    {
+        public const NONE = 0;
+        public const FILL = 1;
+        public const SPREAD = 2;
+    }
+
+    /** @since libadwaita 1.7 */
+    interface PackDirection
+    {
+        public const START_TO_END = 0;
+        public const END_TO_START = 1;
+    }
+
+    /** @since libadwaita 1.7 */
+    interface WrapPolicy
+    {
+        public const MINIMUM = 0;
+        public const NATURAL = 1;
     }
 
     interface LengthUnit
