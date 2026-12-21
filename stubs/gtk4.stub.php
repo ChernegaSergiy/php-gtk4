@@ -1230,6 +1230,18 @@ namespace Adw {
         public function getUnit(): int {}
     }
 
+    class ClampScrollable extends \Gtk\Widget
+    {
+        public function setMaximumSize(int $value): void {}
+        public function getMaximumSize(): int {}
+        public function setTighteningThreshold(int $value): void {}
+        public function getTighteningThreshold(): int {}
+        public function setUnit(int $value): void {}
+        public function getUnit(): int {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

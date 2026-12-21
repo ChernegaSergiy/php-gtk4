@@ -2596,8 +2596,8 @@ static const zend_function_entry adw_bottom_sheet_methods[] = {
 
 /* Adw\ClampLayout */
 
-#define ADW_CLAMP_LAYOUT_INT(Name, prop, min_value, max_value) \
-	PHP_METHOD(Adw_ClampLayout, set##Name) \
+#define ADW_LAYOUT_INT(Class, prefix, Name, prop, min_value, max_value) \
+	PHP_METHOD(Adw_##Class, set##Name) \
 	{ \
 		zend_long value; \
 		ZEND_PARSE_PARAMETERS_START(1, 1) \
@@ -2607,16 +2607,14 @@ static const zend_function_entry adw_bottom_sheet_methods[] = {
 			zend_argument_value_error(1, "is outside the supported range for " #prop); \
 			RETURN_THROWS(); \
 		} \
-		GTK4_FETCH(AdwClampLayout, self); \
-		adw_clamp_layout_set_##prop(self, (int) value); \
+		GTK4_FETCH(Adw##Class, self); \
+		adw_##prefix##_set_##prop(self, (int) value); \
 	} \
-	GTK4_METHOD_GET_LONG(Adw_ClampLayout, get##Name, AdwClampLayout, adw_clamp_layout_get_##prop)
+	GTK4_METHOD_GET_LONG(Adw_##Class, get##Name, Adw##Class, adw_##prefix##_get_##prop)
 
-ADW_CLAMP_LAYOUT_INT(MaximumSize, maximum_size, 0, G_MAXINT)
-ADW_CLAMP_LAYOUT_INT(TighteningThreshold, tightening_threshold, 0, G_MAXINT)
-ADW_CLAMP_LAYOUT_INT(Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-
-#undef ADW_CLAMP_LAYOUT_INT
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, MaximumSize, maximum_size, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, TighteningThreshold, tightening_threshold, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
 
 
 static const zend_function_entry adw_clamp_layout_methods[] = {
@@ -2626,6 +2624,29 @@ static const zend_function_entry adw_clamp_layout_methods[] = {
 	PHP_ME(Adw_ClampLayout, getTighteningThreshold, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ClampLayout, setUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ClampLayout, getUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ClampScrollable */
+
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, MaximumSize, maximum_size, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, TighteningThreshold, tightening_threshold, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+#undef ADW_LAYOUT_INT
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ClampScrollable, setChild, AdwClampScrollable, adw_clamp_scrollable_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_ClampScrollable, getChild, AdwClampScrollable, adw_clamp_scrollable_get_child)
+
+static const zend_function_entry adw_clamp_scrollable_methods[] = {
+	PHP_ME(Adw_ClampScrollable, setMaximumSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getMaximumSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setTighteningThreshold, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getTighteningThreshold, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
 
@@ -3134,6 +3155,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\ClampLayout", gtk4_layout_manager_ce,
 		ADW_TYPE_CLAMP_LAYOUT, adw_clamp_layout_methods);
+
+	php_gtk4_register_class("Adw\\ClampScrollable", gtk4_widget_ce,
+		ADW_TYPE_CLAMP_SCROLLABLE, adw_clamp_scrollable_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
