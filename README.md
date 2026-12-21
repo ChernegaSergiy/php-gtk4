@@ -94,6 +94,7 @@ More complete programs live in [`examples/`](examples):
 - [`hello.php`](examples/hello.php): status page, button and toasts
 - [`preferences.php`](examples/preferences.php): preference rows, a PHP subclass of a widget and dark mode switching
 - [Navigation](examples/navigation.php) opens tagged pages and returns to the overview.
+- [Tabs](examples/tabs.php) opens numbered tabs next to a pinned home page and shows a searchable overview.
 - [Dialogs](examples/dialogs.php) resets a numeric preference after confirmation (libadwaita 1.5+).
 
 ![hello.php: a libadwaita window with a status page and a button](docs/screenshots/hello.png)
@@ -220,6 +221,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | --- | --- |
 | 1.4 | `Bin`, `BreakpointBin`, `BreakpointCondition`, `BreakpointConditionLengthType`, `BreakpointConditionRatioType`, `ClampLayout`, `ClampScrollable` |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewStackPages`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
+| 1.4 | `TabView`, `TabPage`, `TabBar`, `TabButton`, `TabOverview` |
 | 1.4 | `Carousel`, `CarouselIndicatorDots`, `CarouselIndicatorLines`, `Swipeable`, `SwipeTracker`, `NavigationDirection` |
 | 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
@@ -442,6 +444,41 @@ $switcher->setStack($stack);
 ```
 
 Use `getPagesModel()` to follow changes to the stack. The model keeps the stack alive. Call `getItem($index)` to look up a page or `setSelectedPage($page)` to display it.
+
+### Tabs
+
+Use an `Adw\TabView` for the page content and an `Adw\TabBar` for the tab strip.
+Each insertion returns an `Adw\TabPage` that holds the title and other metadata.
+
+```php
+$view = new Adw\TabView();
+$bar = new Adw\TabBar();
+$bar->setView($view);
+
+$home = $view->appendPinned(new Gtk\Label('Welcome'));
+$home->setTitle('Home');
+$notes = $view->append(new Gtk\Label('Notes'));
+$notes->setTitle('Notes');
+$view->setSelectedPage($notes);
+
+$toolbar = new Adw\ToolbarView();
+$toolbar->addTopBar($bar);
+$toolbar->setContent($view);
+$window->setContent($toolbar);
+```
+
+Positions start at zero and include pinned pages. Use `insertPinned()` for the
+pinned section and `insert()` for the remaining pages. Change sections with
+`setPagePinned()` before reordering. Both `getPage($child)` and
+`getNthPage($position)` return `null` when no page matches.
+
+Pass `null` to `setTooltip()` or `setIndicatorTooltip()` to clear a tooltip.
+Both getters return an empty string after clearing. An unset search keyword
+is preserved as `null` by `getKeyword()`.
+
+The [tabs example](examples/tabs.php) connects an `Adw\TabButton` and an
+`Adw\TabOverview` to the same view. The button opens the overview using
+the `overview.open` action.
 
 ### Carousels
 

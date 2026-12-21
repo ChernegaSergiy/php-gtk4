@@ -105,6 +105,7 @@ void php_gtk4_controls_minit(void);
 void php_gtk4_css_minit(void);
 void php_gtk4_file_dialog_minit(void);
 void php_gtk4_adw_minit(void);
+void php_gtk4_tabs_minit(void);
 
 #define GTK4_CONST(ce, name, value) \
 	zend_declare_class_constant_long((ce), (name), sizeof(name) - 1, (zend_long) (value))

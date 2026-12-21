@@ -16,6 +16,7 @@ if test "$PHP_GTK4" != "no"; then
   PHP_NEW_EXTENSION([gtk4], m4_normalize([
       gtk4.c
       src/adw.c
+      src/tabs.c
       src/closure.c
       src/containers.c
       src/controls.c

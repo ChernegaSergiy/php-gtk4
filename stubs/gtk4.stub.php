@@ -1454,6 +1454,108 @@ namespace Adw {
         public function getStack(): ?ViewStack {}
     }
 
+    final class TabPage extends \G\Object
+    {
+        private function __construct() {}
+        public function getChild(): \Gtk\Widget {}
+        public function getParent(): ?TabPage {}
+        public function getSelected(): bool {}
+        public function getPinned(): bool {}
+        public function getTitle(): string {}
+        public function setTitle(string $value): void {}
+        public function getTooltip(): string {}
+        public function setTooltip(?string $value): void {}
+        public function getLoading(): bool {}
+        public function setLoading(bool $value): void {}
+        public function getIndicatorTooltip(): string {}
+        public function setIndicatorTooltip(?string $value): void {}
+        public function getIndicatorActivatable(): bool {}
+        public function setIndicatorActivatable(bool $value): void {}
+        public function getNeedsAttention(): bool {}
+        public function setNeedsAttention(bool $value): void {}
+        public function getKeyword(): ?string {}
+        public function setKeyword(?string $value): void {}
+        public function getLiveThumbnail(): bool {}
+        public function setLiveThumbnail(bool $value): void {}
+        public function invalidateThumbnail(): void {}
+    }
+
+    class TabView extends \Gtk\Widget
+    {
+        public function append(\Gtk\Widget $child): TabPage {}
+        public function prepend(\Gtk\Widget $child): TabPage {}
+        public function appendPinned(\Gtk\Widget $child): TabPage {}
+        public function prependPinned(\Gtk\Widget $child): TabPage {}
+        public function insert(\Gtk\Widget $child, int $position): TabPage {}
+        public function insertPinned(\Gtk\Widget $child, int $position): TabPage {}
+        public function getPage(\Gtk\Widget $child): ?TabPage {}
+        public function getNthPage(int $position): ?TabPage {}
+        public function setPagePinned(TabPage $page, bool $pinned): void {}
+        public function reorderPage(TabPage $page, int $position): bool {}
+        public function getPagePosition(TabPage $page): int {}
+        public function setSelectedPage(TabPage $page): void {}
+        public function closePage(TabPage $page): void {}
+        public function closeOtherPages(TabPage $page): void {}
+        public function closePagesBefore(TabPage $page): void {}
+        public function closePagesAfter(TabPage $page): void {}
+        public function reorderBackward(TabPage $page): bool {}
+        public function reorderForward(TabPage $page): bool {}
+        public function reorderFirst(TabPage $page): bool {}
+        public function reorderLast(TabPage $page): bool {}
+        public function getNPages(): int {}
+        public function getNPinnedPages(): int {}
+        public function getIsTransferringPage(): bool {}
+        public function getSelectedPage(): ?TabPage {}
+        public function selectPreviousPage(): bool {}
+        public function selectNextPage(): bool {}
+        public function invalidateThumbnails(): void {}
+    }
+
+    class TabBar extends \Gtk\Widget
+    {
+        public function getView(): ?TabView {}
+        public function setView(?TabView $view): void {}
+        public function getAutohide(): bool {}
+        public function setAutohide(bool $value): void {}
+        public function getTabsRevealed(): bool {}
+        public function getExpandTabs(): bool {}
+        public function setExpandTabs(bool $value): void {}
+        public function getInverted(): bool {}
+        public function setInverted(bool $value): void {}
+        public function getIsOverflowing(): bool {}
+        public function getStartActionWidget(): ?\Gtk\Widget {}
+        public function setStartActionWidget(?\Gtk\Widget $widget): void {}
+        public function getEndActionWidget(): ?\Gtk\Widget {}
+        public function setEndActionWidget(?\Gtk\Widget $widget): void {}
+    }
+
+    class TabButton extends \Gtk\Widget
+    {
+        public function getView(): ?TabView {}
+        public function setView(?TabView $view): void {}
+    }
+
+    class TabOverview extends \Gtk\Widget
+    {
+        public function getView(): ?TabView {}
+        public function setView(?TabView $view): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getOpen(): bool {}
+        public function setOpen(bool $value): void {}
+        public function getInverted(): bool {}
+        public function setInverted(bool $value): void {}
+        public function getEnableSearch(): bool {}
+        public function setEnableSearch(bool $value): void {}
+        public function getSearchActive(): bool {}
+        public function getEnableNewTab(): bool {}
+        public function setEnableNewTab(bool $value): void {}
+        public function getShowStartTitleButtons(): bool {}
+        public function setShowStartTitleButtons(bool $value): void {}
+        public function getShowEndTitleButtons(): bool {}
+        public function setShowEndTitleButtons(bool $value): void {}
+    }
+
     class Carousel extends \Gtk\Widget implements Swipeable
     {
         public function getDistance(): float {}
