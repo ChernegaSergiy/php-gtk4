@@ -1417,6 +1417,20 @@ namespace Adw {
         public const NATURAL = 1;
     }
 
+    interface BreakpointConditionLengthType
+    {
+        public const MIN_WIDTH = 0;
+        public const MAX_WIDTH = 1;
+        public const MIN_HEIGHT = 2;
+        public const MAX_HEIGHT = 3;
+    }
+
+    interface BreakpointConditionRatioType
+    {
+        public const MIN_ASPECT_RATIO = 0;
+        public const MAX_ASPECT_RATIO = 1;
+    }
+
     interface LengthUnit
     {
         public const PX = 0;
