@@ -206,7 +206,7 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | --- | --- |
 | `G` | `Object` |
 | `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
-| `Gtk` | `FileDialog`, `CssProvider`, `Application`, `Widget`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
+| `Gtk` | `FileDialog`, `CssProvider`, `Application`, `Widget`, `LayoutManager`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
 | `Gtk` enums | `StyleProviderPriority`, `Overflow`, `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
 | `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
@@ -218,12 +218,13 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
+| 1.4 | `Bin`, `BreakpointBin`, `BreakpointCondition`, `BreakpointConditionLengthType`, `BreakpointConditionRatioType`, `ClampLayout`, `ClampScrollable` |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
 | 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
-| 1.6 | `ButtonRow`, `Spinner` |
+| 1.6 | `BottomSheet`, `ButtonRow`, `Spinner` |
 | 1.7 | `Toggle`, `ToggleGroup`, `InlineViewSwitcher`, `InlineViewSwitcherDisplayMode` |
-| 1.7 | `WrapBox`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
+| 1.7 | `WrapBox`, `WrapLayout`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
 
@@ -313,6 +314,42 @@ foreach (['Albums', 'Artists', 'Songs'] as $label) {
 ```
 
 Pass `null` as the sibling to `insertChildAfter()` or `reorderChildAfter()` to place a child first. The `removeAll()` method requires libadwaita 1.8 or later.
+
+### Adaptive layouts
+
+Use `Adw\Bin` for a single child or `Adw\BreakpointBin` to adapt the child to the space available inside a larger window. Set a minimum size on the bin. Each breakpoint accepts a string or an `Adw\BreakpointCondition`.
+
+```php
+$bin = new Adw\BreakpointBin();
+$bin->setSizeRequest(160, 48);
+$label = new Gtk\Label('Music library');
+$bin->setChild($label);
+
+$narrow = Adw\BreakpointCondition::length(
+    Adw\BreakpointConditionLengthType::MAX_WIDTH, 320, Adw\LengthUnit::PX
+);
+$short = Adw\BreakpointCondition::parse('max-height: 80px');
+$compact = new Adw\Breakpoint($narrow->orWith($short));
+$compact->addSetter($label, 'label', 'Music');
+$bin->addBreakpoint($compact);
+```
+
+Use `ratio()` with a `BreakpointConditionRatioType`, width and height to match an aspect ratio. Both `andWith()` and `orWith()` preserve their operands. Call `getCondition()` for the expression or `getConditionObject()` for a reusable copy. Removing a breakpoint with `BreakpointBin::removeBreakpoint()` requires libadwaita 1.5.
+
+A widget can use `Adw\ClampLayout` to limit child size or `Adw\WrapLayout` to wrap children onto new lines. Attach a manager with `setLayoutManager()` and detach it with `setLayoutManager(null)` before moving it to another widget. For scrollable content, place an `Adw\ClampScrollable` between the scrolled window and its scrollable child.
+
+With libadwaita 1.6 or later, use `Adw\BottomSheet` to present a panel over the main content. The bottom bar can open the sheet even when the panel is closed. The `setRevealBottomBar()` and `getRevealBottomBar()` methods require 1.7.
+
+```php
+if (class_exists(Adw\BottomSheet::class)) {
+    $view = new Adw\BottomSheet();
+    $view->setContent(new Gtk\Label('Library'));
+    $view->setSheet(new Gtk\Label('Playback controls'));
+    $bar = new Gtk\Button('Now playing');
+    $bar->connect('clicked', fn () => $view->setOpen(true));
+    $view->setBottomBar($bar);
+}
+```
 
 ### Responsive controls
 
