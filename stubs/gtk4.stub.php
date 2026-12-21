@@ -892,6 +892,7 @@ namespace Adw {
         public function setVhomogeneous(bool $value): void {}
         /** @return list<ViewStackPage> */
         public function getPages(): array {}
+        public function getPagesModel(): ViewStackPages {}
     }
 
     class ViewSwitcher extends \Gtk\Widget
@@ -1505,6 +1506,15 @@ namespace Adw {
     /** @since libadwaita 1.6 */
     class Spinner extends \Gtk\Widget
     {
+    }
+
+    final class ViewStackPages extends \G\Object
+    {
+        private function __construct() {}
+        public function getNItems(): int {}
+        public function getItem(int $index): ?ViewStackPage {}
+        public function getSelectedPage(): ?ViewStackPage {}
+        public function setSelectedPage(ViewStackPage $page): void {}
     }
 
     class ViewStackPage extends \G\Object

@@ -990,7 +990,7 @@ static const zend_function_entry adw_overlay_split_view_methods[] = {
 
 /* Adw\ViewStack */
 
-static zend_class_entry *adw_view_stack_ce;
+static zend_class_entry *adw_view_stack_ce, *adw_view_stack_page_ce;
 
 GTK4_METHOD_SET_WIDGET(Adw_ViewStack, remove, AdwViewStack, adw_view_stack_remove)
 GTK4_METHOD_SET_WIDGET(Adw_ViewStack, setVisibleChild, AdwViewStack, adw_view_stack_set_visible_child)
@@ -1120,7 +1120,94 @@ PHP_METHOD(Adw_ViewStack, getPages)
 	php_adw_model_snapshot(return_value, G_LIST_MODEL(adw_view_stack_get_pages(self)));
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_model, 0, 0, Adw\\ViewStackPages, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ViewStack, getPagesModel)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwViewStack, self);
+	GtkSelectionModel *model = adw_view_stack_get_pages(self);
+	php_gtk4_object_wrap(return_value, G_OBJECT(model));
+	/* The native pages model only borrows its stack. */
+	zend_update_property(Z_OBJCE_P(return_value), Z_OBJ_P(return_value), ZEND_STRL("stack"), ZEND_THIS);
+	g_object_unref(model);
+}
+
+/* Adw\ViewStackPages */
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_item, 0, 1, Adw\\ViewStackPage, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_selected, 0, 0, Adw\\ViewStackPage, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_pages_select, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, page, Adw\\ViewStackPage, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ViewStackPages, __construct)
+{
+	zend_throw_error(NULL, "Use ViewStack::getPagesModel()");
+}
+
+PHP_METHOD(Adw_ViewStackPages, getNItems)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwViewStackPages, self);
+	RETURN_LONG(g_list_model_get_n_items(G_LIST_MODEL(self)));
+}
+
+PHP_METHOD(Adw_ViewStackPages, getItem)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewStackPages, self);
+	if (index < 0 || index >= g_list_model_get_n_items(G_LIST_MODEL(self))) {
+		RETURN_NULL();
+	}
+	GObject *item = g_list_model_get_item(G_LIST_MODEL(self), (guint) index);
+	php_gtk4_object_wrap(return_value, item);
+	g_object_unref(item);
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_ViewStackPages, getSelectedPage, AdwViewStackPages, adw_view_stack_pages_get_selected_page)
+
+PHP_METHOD(Adw_ViewStackPages, setSelectedPage)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_view_stack_page_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewStackPages, self);
+	GTK4_FETCH_ARG(AdwViewStackPage, page, value);
+	GListModel *model = G_LIST_MODEL(self);
+	guint count = g_list_model_get_n_items(model);
+	for (guint i = 0; i < count; i++) {
+		g_autoptr(AdwViewStackPage) candidate = g_list_model_get_item(model, i);
+		if (candidate == page) {
+			adw_view_stack_pages_set_selected_page(self, page);
+			return;
+		}
+	}
+	zend_argument_value_error(1, "must belong to this stack");
+	RETURN_THROWS();
+}
+
+static const zend_function_entry adw_view_stack_pages_methods[] = {
+	PHP_ME(Adw_ViewStackPages, __construct, arginfo_adw_style_manager___construct, ZEND_ACC_PRIVATE)
+	PHP_ME(Adw_ViewStackPages, getNItems, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, getItem, arginfo_adw_pages_item, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, getSelectedPage, arginfo_adw_pages_selected, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, setSelectedPage, arginfo_adw_pages_select, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 static const zend_function_entry adw_view_stack_methods[] = {
+	PHP_ME(Adw_ViewStack, getPagesModel, arginfo_adw_pages_model, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, getPages, arginfo_adw_model_snapshot, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, getHhomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, setHhomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
@@ -4090,6 +4177,10 @@ void php_gtk4_adw_minit(void)
 		ADW_TYPE_SPINNER, NULL);
 #endif
 
-	php_gtk4_register_class("Adw\\ViewStackPage", gtk4_object_ce,
+	zend_class_entry *pages_ce = php_gtk4_register_class("Adw\\ViewStackPages", gtk4_object_ce,
+		ADW_TYPE_VIEW_STACK_PAGES, adw_view_stack_pages_methods);
+	pages_ce->ce_flags |= ZEND_ACC_FINAL;
+	zend_declare_property_null(pages_ce, ZEND_STRL("stack"), ZEND_ACC_PRIVATE);
+	adw_view_stack_page_ce = php_gtk4_register_class("Adw\\ViewStackPage", gtk4_object_ce,
 		ADW_TYPE_VIEW_STACK_PAGE, adw_view_stack_page_methods);
 }
