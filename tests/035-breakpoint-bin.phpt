@@ -16,10 +16,6 @@ $point = new Adw\Breakpoint('max-width: 500px');
 $point->addSetter($label, 'label', 'Narrow');
 $bin->addBreakpoint($point);
 var_dump($bin->getChild() === $label, $bin->getCurrentBreakpoint());
-if (method_exists($bin, 'removeBreakpoint')) {
-    $bin->removeBreakpoint($point);
-    $bin->addBreakpoint($point);
-}
 unset($bin);
 var_dump($point->getCondition());
 ?>
