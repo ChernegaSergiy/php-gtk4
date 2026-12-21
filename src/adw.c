@@ -2633,8 +2633,6 @@ ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, MaximumSize, maximum_size, 0, 
 ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, TighteningThreshold, tightening_threshold, 0, G_MAXINT)
 ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
 
-#undef ADW_LAYOUT_INT
-
 GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ClampScrollable, setChild, AdwClampScrollable, adw_clamp_scrollable_set_child)
 GTK4_METHOD_GET_OBJECT(Adw_ClampScrollable, getChild, AdwClampScrollable, adw_clamp_scrollable_get_child)
 
@@ -2649,6 +2647,75 @@ static const zend_function_entry adw_clamp_scrollable_methods[] = {
 	PHP_ME(Adw_ClampScrollable, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\WrapLayout */
+
+#define ADW_WRAP_INTS(Class, prefix) \
+	ADW_LAYOUT_INT(Class, prefix, ChildSpacing, child_spacing, 0, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, LineSpacing, line_spacing, 0, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, NaturalLineLength, natural_line_length, -1, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, PackDirection, pack_direction, ADW_PACK_START_TO_END, ADW_PACK_END_TO_START) \
+	ADW_LAYOUT_INT(Class, prefix, Justify, justify, ADW_JUSTIFY_NONE, ADW_JUSTIFY_SPREAD) \
+	ADW_LAYOUT_INT(Class, prefix, WrapPolicy, wrap_policy, ADW_WRAP_MINIMUM, ADW_WRAP_NATURAL) \
+	ADW_LAYOUT_INT(Class, prefix, ChildSpacingUnit, child_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP) \
+	ADW_LAYOUT_INT(Class, prefix, LineSpacingUnit, line_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP) \
+	ADW_LAYOUT_INT(Class, prefix, NaturalLineLengthUnit, natural_line_length_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+ADW_WRAP_INTS(WrapLayout, wrap_layout)
+
+PHP_METHOD(Adw_WrapLayout, setAlign)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(value >= 0.0 && value <= 1.0)) {
+		zend_argument_value_error(1, "must be between 0 and 1");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwWrapLayout, self);
+	adw_wrap_layout_set_align(self, (float) value);
+}
+
+GTK4_METHOD_GET_DOUBLE(Adw_WrapLayout, getAlign, AdwWrapLayout, adw_wrap_layout_get_align)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setJustifyLastLine, AdwWrapLayout, adw_wrap_layout_set_justify_last_line)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getJustifyLastLine, AdwWrapLayout, adw_wrap_layout_get_justify_last_line)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setLineHomogeneous, AdwWrapLayout, adw_wrap_layout_set_line_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getLineHomogeneous, AdwWrapLayout, adw_wrap_layout_get_line_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setWrapReverse, AdwWrapLayout, adw_wrap_layout_set_wrap_reverse)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getWrapReverse, AdwWrapLayout, adw_wrap_layout_get_wrap_reverse)
+
+static const zend_function_entry adw_wrap_layout_methods[] = {
+	PHP_ME(Adw_WrapLayout, setChildSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getChildSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setNaturalLineLength, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getNaturalLineLength, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setPackDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getPackDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setJustify, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getJustify, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setWrapPolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getWrapPolicy, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setChildSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getChildSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setNaturalLineLengthUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getNaturalLineLengthUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setJustifyLastLine, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getJustifyLastLine, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setWrapReverse, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getWrapReverse, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
 
 /* Adw\Avatar */
 
@@ -2743,33 +2810,9 @@ static const zend_function_entry adw_button_content_methods[] = {
 #if ADW_CHECK_VERSION(1, 7, 0)
 /* Adw\WrapBox */
 
-#define ADW_WRAP_BOX_INT(Name, prop, min_value, max_value) \
-	PHP_METHOD(Adw_WrapBox, set##Name) \
-	{ \
-		zend_long value; \
-		ZEND_PARSE_PARAMETERS_START(1, 1) \
-			Z_PARAM_LONG(value) \
-		ZEND_PARSE_PARAMETERS_END(); \
-		if (value < (min_value) || value > (max_value)) { \
-			zend_argument_value_error(1, "is outside the supported range for " #prop); \
-			RETURN_THROWS(); \
-		} \
-		GTK4_FETCH(AdwWrapBox, self); \
-		adw_wrap_box_set_##prop(self, (int) value); \
-	} \
-	GTK4_METHOD_GET_LONG(Adw_WrapBox, get##Name, AdwWrapBox, adw_wrap_box_get_##prop)
-
-ADW_WRAP_BOX_INT(ChildSpacing, child_spacing, 0, G_MAXINT)
-ADW_WRAP_BOX_INT(LineSpacing, line_spacing, 0, G_MAXINT)
-ADW_WRAP_BOX_INT(NaturalLineLength, natural_line_length, -1, G_MAXINT)
-ADW_WRAP_BOX_INT(PackDirection, pack_direction, ADW_PACK_START_TO_END, ADW_PACK_END_TO_START)
-ADW_WRAP_BOX_INT(Justify, justify, ADW_JUSTIFY_NONE, ADW_JUSTIFY_SPREAD)
-ADW_WRAP_BOX_INT(WrapPolicy, wrap_policy, ADW_WRAP_MINIMUM, ADW_WRAP_NATURAL)
-ADW_WRAP_BOX_INT(ChildSpacingUnit, child_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-ADW_WRAP_BOX_INT(LineSpacingUnit, line_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-ADW_WRAP_BOX_INT(NaturalLineLengthUnit, natural_line_length_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-
-#undef ADW_WRAP_BOX_INT
+ADW_WRAP_INTS(WrapBox, wrap_box)
+#undef ADW_WRAP_INTS
+#undef ADW_LAYOUT_INT
 
 GTK4_METHOD_SET_BOOL(Adw_WrapBox, setJustifyLastLine, AdwWrapBox, adw_wrap_box_set_justify_last_line)
 GTK4_METHOD_GET_BOOL(Adw_WrapBox, getJustifyLastLine, AdwWrapBox, adw_wrap_box_get_justify_last_line)
@@ -3158,6 +3201,11 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\ClampScrollable", gtk4_widget_ce,
 		ADW_TYPE_CLAMP_SCROLLABLE, adw_clamp_scrollable_methods);
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\WrapLayout", gtk4_layout_manager_ce,
+		ADW_TYPE_WRAP_LAYOUT, adw_wrap_layout_methods);
+#endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

@@ -1242,6 +1242,36 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
     }
 
+    class WrapLayout extends \Gtk\LayoutManager
+    {
+        public function setChildSpacing(int $value): void {}
+        public function getChildSpacing(): int {}
+        public function setLineSpacing(int $value): void {}
+        public function getLineSpacing(): int {}
+        public function setNaturalLineLength(int $value): void {}
+        public function getNaturalLineLength(): int {}
+        public function setPackDirection(int $value): void {}
+        public function getPackDirection(): int {}
+        public function setJustify(int $value): void {}
+        public function getJustify(): int {}
+        public function setWrapPolicy(int $value): void {}
+        public function getWrapPolicy(): int {}
+        public function setChildSpacingUnit(int $value): void {}
+        public function getChildSpacingUnit(): int {}
+        public function setLineSpacingUnit(int $value): void {}
+        public function getLineSpacingUnit(): int {}
+        public function setNaturalLineLengthUnit(int $value): void {}
+        public function getNaturalLineLengthUnit(): int {}
+        public function setAlign(float $value): void {}
+        public function getAlign(): float {}
+        public function setJustifyLastLine(bool $value): void {}
+        public function getJustifyLastLine(): bool {}
+        public function setLineHomogeneous(bool $value): void {}
+        public function getLineHomogeneous(): bool {}
+        public function setWrapReverse(bool $value): void {}
+        public function getWrapReverse(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
