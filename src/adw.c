@@ -3072,6 +3072,30 @@ static const zend_function_entry adw_shortcuts_section_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutsDialog */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_shortcuts_dialog_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, section, Adw\\ShortcutsSection, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsDialog, add)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_shortcuts_section_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwShortcutsDialog, self);
+	GTK4_FETCH_ARG(AdwShortcutsSection, section, value);
+	adw_shortcuts_dialog_add(self, g_object_ref(section));
+}
+
+static const zend_function_entry adw_shortcuts_dialog_methods[] = {
+	PHP_ME(Adw_ShortcutsDialog, add, arginfo_shortcuts_dialog_add, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3586,6 +3610,11 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 8, 0)
 	adw_shortcuts_section_ce = php_gtk4_register_class("Adw\\ShortcutsSection", gtk4_object_ce,
 		ADW_TYPE_SHORTCUTS_SECTION, adw_shortcuts_section_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	php_gtk4_register_class("Adw\\ShortcutsDialog", adw_dialog_ce,
+		ADW_TYPE_SHORTCUTS_DIALOG, adw_shortcuts_dialog_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,

@@ -1331,6 +1331,12 @@ namespace Adw {
         public function getTitle(): ?string {}
     }
 
+    /** @since libadwaita 1.8 */
+    class ShortcutsDialog extends Dialog
+    {
+        public function add(ShortcutsSection $section): void {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
