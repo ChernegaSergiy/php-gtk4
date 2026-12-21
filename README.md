@@ -225,6 +225,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | 1.4 | `Carousel`, `CarouselIndicatorDots`, `CarouselIndicatorLines`, `Swipeable`, `SwipeTracker`, `NavigationDirection` |
 | 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
+| 1.6 | `Layout`, `LayoutSlot`, `MultiLayoutView` |
 | 1.6 | `BottomSheet`, `ButtonRow`, `Spinner` |
 | 1.7 | `Toggle`, `ToggleGroup`, `InlineViewSwitcher`, `InlineViewSwitcherDisplayMode` |
 | 1.7 | `WrapBox`, `WrapLayout`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
@@ -444,6 +445,32 @@ $switcher->setStack($stack);
 ```
 
 Use `getPagesModel()` to follow changes to the stack. The model keeps the stack alive. Call `getItem($index)` to look up a page or `setSelectedPage($page)` to display it.
+
+### Switching layouts
+
+With libadwaita 1.6 or later, use `Adw\MultiLayoutView` to move the same widgets
+between layouts. Give each shared widget a slot with the same ID in each layout.
+
+```php
+$view = new Adw\MultiLayoutView();
+foreach (['wide' => Gtk\Orientation::HORIZONTAL, 'narrow' => Gtk\Orientation::VERTICAL] as $name => $orientation) {
+    $box = new Gtk\Box($orientation, 12);
+    $box->append(new Adw\LayoutSlot('editor'));
+    $box->append(new Adw\LayoutSlot('save'));
+    $layout = new Adw\Layout($box);
+    $layout->setName($name);
+    $view->addLayout($layout);
+}
+
+$view->setChild('editor', new Gtk\Entry());
+$view->setChild('save', new Gtk\Button('Save'));
+$window->setContent($view);
+$view->setLayoutName('narrow');
+```
+
+The first layout becomes active automatically. Switching layouts preserves the
+entry text. Names must be unique within a view. To reuse a removed layout, add it
+to a view before renaming it.
 
 ### Tabs
 
