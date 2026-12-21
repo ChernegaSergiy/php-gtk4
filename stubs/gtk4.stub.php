@@ -1287,6 +1287,16 @@ namespace Adw {
         public function getWrapReverse(): bool {}
     }
 
+    /** @since libadwaita 1.8 */
+    class ShortcutLabel extends \Gtk\Widget
+    {
+        public function __construct(string $accelerator) {}
+        public function setAccelerator(string $value): void {}
+        public function getAccelerator(): string {}
+        public function setDisabledText(string $value): void {}
+        public function getDisabledText(): string {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

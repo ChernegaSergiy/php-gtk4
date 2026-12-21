@@ -2917,6 +2917,37 @@ static const zend_function_entry adw_wrap_layout_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutLabel */
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_shortcut_label_construct, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, accelerator, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutLabel, __construct)
+{
+	zend_string *accelerator;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(accelerator)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "accelerator", ZSTR_VAL(accelerator), NULL);
+}
+
+GTK4_METHOD_SET_STRING(Adw_ShortcutLabel, setAccelerator, AdwShortcutLabel, adw_shortcut_label_set_accelerator)
+GTK4_METHOD_GET_STRING(Adw_ShortcutLabel, getAccelerator, AdwShortcutLabel, adw_shortcut_label_get_accelerator)
+GTK4_METHOD_SET_STRING(Adw_ShortcutLabel, setDisabledText, AdwShortcutLabel, adw_shortcut_label_set_disabled_text)
+GTK4_METHOD_GET_STRING(Adw_ShortcutLabel, getDisabledText, AdwShortcutLabel, adw_shortcut_label_get_disabled_text)
+
+static const zend_function_entry adw_shortcut_label_methods[] = {
+	PHP_ME(Adw_ShortcutLabel, __construct, arginfo_shortcut_label_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, setAccelerator, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, getAccelerator, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, setDisabledText, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, getDisabledText, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3416,6 +3447,11 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 7, 0)
 	php_gtk4_register_class("Adw\\WrapLayout", gtk4_layout_manager_ce,
 		ADW_TYPE_WRAP_LAYOUT, adw_wrap_layout_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	php_gtk4_register_class("Adw\\ShortcutLabel", gtk4_widget_ce,
+		ADW_TYPE_SHORTCUT_LABEL, adw_shortcut_label_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
