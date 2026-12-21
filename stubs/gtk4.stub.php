@@ -1369,6 +1369,7 @@ namespace Adw {
     /** @since libadwaita 1.9 */
     class SidebarSection extends \G\Object
     {
+        public function getSidebar(): ?Sidebar {}
         public function append(SidebarItem $item): void {}
         public function prepend(SidebarItem $item): void {}
         public function insert(SidebarItem $item, int $position): void {}
@@ -1379,6 +1380,31 @@ namespace Adw {
         public function getItems(): array {}
         public function setTitle(?string $value): void {}
         public function getTitle(): ?string {}
+    }
+
+    /** @since libadwaita 1.9 */
+    class Sidebar extends \Gtk\Widget
+    {
+        public function append(SidebarSection $section): void {}
+        public function prepend(SidebarSection $section): void {}
+        public function insert(SidebarSection $section, int $position): void {}
+        public function remove(SidebarSection $section): void {}
+        public function removeAll(): void {}
+        public function getSection(int $index): ?SidebarSection {}
+        /** @return list<SidebarSection> */
+        public function getSections(): array {}
+        public function getItem(int $index): ?SidebarItem {}
+        /** @return list<SidebarItem> */
+        public function getItems(): array {}
+        public function setDropPreload(bool $value): void {}
+        public function getDropPreload(): bool {}
+        public function setPlaceholder(?\Gtk\Widget $widget): void {}
+        public function getPlaceholder(): ?\Gtk\Widget {}
+        public function getMode(): int {}
+        public function setMode(int $value): void {}
+        public function setSelected(int $value): void {}
+        public function getSelected(): int {}
+        public function getSelectedItem(): ?SidebarItem {}
     }
 
     class Avatar extends \Gtk\Widget
