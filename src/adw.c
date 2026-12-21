@@ -608,8 +608,8 @@ static const zend_function_entry adw_style_manager_methods[] = {
 	PHP_FE_END
 };
 
-/* Both model getters return an owned reference. PHP arrays retain the page wrappers. */
-static void php_adw_page_snapshot(zval *return_value, GListModel *model)
+/* Consume the owned model reference and retain the item wrappers in the array. */
+static void php_adw_model_snapshot(zval *return_value, GListModel *model)
 {
 	guint count = g_list_model_get_n_items(model);
 	array_init_size(return_value, count);
@@ -764,7 +764,7 @@ PHP_METHOD(Adw_NavigationView, getNavigationStack)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 	GTK4_FETCH(AdwNavigationView, self);
-	php_adw_page_snapshot(return_value, adw_navigation_view_get_navigation_stack(self));
+	php_adw_model_snapshot(return_value, adw_navigation_view_get_navigation_stack(self));
 }
 
 static void php_adw_replace_stack(INTERNAL_FUNCTION_PARAMETERS, bool by_tag)
@@ -990,7 +990,7 @@ static const zend_function_entry adw_overlay_split_view_methods[] = {
 
 /* Adw\ViewStack */
 
-static zend_class_entry *adw_view_stack_ce;
+static zend_class_entry *adw_view_stack_ce, *adw_view_stack_page_ce;
 
 GTK4_METHOD_SET_WIDGET(Adw_ViewStack, remove, AdwViewStack, adw_view_stack_remove)
 GTK4_METHOD_SET_WIDGET(Adw_ViewStack, setVisibleChild, AdwViewStack, adw_view_stack_set_visible_child)
@@ -1110,18 +1110,105 @@ GTK4_METHOD_SET_BOOL(Adw_ViewStack, setHhomogeneous, AdwViewStack, adw_view_stac
 GTK4_METHOD_GET_BOOL(Adw_ViewStack, getVhomogeneous, AdwViewStack, adw_view_stack_get_vhomogeneous)
 GTK4_METHOD_SET_BOOL(Adw_ViewStack, setVhomogeneous, AdwViewStack, adw_view_stack_set_vhomogeneous)
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_view_stack_get_pages, 0, 0, IS_ARRAY, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_model_snapshot, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
 PHP_METHOD(Adw_ViewStack, getPages)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 	GTK4_FETCH(AdwViewStack, self);
-	php_adw_page_snapshot(return_value, G_LIST_MODEL(adw_view_stack_get_pages(self)));
+	php_adw_model_snapshot(return_value, G_LIST_MODEL(adw_view_stack_get_pages(self)));
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_model, 0, 0, Adw\\ViewStackPages, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ViewStack, getPagesModel)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwViewStack, self);
+	GtkSelectionModel *model = adw_view_stack_get_pages(self);
+	php_gtk4_object_wrap(return_value, G_OBJECT(model));
+	/* The native pages model only borrows its stack. */
+	zend_update_property(Z_OBJCE_P(return_value), Z_OBJ_P(return_value), ZEND_STRL("stack"), ZEND_THIS);
+	g_object_unref(model);
+}
+
+/* Adw\ViewStackPages */
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_item, 0, 1, Adw\\ViewStackPage, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_adw_pages_selected, 0, 0, Adw\\ViewStackPage, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_adw_pages_select, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, page, Adw\\ViewStackPage, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ViewStackPages, __construct)
+{
+	zend_throw_error(NULL, "Use ViewStack::getPagesModel()");
+}
+
+PHP_METHOD(Adw_ViewStackPages, getNItems)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwViewStackPages, self);
+	RETURN_LONG(g_list_model_get_n_items(G_LIST_MODEL(self)));
+}
+
+PHP_METHOD(Adw_ViewStackPages, getItem)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewStackPages, self);
+	if (index < 0 || index >= g_list_model_get_n_items(G_LIST_MODEL(self))) {
+		RETURN_NULL();
+	}
+	GObject *item = g_list_model_get_item(G_LIST_MODEL(self), (guint) index);
+	php_gtk4_object_wrap(return_value, item);
+	g_object_unref(item);
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_ViewStackPages, getSelectedPage, AdwViewStackPages, adw_view_stack_pages_get_selected_page)
+
+PHP_METHOD(Adw_ViewStackPages, setSelectedPage)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_view_stack_page_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewStackPages, self);
+	GTK4_FETCH_ARG(AdwViewStackPage, page, value);
+	GListModel *model = G_LIST_MODEL(self);
+	guint count = g_list_model_get_n_items(model);
+	for (guint i = 0; i < count; i++) {
+		g_autoptr(AdwViewStackPage) candidate = g_list_model_get_item(model, i);
+		if (candidate == page) {
+			adw_view_stack_pages_set_selected_page(self, page);
+			return;
+		}
+	}
+	zend_argument_value_error(1, "must belong to this stack");
+	RETURN_THROWS();
+}
+
+static const zend_function_entry adw_view_stack_pages_methods[] = {
+	PHP_ME(Adw_ViewStackPages, __construct, arginfo_adw_style_manager___construct, ZEND_ACC_PRIVATE)
+	PHP_ME(Adw_ViewStackPages, getNItems, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, getItem, arginfo_adw_pages_item, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, getSelectedPage, arginfo_adw_pages_selected, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStackPages, setSelectedPage, arginfo_adw_pages_select, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 static const zend_function_entry adw_view_stack_methods[] = {
-	PHP_ME(Adw_ViewStack, getPages, arginfo_adw_view_stack_get_pages, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, getPagesModel, arginfo_adw_pages_model, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewStack, getPages, arginfo_adw_model_snapshot, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, getHhomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, setHhomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_ViewStack, getVhomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
@@ -3096,6 +3183,437 @@ static const zend_function_entry adw_shortcuts_dialog_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\SidebarItem */
+
+static zend_class_entry *adw_sidebar_item_ce;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_sidebar_item_construct, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SidebarItem, __construct)
+{
+	zend_string *title;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(title)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "title", ZSTR_VAL(title), NULL);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_item_set_paintable, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, paintable, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_item_get_paintable, 0, 0, G\\Object, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SidebarItem, setIconPaintable)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(value, gtk4_object_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebarItem, self);
+	if (!value) {
+		adw_sidebar_item_set_icon_paintable(self, NULL);
+		return;
+	}
+	GTK4_FETCH_ARG(GObject, paintable, value);
+	if (!GDK_IS_PAINTABLE(paintable)) {
+		zend_argument_type_error(1, "must implement GdkPaintable");
+		RETURN_THROWS();
+	}
+	adw_sidebar_item_set_icon_paintable(self, GDK_PAINTABLE(paintable));
+}
+
+GTK4_METHOD_GET_OBJECT(Adw_SidebarItem, getIconPaintable, AdwSidebarItem, adw_sidebar_item_get_icon_paintable)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setUseUnderline, AdwSidebarItem, adw_sidebar_item_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getUseUnderline, AdwSidebarItem, adw_sidebar_item_get_use_underline)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setVisible, AdwSidebarItem, adw_sidebar_item_set_visible)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getVisible, AdwSidebarItem, adw_sidebar_item_get_visible)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setEnabled, AdwSidebarItem, adw_sidebar_item_set_enabled)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getEnabled, AdwSidebarItem, adw_sidebar_item_get_enabled)
+GTK4_METHOD_SET_BOOL(Adw_SidebarItem, setDragMotionActivate, AdwSidebarItem, adw_sidebar_item_set_drag_motion_activate)
+GTK4_METHOD_GET_BOOL(Adw_SidebarItem, getDragMotionActivate, AdwSidebarItem, adw_sidebar_item_get_drag_motion_activate)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_SidebarItem, setSuffix, AdwSidebarItem, adw_sidebar_item_set_suffix)
+GTK4_METHOD_GET_OBJECT(Adw_SidebarItem, getSuffix, AdwSidebarItem, adw_sidebar_item_get_suffix)
+GTK4_METHOD_GET_LONG(Adw_SidebarItem, getIndex, AdwSidebarItem, adw_sidebar_item_get_index)
+GTK4_METHOD_GET_LONG(Adw_SidebarItem, getSectionIndex, AdwSidebarItem, adw_sidebar_item_get_section_index)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setTitle, AdwSidebarItem, adw_sidebar_item_set_title)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getTitle, AdwSidebarItem, adw_sidebar_item_get_title)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setSubtitle, AdwSidebarItem, adw_sidebar_item_set_subtitle)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getSubtitle, AdwSidebarItem, adw_sidebar_item_get_subtitle)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setIconName, AdwSidebarItem, adw_sidebar_item_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getIconName, AdwSidebarItem, adw_sidebar_item_get_icon_name)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarItem, setTooltip, AdwSidebarItem, adw_sidebar_item_set_tooltip)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarItem, getTooltip, AdwSidebarItem, adw_sidebar_item_get_tooltip)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_item_get_section, 0, 0, Adw\\SidebarSection, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Adw_SidebarItem, getSection, AdwSidebarItem, adw_sidebar_item_get_section)
+
+static const zend_function_entry adw_sidebar_item_methods[] = {
+	PHP_ME(Adw_SidebarItem, getSection, arginfo_sidebar_item_get_section, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, __construct, arginfo_sidebar_item_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setIconPaintable, arginfo_sidebar_item_set_paintable, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIconPaintable, arginfo_sidebar_item_get_paintable, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setVisible, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getVisible, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setEnabled, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getEnabled, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setDragMotionActivate, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getDragMotionActivate, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setSuffix, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSuffix, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSectionIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setTitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setSubtitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getSubtitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, setTooltip, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarItem, getTooltip, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\SidebarSection */
+
+static zend_class_entry *adw_sidebar_section_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_section_child, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, item, Adw\\SidebarItem, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_section_insert, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, item, Adw\\SidebarItem, 0)
+	ZEND_ARG_TYPE_INFO(0, position, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+static void php_adw_sidebar_section_insert(INTERNAL_FUNCTION_PARAMETERS, int argc, zend_long position)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(argc, argc)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_sidebar_item_ce)
+		if (argc == 2) {
+			Z_PARAM_LONG(position)
+		}
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebarSection, self);
+	GTK4_FETCH_ARG(AdwSidebarItem, item, value);
+	if (adw_sidebar_item_get_section(item)) {
+		zend_argument_value_error(1, "already belongs to a section");
+		RETURN_THROWS();
+	}
+	if (position < -1 || position > G_MAXINT) {
+		zend_argument_value_error(2, "must be between -1 and G_MAXINT");
+		RETURN_THROWS();
+	}
+	adw_sidebar_section_insert(self, g_object_ref(item), (int) position);
+}
+
+PHP_METHOD(Adw_SidebarSection, append)
+{
+	php_adw_sidebar_section_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1, -1);
+}
+
+PHP_METHOD(Adw_SidebarSection, prepend)
+{
+	php_adw_sidebar_section_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1, 0);
+}
+
+PHP_METHOD(Adw_SidebarSection, insert)
+{
+	php_adw_sidebar_section_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 2, 0);
+}
+
+PHP_METHOD(Adw_SidebarSection, remove)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_sidebar_item_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebarSection, self);
+	GTK4_FETCH_ARG(AdwSidebarItem, item, value);
+	if (adw_sidebar_item_get_section(item) != self) {
+		zend_argument_value_error(1, "does not belong to this section");
+		RETURN_THROWS();
+	}
+	adw_sidebar_section_remove(self, item);
+}
+
+GTK4_METHOD_VOID(Adw_SidebarSection, removeAll, AdwSidebarSection, adw_sidebar_section_remove_all)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_get_item, 0, 1, Adw\\SidebarItem, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SidebarSection, getItem)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebarSection, self);
+	if (index < 0 || index > G_MAXUINT) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_sidebar_section_get_item(self, (guint) index)));
+}
+
+PHP_METHOD(Adw_SidebarSection, getItems)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSidebarSection, self);
+	php_adw_model_snapshot(return_value, G_LIST_MODEL(adw_sidebar_section_get_items(self)));
+}
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_SidebarSection, setTitle, AdwSidebarSection, adw_sidebar_section_set_title)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SidebarSection, getTitle, AdwSidebarSection, adw_sidebar_section_get_title)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_section_get_sidebar, 0, 0, Adw\\Sidebar, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Adw_SidebarSection, getSidebar, AdwSidebarSection, adw_sidebar_section_get_sidebar)
+
+static const zend_function_entry adw_sidebar_section_methods[] = {
+	PHP_ME(Adw_SidebarSection, getSidebar, arginfo_sidebar_section_get_sidebar, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, append, arginfo_sidebar_section_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, prepend, arginfo_sidebar_section_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, insert, arginfo_sidebar_section_insert, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, remove, arginfo_sidebar_section_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, removeAll, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, getItem, arginfo_sidebar_get_item, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, getItems, arginfo_adw_model_snapshot, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, setTitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SidebarSection, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\Sidebar */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_child, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, section, Adw\\SidebarSection, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_sidebar_insert, 0, 2, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, section, Adw\\SidebarSection, 0)
+	ZEND_ARG_TYPE_INFO(0, position, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+static void php_adw_sidebar_insert(INTERNAL_FUNCTION_PARAMETERS, int argc, zend_long position)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(argc, argc)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_sidebar_section_ce)
+		if (argc == 2) {
+			Z_PARAM_LONG(position)
+		}
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	GTK4_FETCH_ARG(AdwSidebarSection, section, value);
+	if (adw_sidebar_section_get_sidebar(section)) {
+		zend_argument_value_error(1, "already belongs to a sidebar");
+		RETURN_THROWS();
+	}
+	if (position < -1 || position > G_MAXINT) {
+		zend_argument_value_error(2, "must be between -1 and G_MAXINT");
+		RETURN_THROWS();
+	}
+	adw_sidebar_insert(self, g_object_ref(section), (int) position);
+}
+
+PHP_METHOD(Adw_Sidebar, append)
+{
+	php_adw_sidebar_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1, -1);
+}
+
+PHP_METHOD(Adw_Sidebar, prepend)
+{
+	php_adw_sidebar_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1, 0);
+}
+
+PHP_METHOD(Adw_Sidebar, insert)
+{
+	php_adw_sidebar_insert(INTERNAL_FUNCTION_PARAM_PASSTHRU, 2, 0);
+}
+
+PHP_METHOD(Adw_Sidebar, remove)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_sidebar_section_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	GTK4_FETCH_ARG(AdwSidebarSection, section, value);
+	if (adw_sidebar_section_get_sidebar(section) != self) {
+		zend_argument_value_error(1, "does not belong to this sidebar");
+		RETURN_THROWS();
+	}
+	adw_sidebar_remove(self, section);
+}
+
+GTK4_METHOD_VOID(Adw_Sidebar, removeAll, AdwSidebar, adw_sidebar_remove_all)
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_get_section, 0, 1, Adw\\SidebarSection, 1)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Sidebar, getSection)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	if (index < 0 || index > G_MAXUINT) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_sidebar_get_section(self, (guint) index)));
+}
+
+PHP_METHOD(Adw_Sidebar, getSections)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSidebar, self);
+	php_adw_model_snapshot(return_value, G_LIST_MODEL(adw_sidebar_get_sections(self)));
+}
+
+PHP_METHOD(Adw_Sidebar, getItem)
+{
+	zend_long index;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	if (index < 0 || index > G_MAXUINT) {
+		RETURN_NULL();
+	}
+	php_gtk4_object_wrap(return_value, G_OBJECT(adw_sidebar_get_item(self, (guint) index)));
+}
+
+PHP_METHOD(Adw_Sidebar, getItems)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSidebar, self);
+	php_adw_model_snapshot(return_value, G_LIST_MODEL(adw_sidebar_get_items(self)));
+}
+
+GTK4_METHOD_SET_BOOL(Adw_Sidebar, setDropPreload, AdwSidebar, adw_sidebar_set_drop_preload)
+GTK4_METHOD_GET_BOOL(Adw_Sidebar, getDropPreload, AdwSidebar, adw_sidebar_get_drop_preload)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Sidebar, setPlaceholder, AdwSidebar, adw_sidebar_set_placeholder)
+GTK4_METHOD_GET_OBJECT(Adw_Sidebar, getPlaceholder, AdwSidebar, adw_sidebar_get_placeholder)
+GTK4_METHOD_GET_LONG(Adw_Sidebar, getMode, AdwSidebar, adw_sidebar_get_mode)
+
+PHP_METHOD(Adw_Sidebar, setMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	if (value != ADW_SIDEBAR_MODE_SIDEBAR && value != ADW_SIDEBAR_MODE_PAGE) {
+		zend_argument_value_error(1, "must be a valid sidebar mode");
+		RETURN_THROWS();
+	}
+	adw_sidebar_set_mode(self, (AdwSidebarMode) value);
+}
+
+PHP_METHOD(Adw_Sidebar, setSelected)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSidebar, self);
+	if (value < -1 || (value >= 0 && ((zend_ulong) value >= G_MAXUINT || !adw_sidebar_get_item(self, (guint) value)))) {
+		zend_argument_value_error(1, "must be an item index or -1");
+		RETURN_THROWS();
+	}
+	adw_sidebar_set_selected(self, value == -1 ? GTK_INVALID_LIST_POSITION : (guint) value);
+}
+
+PHP_METHOD(Adw_Sidebar, getSelected)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSidebar, self);
+	guint index = adw_sidebar_get_selected(self);
+	RETURN_LONG(index == GTK_INVALID_LIST_POSITION ? -1 : (zend_long) index);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_sidebar_selected_item, 0, 0, Adw\\SidebarItem, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_GET_OBJECT(Adw_Sidebar, getSelectedItem, AdwSidebar, adw_sidebar_get_selected_item)
+
+static const zend_function_entry adw_sidebar_methods[] = {
+	PHP_ME(Adw_Sidebar, append, arginfo_sidebar_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, prepend, arginfo_sidebar_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, insert, arginfo_sidebar_insert, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, remove, arginfo_sidebar_child, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, removeAll, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getSection, arginfo_sidebar_get_section, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getSections, arginfo_adw_model_snapshot, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getItem, arginfo_sidebar_get_item, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getItems, arginfo_adw_model_snapshot, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, setDropPreload, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getDropPreload, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, setPlaceholder, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getPlaceholder, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, setMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, setSelected, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getSelected, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Sidebar, getSelectedItem, arginfo_sidebar_selected_item, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+/* Adw\ViewSwitcherSidebar */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ViewSwitcherSidebar, setPlaceholder, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_set_placeholder)
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcherSidebar, getPlaceholder, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_placeholder)
+GTK4_METHOD_GET_LONG(Adw_ViewSwitcherSidebar, getMode, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_mode)
+
+PHP_METHOD(Adw_ViewSwitcherSidebar, setMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwViewSwitcherSidebar, self);
+	if (value != ADW_SIDEBAR_MODE_SIDEBAR && value != ADW_SIDEBAR_MODE_PAGE) {
+		zend_argument_value_error(1, "must be a valid sidebar mode");
+		RETURN_THROWS();
+	}
+	adw_view_switcher_sidebar_set_mode(self, (AdwSidebarMode) value);
+}
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_ViewSwitcherSidebar, setStack, AdwViewSwitcherSidebar,
+	adw_view_switcher_sidebar_set_stack, adw_view_stack_ce, AdwViewStack)
+GTK4_METHOD_GET_OBJECT(Adw_ViewSwitcherSidebar, getStack, AdwViewSwitcherSidebar, adw_view_switcher_sidebar_get_stack)
+
+static const zend_function_entry adw_view_switcher_sidebar_methods[] = {
+	PHP_ME(Adw_ViewSwitcherSidebar, setPlaceholder, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getPlaceholder, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, setMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, setStack, arginfo_adw_view_switcher_set_stack, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ViewSwitcherSidebar, getStack, arginfo_adw_view_switcher_get_stack, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3617,6 +4135,26 @@ void php_gtk4_adw_minit(void)
 		ADW_TYPE_SHORTCUTS_DIALOG, adw_shortcuts_dialog_methods);
 #endif
 
+#if ADW_CHECK_VERSION(1, 9, 0)
+	adw_sidebar_item_ce = php_gtk4_register_class("Adw\\SidebarItem", gtk4_object_ce,
+		ADW_TYPE_SIDEBAR_ITEM, adw_sidebar_item_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+	adw_sidebar_section_ce = php_gtk4_register_class("Adw\\SidebarSection", gtk4_object_ce,
+		ADW_TYPE_SIDEBAR_SECTION, adw_sidebar_section_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+	php_gtk4_register_class("Adw\\Sidebar", gtk4_widget_ce,
+		ADW_TYPE_SIDEBAR, adw_sidebar_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 9, 0)
+	php_gtk4_register_class("Adw\\ViewSwitcherSidebar", gtk4_widget_ce,
+		ADW_TYPE_VIEW_SWITCHER_SIDEBAR, adw_view_switcher_sidebar_methods);
+#endif
+
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
 
@@ -3639,6 +4177,10 @@ void php_gtk4_adw_minit(void)
 		ADW_TYPE_SPINNER, NULL);
 #endif
 
-	php_gtk4_register_class("Adw\\ViewStackPage", gtk4_object_ce,
+	zend_class_entry *pages_ce = php_gtk4_register_class("Adw\\ViewStackPages", gtk4_object_ce,
+		ADW_TYPE_VIEW_STACK_PAGES, adw_view_stack_pages_methods);
+	pages_ce->ce_flags |= ZEND_ACC_FINAL;
+	zend_declare_property_null(pages_ce, ZEND_STRL("stack"), ZEND_ACC_PRIVATE);
+	adw_view_stack_page_ce = php_gtk4_register_class("Adw\\ViewStackPage", gtk4_object_ce,
 		ADW_TYPE_VIEW_STACK_PAGE, adw_view_stack_page_methods);
 }

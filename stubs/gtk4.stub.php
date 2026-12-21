@@ -892,6 +892,7 @@ namespace Adw {
         public function setVhomogeneous(bool $value): void {}
         /** @return list<ViewStackPage> */
         public function getPages(): array {}
+        public function getPagesModel(): ViewStackPages {}
     }
 
     class ViewSwitcher extends \Gtk\Widget
@@ -1337,6 +1338,87 @@ namespace Adw {
         public function add(ShortcutsSection $section): void {}
     }
 
+    /** @since libadwaita 1.9 */
+    class SidebarItem extends \G\Object
+    {
+        public function getSection(): ?SidebarSection {}
+        public function __construct(string $title) {}
+        public function setIconPaintable(?\G\ObjectStub $paintable): void {}
+        public function getIconPaintable(): ?\G\ObjectStub {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setVisible(bool $value): void {}
+        public function getVisible(): bool {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function setDragMotionActivate(bool $value): void {}
+        public function getDragMotionActivate(): bool {}
+        public function setSuffix(?\Gtk\Widget $widget): void {}
+        public function getSuffix(): ?\Gtk\Widget {}
+        public function getIndex(): int {}
+        public function getSectionIndex(): int {}
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
+        public function setSubtitle(?string $value): void {}
+        public function getSubtitle(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setTooltip(?string $value): void {}
+        public function getTooltip(): ?string {}
+    }
+
+    /** @since libadwaita 1.9 */
+    class SidebarSection extends \G\Object
+    {
+        public function getSidebar(): ?Sidebar {}
+        public function append(SidebarItem $item): void {}
+        public function prepend(SidebarItem $item): void {}
+        public function insert(SidebarItem $item, int $position): void {}
+        public function remove(SidebarItem $item): void {}
+        public function removeAll(): void {}
+        public function getItem(int $index): ?SidebarItem {}
+        /** @return list<SidebarItem> */
+        public function getItems(): array {}
+        public function setTitle(?string $value): void {}
+        public function getTitle(): ?string {}
+    }
+
+    /** @since libadwaita 1.9 */
+    class Sidebar extends \Gtk\Widget
+    {
+        public function append(SidebarSection $section): void {}
+        public function prepend(SidebarSection $section): void {}
+        public function insert(SidebarSection $section, int $position): void {}
+        public function remove(SidebarSection $section): void {}
+        public function removeAll(): void {}
+        public function getSection(int $index): ?SidebarSection {}
+        /** @return list<SidebarSection> */
+        public function getSections(): array {}
+        public function getItem(int $index): ?SidebarItem {}
+        /** @return list<SidebarItem> */
+        public function getItems(): array {}
+        public function setDropPreload(bool $value): void {}
+        public function getDropPreload(): bool {}
+        public function setPlaceholder(?\Gtk\Widget $widget): void {}
+        public function getPlaceholder(): ?\Gtk\Widget {}
+        public function getMode(): int {}
+        public function setMode(int $value): void {}
+        public function setSelected(int $value): void {}
+        public function getSelected(): int {}
+        public function getSelectedItem(): ?SidebarItem {}
+    }
+
+    /** @since libadwaita 1.9 */
+    class ViewSwitcherSidebar extends \Gtk\Widget
+    {
+        public function setPlaceholder(?\Gtk\Widget $widget): void {}
+        public function getPlaceholder(): ?\Gtk\Widget {}
+        public function getMode(): int {}
+        public function setMode(int $value): void {}
+        public function setStack(?ViewStack $stack): void {}
+        public function getStack(): ?ViewStack {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
@@ -1426,6 +1508,15 @@ namespace Adw {
     {
     }
 
+    final class ViewStackPages extends \G\Object
+    {
+        private function __construct() {}
+        public function getNItems(): int {}
+        public function getItem(int $index): ?ViewStackPage {}
+        public function getSelectedPage(): ?ViewStackPage {}
+        public function setSelectedPage(ViewStackPage $page): void {}
+    }
+
     class ViewStackPage extends \G\Object
     {
         private function __construct() {}
@@ -1444,6 +1535,13 @@ namespace Adw {
         public function getVisible(): bool {}
         public function setVisible(bool $value): void {}
         public function setBadgeNumber(int $value): void {}
+    }
+
+    /** @since libadwaita 1.9 */
+    interface SidebarMode
+    {
+        public const SIDEBAR = 0;
+        public const PAGE = 1;
     }
 
     interface ViewSwitcherPolicy
