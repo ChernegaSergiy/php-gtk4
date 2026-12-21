@@ -1205,6 +1205,7 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
     }
 
+    /** @since libadwaita 1.6 */
     class BottomSheet extends \Gtk\Widget
     {
         public function setAlign(float $value): void {}
