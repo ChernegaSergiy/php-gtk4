@@ -1169,6 +1169,12 @@ namespace Adw {
         public function getCanShrink(): bool {}
     }
 
+    class Bin extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

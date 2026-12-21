@@ -2474,6 +2474,17 @@ static const zend_function_entry adw_inline_view_switcher_methods[] = {
 };
 #endif
 
+/* Adw\Bin */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Bin, setChild, AdwBin, adw_bin_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_Bin, getChild, AdwBin, adw_bin_get_child)
+
+static const zend_function_entry adw_bin_methods[] = {
+	PHP_ME(Adw_Bin, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Bin, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2965,6 +2976,9 @@ void php_gtk4_adw_minit(void)
 	php_gtk4_register_class("Adw\\InlineViewSwitcher", gtk4_widget_ce,
 		ADW_TYPE_INLINE_VIEW_SWITCHER, adw_inline_view_switcher_methods);
 #endif
+
+	php_gtk4_register_class("Adw\\Bin", gtk4_widget_ce,
+		ADW_TYPE_BIN, adw_bin_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
