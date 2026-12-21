@@ -15,24 +15,206 @@ static zend_class_entry *adw_toast_ce;
 static zend_class_entry *adw_preferences_page_ce;
 static zend_class_entry *adw_preferences_group_ce;
 
+/* Adw\BreakpointCondition is a boxed value, not a GObject. */
+
+typedef struct {
+	AdwBreakpointCondition *value;
+	zend_object std;
+} php_adw_condition;
+
+static zend_class_entry *adw_condition_ce;
+static zend_object_handlers adw_condition_handlers;
+
+static inline php_adw_condition *adw_condition_from(zend_object *object)
+{
+	return (php_adw_condition *) ((char *) object - XtOffsetOf(php_adw_condition, std));
+}
+
+static zend_object *adw_condition_create(zend_class_entry *ce)
+{
+	php_adw_condition *condition = zend_object_alloc(sizeof(*condition), ce);
+	condition->value = NULL;
+	zend_object_std_init(&condition->std, ce);
+	object_properties_init(&condition->std, ce);
+	condition->std.handlers = &adw_condition_handlers;
+	return &condition->std;
+}
+
+static void adw_condition_free(zend_object *object)
+{
+	php_adw_condition *condition = adw_condition_from(object);
+	if (condition->value) {
+		adw_breakpoint_condition_free(condition->value);
+	}
+	zend_object_std_dtor(object);
+}
+
+static void adw_condition_wrap(zval *result, AdwBreakpointCondition *value)
+{
+	if (!value) {
+		zend_value_error("Invalid breakpoint condition");
+		return;
+	}
+	object_init_ex(result, adw_condition_ce);
+	adw_condition_from(Z_OBJ_P(result))->value = value;
+}
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_condition_construct, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, __construct)
+{
+	zend_throw_error(NULL, "Use BreakpointCondition::parse(), length() or ratio()");
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_parse, 0, 1, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, expression, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, parse)
+{
+	zend_string *expression;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(expression)
+	ZEND_PARSE_PARAMETERS_END();
+	adw_condition_wrap(return_value, adw_breakpoint_condition_parse(ZSTR_VAL(expression)));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_length, 0, 3, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, type, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, unit, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, length)
+{
+	zend_long type, unit;
+	double value;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_LONG(type)
+		Z_PARAM_DOUBLE(value)
+		Z_PARAM_LONG(unit)
+	ZEND_PARSE_PARAMETERS_END();
+	if (type < ADW_BREAKPOINT_CONDITION_MIN_WIDTH || type > ADW_BREAKPOINT_CONDITION_MAX_HEIGHT) {
+		zend_argument_value_error(1, "must be a valid breakpoint length type");
+		RETURN_THROWS();
+	}
+	if (!zend_finite(value) || value < 0) {
+		zend_argument_value_error(2, "must be finite and non-negative");
+		RETURN_THROWS();
+	}
+	if (unit < ADW_LENGTH_UNIT_PX || unit > ADW_LENGTH_UNIT_SP) {
+		zend_argument_value_error(3, "must be a valid length unit");
+		RETURN_THROWS();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_new_length(type, value, unit));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_ratio, 0, 3, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_TYPE_INFO(0, type, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_BreakpointCondition, ratio)
+{
+	zend_long type, width, height;
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_LONG(type)
+		Z_PARAM_LONG(width)
+		Z_PARAM_LONG(height)
+	ZEND_PARSE_PARAMETERS_END();
+	if (type < ADW_BREAKPOINT_CONDITION_MIN_ASPECT_RATIO || type > ADW_BREAKPOINT_CONDITION_MAX_ASPECT_RATIO) {
+		zend_argument_value_error(1, "must be a valid breakpoint ratio type");
+		RETURN_THROWS();
+	}
+	if (width < 1 || width > G_MAXINT || height < 1 || height > G_MAXINT) {
+		zend_value_error("Width and height must be positive integers within the GTK int range");
+		RETURN_THROWS();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_new_ratio(type, (int) width, (int) height));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_condition_combine, 0, 1, Adw\\BreakpointCondition, 0)
+	ZEND_ARG_OBJ_INFO(0, other, Adw\\BreakpointCondition, 0)
+ZEND_END_ARG_INFO()
+
+static void adw_condition_combine(INTERNAL_FUNCTION_PARAMETERS, bool conjunction)
+{
+	zval *other;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(other, adw_condition_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	/* Both native constructors take ownership of their operands. */
+	AdwBreakpointCondition *a = adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(ZEND_THIS))->value);
+	AdwBreakpointCondition *b = adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(other))->value);
+	adw_condition_wrap(return_value, conjunction
+		? adw_breakpoint_condition_new_and(a, b) : adw_breakpoint_condition_new_or(a, b));
+}
+
+PHP_METHOD(Adw_BreakpointCondition, andWith)
+{
+	adw_condition_combine(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
+}
+
+PHP_METHOD(Adw_BreakpointCondition, orWith)
+{
+	adw_condition_combine(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+
+PHP_METHOD(Adw_BreakpointCondition, __toString)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	char *text = adw_breakpoint_condition_to_string(adw_condition_from(Z_OBJ_P(ZEND_THIS))->value);
+	RETVAL_STRING(text);
+	g_free(text);
+}
+
+static const zend_function_entry adw_condition_methods[] = {
+	PHP_ME(Adw_BreakpointCondition, __construct, arginfo_condition_construct, ZEND_ACC_PRIVATE)
+	PHP_ME(Adw_BreakpointCondition, parse, arginfo_condition_parse, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, length, arginfo_condition_length, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, ratio, arginfo_condition_ratio, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_BreakpointCondition, andWith, arginfo_condition_combine, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointCondition, orWith, arginfo_condition_combine, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointCondition, __toString, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Breakpoint */
 
 static zend_class_entry *adw_breakpoint_ce;
 
+static AdwBreakpointCondition *adw_condition_argument(zval *value)
+{
+	if (Z_TYPE_P(value) == IS_OBJECT && Z_OBJCE_P(value) == adw_condition_ce) {
+		return adw_breakpoint_condition_copy(adw_condition_from(Z_OBJ_P(value))->value);
+	}
+	if (Z_TYPE_P(value) != IS_STRING) {
+		zend_argument_type_error(1, "must be of type Adw\\BreakpointCondition|string");
+		return NULL;
+	}
+	AdwBreakpointCondition *parsed = memchr(Z_STRVAL_P(value), 0, Z_STRLEN_P(value)) ? NULL
+		: adw_breakpoint_condition_parse(Z_STRVAL_P(value));
+	if (!parsed) {
+		zend_argument_value_error(1, "must be a valid breakpoint condition");
+	}
+	return parsed;
+}
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_adw_breakpoint_construct, 0, 0, 1)
-	ZEND_ARG_TYPE_INFO(0, condition, IS_STRING, 0)
+	ZEND_ARG_OBJ_TYPE_MASK(0, condition, Adw\\BreakpointCondition, MAY_BE_STRING, NULL)
 ZEND_END_ARG_INFO()
 
 PHP_METHOD(Adw_Breakpoint, __construct)
 {
-	zend_string *condition;
+	zval *condition;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(condition)
+		Z_PARAM_ZVAL(condition)
 	ZEND_PARSE_PARAMETERS_END();
 
-	AdwBreakpointCondition *parsed = adw_breakpoint_condition_parse(ZSTR_VAL(condition));
+	AdwBreakpointCondition *parsed = adw_condition_argument(condition);
 	if (!parsed) {
-		zend_argument_value_error(1, "must be a valid breakpoint condition");
 		RETURN_THROWS();
 	}
 	php_gtk4_construct(ZEND_THIS, "condition", parsed, NULL);
@@ -87,16 +269,33 @@ PHP_METHOD(Adw_Breakpoint, getCondition)
 	g_free(text);
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_breakpoint_condition_object, 0, 0, Adw\\BreakpointCondition, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_Breakpoint, getConditionObject)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwBreakpoint, self);
+	AdwBreakpointCondition *condition = adw_breakpoint_get_condition(self);
+	if (!condition) {
+		RETURN_NULL();
+	}
+	adw_condition_wrap(return_value, adw_breakpoint_condition_copy(condition));
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_breakpoint_set_condition, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_TYPE_MASK(0, value, Adw\\BreakpointCondition, MAY_BE_STRING, NULL)
+ZEND_END_ARG_INFO()
+
 PHP_METHOD(Adw_Breakpoint, setCondition)
 {
-	zend_string *value;
+	zval *value;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR(value)
+		Z_PARAM_ZVAL(value)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwBreakpoint, self);
-	AdwBreakpointCondition *parsed = adw_breakpoint_condition_parse(ZSTR_VAL(value));
+	AdwBreakpointCondition *parsed = adw_condition_argument(value);
 	if (!parsed) {
-		zend_argument_value_error(1, "must be a valid breakpoint condition");
 		RETURN_THROWS();
 	}
 	adw_breakpoint_set_condition(self, parsed);
@@ -105,7 +304,8 @@ PHP_METHOD(Adw_Breakpoint, setCondition)
 
 static const zend_function_entry adw_breakpoint_methods[] = {
 	PHP_ME(Adw_Breakpoint, getCondition, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Breakpoint, setCondition, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Breakpoint, getConditionObject, arginfo_breakpoint_condition_object, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Breakpoint, setCondition, arginfo_breakpoint_set_condition, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, __construct, arginfo_adw_breakpoint_construct, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Breakpoint, addSetter, arginfo_adw_breakpoint_setter, ZEND_ACC_PUBLIC)
 	PHP_FE_END
@@ -2474,6 +2674,249 @@ static const zend_function_entry adw_inline_view_switcher_methods[] = {
 };
 #endif
 
+/* Adw\Bin */
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Bin, setChild, AdwBin, adw_bin_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_Bin, getChild, AdwBin, adw_bin_get_child)
+
+static const zend_function_entry adw_bin_methods[] = {
+	PHP_ME(Adw_Bin, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Bin, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\BreakpointBin */
+
+PHP_METHOD(Adw_BreakpointBin, addBreakpoint)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_breakpoint_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwBreakpointBin, self);
+	GTK4_FETCH_ARG(AdwBreakpoint, breakpoint, value);
+	adw_breakpoint_bin_add_breakpoint(self, g_object_ref(breakpoint));
+}
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+GTK4_METHOD_SET_OBJECT(Adw_BreakpointBin, removeBreakpoint, AdwBreakpointBin,
+	adw_breakpoint_bin_remove_breakpoint, adw_breakpoint_ce, AdwBreakpoint)
+#endif
+GTK4_METHOD_GET_OBJECT(Adw_BreakpointBin, getCurrentBreakpoint, AdwBreakpointBin,
+	adw_breakpoint_bin_get_current_breakpoint)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BreakpointBin, setChild, AdwBreakpointBin, adw_breakpoint_bin_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_BreakpointBin, getChild, AdwBreakpointBin, adw_breakpoint_bin_get_child)
+
+static const zend_function_entry adw_breakpoint_bin_methods[] = {
+	PHP_ME(Adw_BreakpointBin, addBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 5, 0)
+	PHP_ME(Adw_BreakpointBin, removeBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
+#endif
+	PHP_ME(Adw_BreakpointBin, getCurrentBreakpoint, arginfo_adw_current_breakpoint, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointBin, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointBin, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+/* Adw\BottomSheet */
+
+PHP_METHOD(Adw_BottomSheet, setAlign)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(value >= 0.0 && value <= 1.0)) {
+		zend_argument_value_error(1, "must be between 0 and 1");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwBottomSheet, self);
+	adw_bottom_sheet_set_align(self, (float) value);
+}
+
+GTK4_METHOD_GET_DOUBLE(Adw_BottomSheet, getAlign, AdwBottomSheet, adw_bottom_sheet_get_align)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setContent, AdwBottomSheet, adw_bottom_sheet_set_content)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getContent, AdwBottomSheet, adw_bottom_sheet_get_content)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setSheet, AdwBottomSheet, adw_bottom_sheet_set_sheet)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getSheet, AdwBottomSheet, adw_bottom_sheet_get_sheet)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setBottomBar, AdwBottomSheet, adw_bottom_sheet_set_bottom_bar)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getBottomBar, AdwBottomSheet, adw_bottom_sheet_get_bottom_bar)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setOpen, AdwBottomSheet, adw_bottom_sheet_set_open)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getOpen, AdwBottomSheet, adw_bottom_sheet_get_open)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setFullWidth, AdwBottomSheet, adw_bottom_sheet_set_full_width)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getFullWidth, AdwBottomSheet, adw_bottom_sheet_get_full_width)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setShowDragHandle, AdwBottomSheet, adw_bottom_sheet_set_show_drag_handle)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getShowDragHandle, AdwBottomSheet, adw_bottom_sheet_get_show_drag_handle)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setModal, AdwBottomSheet, adw_bottom_sheet_set_modal)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getModal, AdwBottomSheet, adw_bottom_sheet_get_modal)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setCanOpen, AdwBottomSheet, adw_bottom_sheet_set_can_open)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getCanOpen, AdwBottomSheet, adw_bottom_sheet_get_can_open)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setCanClose, AdwBottomSheet, adw_bottom_sheet_set_can_close)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getCanClose, AdwBottomSheet, adw_bottom_sheet_get_can_close)
+GTK4_METHOD_GET_LONG(Adw_BottomSheet, getSheetHeight, AdwBottomSheet, adw_bottom_sheet_get_sheet_height)
+GTK4_METHOD_GET_LONG(Adw_BottomSheet, getBottomBarHeight, AdwBottomSheet, adw_bottom_sheet_get_bottom_bar_height)
+#if ADW_CHECK_VERSION(1, 7, 0)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setRevealBottomBar, AdwBottomSheet, adw_bottom_sheet_set_reveal_bottom_bar)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getRevealBottomBar, AdwBottomSheet, adw_bottom_sheet_get_reveal_bottom_bar)
+#endif
+
+static const zend_function_entry adw_bottom_sheet_methods[] = {
+	PHP_ME(Adw_BottomSheet, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getContent, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setSheet, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getSheet, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setBottomBar, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getBottomBar, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setOpen, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getOpen, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setFullWidth, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getFullWidth, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setShowDragHandle, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getShowDragHandle, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setModal, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getModal, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setCanOpen, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getCanOpen, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setCanClose, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getCanClose, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getSheetHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getBottomBarHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 7, 0)
+	PHP_ME(Adw_BottomSheet, setRevealBottomBar, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 7, 0)
+	PHP_ME(Adw_BottomSheet, getRevealBottomBar, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+#endif
+	PHP_FE_END
+};
+#endif
+
+/* Adw\ClampLayout */
+
+#define ADW_LAYOUT_INT(Class, prefix, Name, prop, min_value, max_value) \
+	PHP_METHOD(Adw_##Class, set##Name) \
+	{ \
+		zend_long value; \
+		ZEND_PARSE_PARAMETERS_START(1, 1) \
+			Z_PARAM_LONG(value) \
+		ZEND_PARSE_PARAMETERS_END(); \
+		if (value < (min_value) || value > (max_value)) { \
+			zend_argument_value_error(1, "is outside the supported range for " #prop); \
+			RETURN_THROWS(); \
+		} \
+		GTK4_FETCH(Adw##Class, self); \
+		adw_##prefix##_set_##prop(self, (int) value); \
+	} \
+	GTK4_METHOD_GET_LONG(Adw_##Class, get##Name, Adw##Class, adw_##prefix##_get_##prop)
+
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, MaximumSize, maximum_size, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, TighteningThreshold, tightening_threshold, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampLayout, clamp_layout, Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+
+static const zend_function_entry adw_clamp_layout_methods[] = {
+	PHP_ME(Adw_ClampLayout, setMaximumSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getMaximumSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, setTighteningThreshold, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getTighteningThreshold, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, setUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\ClampScrollable */
+
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, MaximumSize, maximum_size, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, TighteningThreshold, tightening_threshold, 0, G_MAXINT)
+ADW_LAYOUT_INT(ClampScrollable, clamp_scrollable, Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_ClampScrollable, setChild, AdwClampScrollable, adw_clamp_scrollable_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_ClampScrollable, getChild, AdwClampScrollable, adw_clamp_scrollable_get_child)
+
+static const zend_function_entry adw_clamp_scrollable_methods[] = {
+	PHP_ME(Adw_ClampScrollable, setMaximumSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getMaximumSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setTighteningThreshold, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getTighteningThreshold, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampScrollable, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\WrapLayout */
+
+#define ADW_WRAP_INTS(Class, prefix) \
+	ADW_LAYOUT_INT(Class, prefix, ChildSpacing, child_spacing, 0, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, LineSpacing, line_spacing, 0, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, NaturalLineLength, natural_line_length, -1, G_MAXINT) \
+	ADW_LAYOUT_INT(Class, prefix, PackDirection, pack_direction, ADW_PACK_START_TO_END, ADW_PACK_END_TO_START) \
+	ADW_LAYOUT_INT(Class, prefix, Justify, justify, ADW_JUSTIFY_NONE, ADW_JUSTIFY_SPREAD) \
+	ADW_LAYOUT_INT(Class, prefix, WrapPolicy, wrap_policy, ADW_WRAP_MINIMUM, ADW_WRAP_NATURAL) \
+	ADW_LAYOUT_INT(Class, prefix, ChildSpacingUnit, child_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP) \
+	ADW_LAYOUT_INT(Class, prefix, LineSpacingUnit, line_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP) \
+	ADW_LAYOUT_INT(Class, prefix, NaturalLineLengthUnit, natural_line_length_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+ADW_WRAP_INTS(WrapLayout, wrap_layout)
+
+PHP_METHOD(Adw_WrapLayout, setAlign)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(value >= 0.0 && value <= 1.0)) {
+		zend_argument_value_error(1, "must be between 0 and 1");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwWrapLayout, self);
+	adw_wrap_layout_set_align(self, (float) value);
+}
+
+GTK4_METHOD_GET_DOUBLE(Adw_WrapLayout, getAlign, AdwWrapLayout, adw_wrap_layout_get_align)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setJustifyLastLine, AdwWrapLayout, adw_wrap_layout_set_justify_last_line)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getJustifyLastLine, AdwWrapLayout, adw_wrap_layout_get_justify_last_line)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setLineHomogeneous, AdwWrapLayout, adw_wrap_layout_set_line_homogeneous)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getLineHomogeneous, AdwWrapLayout, adw_wrap_layout_get_line_homogeneous)
+GTK4_METHOD_SET_BOOL(Adw_WrapLayout, setWrapReverse, AdwWrapLayout, adw_wrap_layout_set_wrap_reverse)
+GTK4_METHOD_GET_BOOL(Adw_WrapLayout, getWrapReverse, AdwWrapLayout, adw_wrap_layout_get_wrap_reverse)
+
+static const zend_function_entry adw_wrap_layout_methods[] = {
+	PHP_ME(Adw_WrapLayout, setChildSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getChildSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineSpacing, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setNaturalLineLength, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getNaturalLineLength, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setPackDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getPackDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setJustify, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getJustify, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setWrapPolicy, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getWrapPolicy, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setChildSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getChildSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineSpacingUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineSpacingUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setNaturalLineLengthUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getNaturalLineLengthUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setJustifyLastLine, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getJustifyLastLine, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setLineHomogeneous, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getLineHomogeneous, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, setWrapReverse, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_WrapLayout, getWrapReverse, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2567,33 +3010,9 @@ static const zend_function_entry adw_button_content_methods[] = {
 #if ADW_CHECK_VERSION(1, 7, 0)
 /* Adw\WrapBox */
 
-#define ADW_WRAP_BOX_INT(Name, prop, min_value, max_value) \
-	PHP_METHOD(Adw_WrapBox, set##Name) \
-	{ \
-		zend_long value; \
-		ZEND_PARSE_PARAMETERS_START(1, 1) \
-			Z_PARAM_LONG(value) \
-		ZEND_PARSE_PARAMETERS_END(); \
-		if (value < (min_value) || value > (max_value)) { \
-			zend_argument_value_error(1, "is outside the supported range for " #prop); \
-			RETURN_THROWS(); \
-		} \
-		GTK4_FETCH(AdwWrapBox, self); \
-		adw_wrap_box_set_##prop(self, (int) value); \
-	} \
-	GTK4_METHOD_GET_LONG(Adw_WrapBox, get##Name, AdwWrapBox, adw_wrap_box_get_##prop)
-
-ADW_WRAP_BOX_INT(ChildSpacing, child_spacing, 0, G_MAXINT)
-ADW_WRAP_BOX_INT(LineSpacing, line_spacing, 0, G_MAXINT)
-ADW_WRAP_BOX_INT(NaturalLineLength, natural_line_length, -1, G_MAXINT)
-ADW_WRAP_BOX_INT(PackDirection, pack_direction, ADW_PACK_START_TO_END, ADW_PACK_END_TO_START)
-ADW_WRAP_BOX_INT(Justify, justify, ADW_JUSTIFY_NONE, ADW_JUSTIFY_SPREAD)
-ADW_WRAP_BOX_INT(WrapPolicy, wrap_policy, ADW_WRAP_MINIMUM, ADW_WRAP_NATURAL)
-ADW_WRAP_BOX_INT(ChildSpacingUnit, child_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-ADW_WRAP_BOX_INT(LineSpacingUnit, line_spacing_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-ADW_WRAP_BOX_INT(NaturalLineLengthUnit, natural_line_length_unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
-
-#undef ADW_WRAP_BOX_INT
+ADW_WRAP_INTS(WrapBox, wrap_box)
+#undef ADW_WRAP_INTS
+#undef ADW_LAYOUT_INT
 
 GTK4_METHOD_SET_BOOL(Adw_WrapBox, setJustifyLastLine, AdwWrapBox, adw_wrap_box_set_justify_last_line)
 GTK4_METHOD_GET_BOOL(Adw_WrapBox, getJustifyLastLine, AdwWrapBox, adw_wrap_box_get_justify_last_line)
@@ -2857,6 +3276,17 @@ void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
 
+	zend_class_entry condition;
+	INIT_NS_CLASS_ENTRY(condition, "Adw", "BreakpointCondition", adw_condition_methods);
+	adw_condition_ce = zend_register_internal_class(&condition);
+	adw_condition_ce->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+	adw_condition_ce->create_object = adw_condition_create;
+	memcpy(&adw_condition_handlers, zend_get_std_object_handlers(), sizeof(adw_condition_handlers));
+	adw_condition_handlers.offset = XtOffsetOf(php_adw_condition, std);
+	adw_condition_handlers.free_obj = adw_condition_free;
+	adw_condition_handlers.clone_obj = NULL;
+	adw_condition_handlers.compare = zend_objects_not_comparable;
+
 	adw_breakpoint_ce = php_gtk4_register_class("Adw\\Breakpoint", gtk4_object_ce,
 		ADW_TYPE_BREAKPOINT, adw_breakpoint_methods);
 
@@ -2964,6 +3394,28 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 7, 0)
 	php_gtk4_register_class("Adw\\InlineViewSwitcher", gtk4_widget_ce,
 		ADW_TYPE_INLINE_VIEW_SWITCHER, adw_inline_view_switcher_methods);
+#endif
+
+	php_gtk4_register_class("Adw\\Bin", gtk4_widget_ce,
+		ADW_TYPE_BIN, adw_bin_methods);
+
+	php_gtk4_register_class("Adw\\BreakpointBin", gtk4_widget_ce,
+		ADW_TYPE_BREAKPOINT_BIN, adw_breakpoint_bin_methods);
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+	php_gtk4_register_class("Adw\\BottomSheet", gtk4_widget_ce,
+		ADW_TYPE_BOTTOM_SHEET, adw_bottom_sheet_methods);
+#endif
+
+	php_gtk4_register_class("Adw\\ClampLayout", gtk4_layout_manager_ce,
+		ADW_TYPE_CLAMP_LAYOUT, adw_clamp_layout_methods);
+
+	php_gtk4_register_class("Adw\\ClampScrollable", gtk4_widget_ce,
+		ADW_TYPE_CLAMP_SCROLLABLE, adw_clamp_scrollable_methods);
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\WrapLayout", gtk4_layout_manager_ce,
+		ADW_TYPE_WRAP_LAYOUT, adw_wrap_layout_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,

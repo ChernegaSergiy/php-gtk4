@@ -178,8 +178,16 @@ namespace Gtk {
         public function getActiveWindow(): ?Window {}
     }
 
+    abstract class LayoutManager extends \G\Object
+    {
+        public function getWidget(): ?Widget {}
+        public function layoutChanged(): void {}
+    }
+
     class Widget extends \G\Object
     {
+        public function getLayoutManager(): ?LayoutManager {}
+        public function setLayoutManager(?LayoutManager $manager): void {}
         public function show(): void {}
         public function hide(): void {}
         public function setVisible(bool $value): void {}
@@ -640,12 +648,24 @@ namespace Adw {
         public function getStyleManager(): StyleManager {}
     }
 
+    final class BreakpointCondition implements \Stringable
+    {
+        private function __construct() {}
+        public static function parse(string $expression): BreakpointCondition {}
+        public static function length(int $type, float $value, int $unit): BreakpointCondition {}
+        public static function ratio(int $type, int $width, int $height): BreakpointCondition {}
+        public function andWith(BreakpointCondition $other): BreakpointCondition {}
+        public function orWith(BreakpointCondition $other): BreakpointCondition {}
+        public function __toString(): string {}
+    }
+
     class Breakpoint extends \G\Object
     {
-        public function __construct(string $condition) {}
+        public function __construct(string|BreakpointCondition $condition) {}
         public function addSetter(\G\ObjectStub $target, string $property, mixed $value): void {}
         public function getCondition(): ?string {}
-        public function setCondition(string $value): void {}
+        public function getConditionObject(): ?BreakpointCondition {}
+        public function setCondition(string|BreakpointCondition $value): void {}
     }
 
     class Window extends \Gtk\Window
@@ -1169,6 +1189,104 @@ namespace Adw {
         public function getCanShrink(): bool {}
     }
 
+    class Bin extends \Gtk\Widget
+    {
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
+    class BreakpointBin extends \Gtk\Widget
+    {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
+        /** @since libadwaita 1.5 */
+        public function removeBreakpoint(Breakpoint $breakpoint): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class BottomSheet extends \Gtk\Widget
+    {
+        public function setAlign(float $value): void {}
+        public function getAlign(): float {}
+        public function setContent(?\Gtk\Widget $widget): void {}
+        public function getContent(): ?\Gtk\Widget {}
+        public function setSheet(?\Gtk\Widget $widget): void {}
+        public function getSheet(): ?\Gtk\Widget {}
+        public function setBottomBar(?\Gtk\Widget $widget): void {}
+        public function getBottomBar(): ?\Gtk\Widget {}
+        public function setOpen(bool $value): void {}
+        public function getOpen(): bool {}
+        public function setFullWidth(bool $value): void {}
+        public function getFullWidth(): bool {}
+        public function setShowDragHandle(bool $value): void {}
+        public function getShowDragHandle(): bool {}
+        public function setModal(bool $value): void {}
+        public function getModal(): bool {}
+        public function setCanOpen(bool $value): void {}
+        public function getCanOpen(): bool {}
+        public function setCanClose(bool $value): void {}
+        public function getCanClose(): bool {}
+        public function getSheetHeight(): int {}
+        public function getBottomBarHeight(): int {}
+        public function setRevealBottomBar(bool $value): void {}
+        public function getRevealBottomBar(): bool {}
+    }
+
+    class ClampLayout extends \Gtk\LayoutManager
+    {
+        public function setMaximumSize(int $value): void {}
+        public function getMaximumSize(): int {}
+        public function setTighteningThreshold(int $value): void {}
+        public function getTighteningThreshold(): int {}
+        public function setUnit(int $value): void {}
+        public function getUnit(): int {}
+    }
+
+    class ClampScrollable extends \Gtk\Widget
+    {
+        public function setMaximumSize(int $value): void {}
+        public function getMaximumSize(): int {}
+        public function setTighteningThreshold(int $value): void {}
+        public function getTighteningThreshold(): int {}
+        public function setUnit(int $value): void {}
+        public function getUnit(): int {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
+    /** @since libadwaita 1.7 */
+    class WrapLayout extends \Gtk\LayoutManager
+    {
+        public function setChildSpacing(int $value): void {}
+        public function getChildSpacing(): int {}
+        public function setLineSpacing(int $value): void {}
+        public function getLineSpacing(): int {}
+        public function setNaturalLineLength(int $value): void {}
+        public function getNaturalLineLength(): int {}
+        public function setPackDirection(int $value): void {}
+        public function getPackDirection(): int {}
+        public function setJustify(int $value): void {}
+        public function getJustify(): int {}
+        public function setWrapPolicy(int $value): void {}
+        public function getWrapPolicy(): int {}
+        public function setChildSpacingUnit(int $value): void {}
+        public function getChildSpacingUnit(): int {}
+        public function setLineSpacingUnit(int $value): void {}
+        public function getLineSpacingUnit(): int {}
+        public function setNaturalLineLengthUnit(int $value): void {}
+        public function getNaturalLineLengthUnit(): int {}
+        public function setAlign(float $value): void {}
+        public function getAlign(): float {}
+        public function setJustifyLastLine(bool $value): void {}
+        public function getJustifyLastLine(): bool {}
+        public function setLineHomogeneous(bool $value): void {}
+        public function getLineHomogeneous(): bool {}
+        public function setWrapReverse(bool $value): void {}
+        public function getWrapReverse(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
@@ -1312,6 +1430,20 @@ namespace Adw {
     {
         public const MINIMUM = 0;
         public const NATURAL = 1;
+    }
+
+    interface BreakpointConditionLengthType
+    {
+        public const MIN_WIDTH = 0;
+        public const MAX_WIDTH = 1;
+        public const MIN_HEIGHT = 2;
+        public const MAX_HEIGHT = 3;
+    }
+
+    interface BreakpointConditionRatioType
+    {
+        public const MIN_ASPECT_RATIO = 0;
+        public const MAX_ASPECT_RATIO = 1;
     }
 
     interface LengthUnit

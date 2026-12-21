@@ -62,6 +62,7 @@ extern zend_class_entry *gtk4_gio_application_ce;
 extern zend_class_entry *gtk4_async_result_ce;
 extern zend_class_entry *gtk4_application_ce;
 extern zend_class_entry *gtk4_widget_ce;
+extern zend_class_entry *gtk4_layout_manager_ce;
 extern zend_class_entry *gtk_adjustment_ce;
 extern zend_class_entry *gtk4_window_ce;
 extern zend_class_entry *gtk4_application_window_ce;
