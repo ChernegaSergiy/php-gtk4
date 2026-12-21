@@ -318,13 +318,23 @@ Pass `null` as the sibling to `insertChildAfter()` or `reorderChildAfter()` to p
 
 ### Keyboard shortcuts
 
-With libadwaita 1.8 or later, use `Adw\ShortcutLabel` to display an accelerator and `Adw\ShortcutsDialog` to group shortcuts by task. These widgets describe shortcuts. The application still handles the key presses.
+With libadwaita 1.8 or later, use `Adw\ShortcutLabel` to display an accelerator beside its action in an existing `Gtk\Box` named `$box`. The application still handles the key presses.
+
+```php
+if (class_exists(Adw\ShortcutLabel::class)) {
+    $row = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 8);
+    $row->append(new Gtk\Label('Open'));
+    $label = new Adw\ShortcutLabel('<Control>o');
+    $label->setDisabledText('Unassigned');
+    $row->append($label);
+    $box->append($row);
+}
+```
+
+To group shortcuts by task, present an `Adw\ShortcutsDialog` from the application window.
 
 ```php
 if (class_exists(Adw\ShortcutsDialog::class)) {
-    $label = new Adw\ShortcutLabel('<Control>o');
-    $label->setDisabledText('Unassigned');
-
     $section = new Adw\ShortcutsSection('Files');
     $section->add(new Adw\ShortcutsItem('Open', '<Control>o'));
     $section->add(Adw\ShortcutsItem::fromAction('Save', 'win.save'));
