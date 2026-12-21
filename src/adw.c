@@ -2247,6 +2247,55 @@ static const zend_function_entry adw_split_button_methods[] = {
 	PHP_FE_END
 };
 
+#if ADW_CHECK_VERSION(1, 7, 0)
+/* Adw\Toggle */
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setName, AdwToggle, adw_toggle_set_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getName, AdwToggle, adw_toggle_get_name)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setLabel, AdwToggle, adw_toggle_set_label)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getLabel, AdwToggle, adw_toggle_get_label)
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_Toggle, setIconName, AdwToggle, adw_toggle_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_Toggle, getIconName, AdwToggle, adw_toggle_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_Toggle, setUseUnderline, AdwToggle, adw_toggle_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_Toggle, getUseUnderline, AdwToggle, adw_toggle_get_use_underline)
+GTK4_METHOD_SET_STRING(Adw_Toggle, setTooltip, AdwToggle, adw_toggle_set_tooltip)
+GTK4_METHOD_GET_STRING(Adw_Toggle, getTooltip, AdwToggle, adw_toggle_get_tooltip)
+#if ADW_CHECK_VERSION(1, 9, 0)
+GTK4_METHOD_SET_STRING(Adw_Toggle, setDescription, AdwToggle, adw_toggle_set_description)
+GTK4_METHOD_GET_STRING(Adw_Toggle, getDescription, AdwToggle, adw_toggle_get_description)
+#endif
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_Toggle, setChild, AdwToggle, adw_toggle_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_Toggle, getChild, AdwToggle, adw_toggle_get_child)
+GTK4_METHOD_SET_BOOL(Adw_Toggle, setEnabled, AdwToggle, adw_toggle_set_enabled)
+GTK4_METHOD_GET_BOOL(Adw_Toggle, getEnabled, AdwToggle, adw_toggle_get_enabled)
+GTK4_METHOD_GET_LONG(Adw_Toggle, getIndex, AdwToggle, adw_toggle_get_index)
+
+static const zend_function_entry adw_toggle_methods[] = {
+	PHP_ME(Adw_Toggle, setName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setLabel, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setIconName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setTooltip, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getTooltip, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 9, 0)
+	PHP_ME(Adw_Toggle, setDescription, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 9, 0)
+	PHP_ME(Adw_Toggle, getDescription, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+#endif
+	PHP_ME(Adw_Toggle, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, setEnabled, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getEnabled, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Toggle, getIndex, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2723,6 +2772,11 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SplitButton", gtk4_widget_ce,
 		ADW_TYPE_SPLIT_BUTTON, adw_split_button_methods);
+
+#if ADW_CHECK_VERSION(1, 7, 0)
+	php_gtk4_register_class("Adw\\Toggle", gtk4_object_ce,
+		ADW_TYPE_TOGGLE, adw_toggle_methods);
+#endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

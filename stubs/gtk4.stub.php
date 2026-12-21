@@ -1117,6 +1117,27 @@ namespace Adw {
         public function getDirection(): int {}
     }
 
+    class Toggle extends \G\Object
+    {
+        public function setName(?string $value): void {}
+        public function getName(): ?string {}
+        public function setLabel(?string $value): void {}
+        public function getLabel(): ?string {}
+        public function setIconName(?string $value): void {}
+        public function getIconName(): ?string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setTooltip(string $value): void {}
+        public function getTooltip(): string {}
+        public function setDescription(string $value): void {}
+        public function getDescription(): string {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function getIndex(): int {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
