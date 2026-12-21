@@ -17,6 +17,18 @@ $avatar->setText(null);
 $avatar->setIconName(null);
 $avatar->setSize(48);
 var_dump($avatar->getSize(), $avatar->getIconName());
+$path = tempnam(sys_get_temp_dir(), 'avatar-');
+try {
+    // A 1x1 PNG keeps the test independent of the desktop icon theme.
+    file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
+    $picture = new Gtk\Picture();
+    $picture->setFilename($path);
+    $image = $picture->paintable;
+    $avatar->setCustomImage($image);
+    var_dump($image !== null && $avatar->getCustomImage() === $image);
+} finally {
+    unlink($path);
+}
 $avatar->setCustomImage(null);
 var_dump($avatar->getCustomImage());
 try {
@@ -37,6 +49,7 @@ bool(true)
 string(23) "avatar-default-symbolic"
 int(48)
 NULL
+bool(true)
 NULL
 Not paintable
 Invalid size
