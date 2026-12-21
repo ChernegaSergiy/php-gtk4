@@ -2518,6 +2518,82 @@ static const zend_function_entry adw_breakpoint_bin_methods[] = {
 	PHP_FE_END
 };
 
+#if ADW_CHECK_VERSION(1, 6, 0)
+/* Adw\BottomSheet */
+
+PHP_METHOD(Adw_BottomSheet, setAlign)
+{
+	double value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_DOUBLE(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (!(value >= 0.0 && value <= 1.0)) {
+		zend_argument_value_error(1, "must be between 0 and 1");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwBottomSheet, self);
+	adw_bottom_sheet_set_align(self, (float) value);
+}
+
+GTK4_METHOD_GET_DOUBLE(Adw_BottomSheet, getAlign, AdwBottomSheet, adw_bottom_sheet_get_align)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setContent, AdwBottomSheet, adw_bottom_sheet_set_content)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getContent, AdwBottomSheet, adw_bottom_sheet_get_content)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setSheet, AdwBottomSheet, adw_bottom_sheet_set_sheet)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getSheet, AdwBottomSheet, adw_bottom_sheet_get_sheet)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BottomSheet, setBottomBar, AdwBottomSheet, adw_bottom_sheet_set_bottom_bar)
+GTK4_METHOD_GET_OBJECT(Adw_BottomSheet, getBottomBar, AdwBottomSheet, adw_bottom_sheet_get_bottom_bar)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setOpen, AdwBottomSheet, adw_bottom_sheet_set_open)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getOpen, AdwBottomSheet, adw_bottom_sheet_get_open)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setFullWidth, AdwBottomSheet, adw_bottom_sheet_set_full_width)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getFullWidth, AdwBottomSheet, adw_bottom_sheet_get_full_width)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setShowDragHandle, AdwBottomSheet, adw_bottom_sheet_set_show_drag_handle)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getShowDragHandle, AdwBottomSheet, adw_bottom_sheet_get_show_drag_handle)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setModal, AdwBottomSheet, adw_bottom_sheet_set_modal)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getModal, AdwBottomSheet, adw_bottom_sheet_get_modal)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setCanOpen, AdwBottomSheet, adw_bottom_sheet_set_can_open)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getCanOpen, AdwBottomSheet, adw_bottom_sheet_get_can_open)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setCanClose, AdwBottomSheet, adw_bottom_sheet_set_can_close)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getCanClose, AdwBottomSheet, adw_bottom_sheet_get_can_close)
+GTK4_METHOD_GET_LONG(Adw_BottomSheet, getSheetHeight, AdwBottomSheet, adw_bottom_sheet_get_sheet_height)
+GTK4_METHOD_GET_LONG(Adw_BottomSheet, getBottomBarHeight, AdwBottomSheet, adw_bottom_sheet_get_bottom_bar_height)
+#if ADW_CHECK_VERSION(1, 7, 0)
+GTK4_METHOD_SET_BOOL(Adw_BottomSheet, setRevealBottomBar, AdwBottomSheet, adw_bottom_sheet_set_reveal_bottom_bar)
+GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getRevealBottomBar, AdwBottomSheet, adw_bottom_sheet_get_reveal_bottom_bar)
+#endif
+
+static const zend_function_entry adw_bottom_sheet_methods[] = {
+	PHP_ME(Adw_BottomSheet, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getContent, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setSheet, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getSheet, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setBottomBar, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getBottomBar, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setOpen, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getOpen, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setFullWidth, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getFullWidth, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setShowDragHandle, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getShowDragHandle, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setModal, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getModal, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setCanOpen, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getCanOpen, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, setCanClose, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getCanClose, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getSheetHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BottomSheet, getBottomBarHeight, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 7, 0)
+	PHP_ME(Adw_BottomSheet, setRevealBottomBar, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 7, 0)
+	PHP_ME(Adw_BottomSheet, getRevealBottomBar, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+#endif
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3015,6 +3091,11 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\BreakpointBin", gtk4_widget_ce,
 		ADW_TYPE_BREAKPOINT_BIN, adw_breakpoint_bin_methods);
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+	php_gtk4_register_class("Adw\\BottomSheet", gtk4_widget_ce,
+		ADW_TYPE_BOTTOM_SHEET, adw_bottom_sheet_methods);
+#endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

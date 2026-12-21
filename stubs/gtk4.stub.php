@@ -1184,6 +1184,34 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
     }
 
+    class BottomSheet extends \Gtk\Widget
+    {
+        public function setAlign(float $value): void {}
+        public function getAlign(): float {}
+        public function setContent(?\Gtk\Widget $widget): void {}
+        public function getContent(): ?\Gtk\Widget {}
+        public function setSheet(?\Gtk\Widget $widget): void {}
+        public function getSheet(): ?\Gtk\Widget {}
+        public function setBottomBar(?\Gtk\Widget $widget): void {}
+        public function getBottomBar(): ?\Gtk\Widget {}
+        public function setOpen(bool $value): void {}
+        public function getOpen(): bool {}
+        public function setFullWidth(bool $value): void {}
+        public function getFullWidth(): bool {}
+        public function setShowDragHandle(bool $value): void {}
+        public function getShowDragHandle(): bool {}
+        public function setModal(bool $value): void {}
+        public function getModal(): bool {}
+        public function setCanOpen(bool $value): void {}
+        public function getCanOpen(): bool {}
+        public function setCanClose(bool $value): void {}
+        public function getCanClose(): bool {}
+        public function getSheetHeight(): int {}
+        public function getBottomBarHeight(): int {}
+        public function setRevealBottomBar(bool $value): void {}
+        public function getRevealBottomBar(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
