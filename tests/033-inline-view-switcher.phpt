@@ -16,20 +16,34 @@ $stack->addTitled(new Gtk\Label('Content'), 'page', 'Page');
 $switcher->setStack($stack);
 $switcher->setCanShrink(true);
 $switcher->setHomogeneous(true);
-$switcher->setDisplayMode(Adw\InlineViewSwitcherDisplayMode::LABELS);
 var_dump($switcher->getStack() === $stack, $switcher->getCanShrink(), $switcher->getHomogeneous());
-try {
-    $switcher->setDisplayMode(-1);
-} catch (ValueError $e) {
-    echo "invalid mode\n";
+foreach ([
+    Adw\InlineViewSwitcherDisplayMode::LABELS,
+    Adw\InlineViewSwitcherDisplayMode::ICONS,
+    Adw\InlineViewSwitcherDisplayMode::BOTH,
+] as $mode) {
+    $switcher->setDisplayMode($mode);
+    var_dump($switcher->getDisplayMode() === $mode);
 }
-var_dump($switcher->getDisplayMode() === Adw\InlineViewSwitcherDisplayMode::LABELS);
+foreach ([-1, Adw\InlineViewSwitcherDisplayMode::BOTH + 1] as $invalid) {
+    try {
+        $switcher->setDisplayMode($invalid);
+    } catch (ValueError $e) {
+        echo "invalid mode\n";
+    }
+    var_dump($switcher->getDisplayMode() === Adw\InlineViewSwitcherDisplayMode::BOTH);
+}
 $switcher->setStack(null);
 var_dump($switcher->getStack());
 ?>
 --EXPECT--
 bool(true)
 bool(true)
+bool(true)
+bool(true)
+bool(true)
+bool(true)
+invalid mode
 bool(true)
 invalid mode
 bool(true)
