@@ -165,6 +165,11 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "SUBSTRING", GTK_STRING_FILTER_MATCH_MODE_SUBSTRING);
 	GTK4_CONST(ce, "PREFIX", GTK_STRING_FILTER_MATCH_MODE_PREFIX);
 
+	ce = php_gtk4_register_enum("Gtk\\TextDirection");
+	GTK4_CONST(ce, "NONE", GTK_TEXT_DIR_NONE);
+	GTK4_CONST(ce, "LTR", GTK_TEXT_DIR_LTR);
+	GTK4_CONST(ce, "RTL", GTK_TEXT_DIR_RTL);
+
 	ce = php_gtk4_register_enum("Gtk\\ArrowType");
 	GTK4_CONST(ce, "UP", GTK_ARROW_UP);
 	GTK4_CONST(ce, "DOWN", GTK_ARROW_DOWN);

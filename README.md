@@ -207,7 +207,7 @@ Every GObject has exactly one PHP object. As long as GTK keeps a widget alive, i
 | `G` | `Object` |
 | `Gio` | `Application`, `ApplicationFlags`, `AsyncResult` |
 | `Gtk` | `FileDialog`, `CssProvider`, `Application`, `Widget`, `LayoutManager`, `Window`, `ApplicationWindow`, `Box`, `ScrolledWindow`, `ListBox`, `ListBoxRow`, `Button`, `Label`, `Entry`, `Switch`, `CheckButton`, `Image`, `Picture`, `CenterBox`, `FlowBox`, `FlowBoxChild`, `Grid`, `Separator`, `Scale`, `Adjustment`, `ProgressBar`, `SearchEntry`, `ToggleButton`, `MenuButton`, `Popover` |
-| `Gtk` enums | `StyleProviderPriority`, `Overflow`, `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `License` |
+| `Gtk` enums | `StyleProviderPriority`, `Overflow`, `Orientation`, `Align`, `SelectionMode`, `PolicyType`, `Justification`, `ContentFit`, `PackType`, `SpinButtonUpdatePolicy`, `BaselinePosition`, `PositionType`, `ArrowType`, `TextDirection`, `License` |
 | `Pango` | `EllipsizeMode` |
 | `Adw` | `Application`, `Window`, `ApplicationWindow`, `HeaderBar`, `ToolbarView`, `StatusPage`, `Clamp`, `Toast`, `ToastOverlay`, `PreferencesPage`, `PreferencesGroup`, `PreferencesRow`, `ActionRow`, `SwitchRow`, `EntryRow`, `StyleManager` |
 | `Adw` enums | `ColorScheme`, `ToolbarStyle` |
@@ -225,6 +225,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | 1.6 | `BottomSheet`, `ButtonRow`, `Spinner` |
 | 1.7 | `Toggle`, `ToggleGroup`, `InlineViewSwitcher`, `InlineViewSwitcherDisplayMode` |
 | 1.7 | `WrapBox`, `WrapLayout`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
+| 1.8 | `ShortcutLabel`, `ShortcutsItem`, `ShortcutsSection`, `ShortcutsDialog` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
 
@@ -314,6 +315,37 @@ foreach (['Albums', 'Artists', 'Songs'] as $label) {
 ```
 
 Pass `null` as the sibling to `insertChildAfter()` or `reorderChildAfter()` to place a child first. The `removeAll()` method requires libadwaita 1.8 or later.
+
+### Keyboard shortcuts
+
+With libadwaita 1.8 or later, use `Adw\ShortcutLabel` to display an accelerator beside its action in an existing `Gtk\Box` named `$box`. The application still handles the key presses.
+
+```php
+if (class_exists(Adw\ShortcutLabel::class)) {
+    $row = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 8);
+    $row->append(new Gtk\Label('Open'));
+    $label = new Adw\ShortcutLabel('<Control>o');
+    $label->setDisabledText('Unassigned');
+    $row->append($label);
+    $box->append($row);
+}
+```
+
+To group shortcuts by task, present an `Adw\ShortcutsDialog` from the application window.
+
+```php
+if (class_exists(Adw\ShortcutsDialog::class)) {
+    $section = new Adw\ShortcutsSection('Files');
+    $section->add(new Adw\ShortcutsItem('Open', '<Control>o'));
+    $section->add(Adw\ShortcutsItem::fromAction('Save', 'win.save'));
+
+    $dialog = new Adw\ShortcutsDialog();
+    $dialog->add($section);
+    $dialog->present($window);
+}
+```
+
+Use `fromAction()` when the application already defines an accelerator for a named action. To show a shortcut only for a particular text direction, pass `Gtk\TextDirection::LTR` or `Gtk\TextDirection::RTL` to the item's `setDirection()` method.
 
 ### Adaptive layouts
 

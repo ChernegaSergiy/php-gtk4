@@ -2917,6 +2917,185 @@ static const zend_function_entry adw_wrap_layout_methods[] = {
 };
 #endif
 
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutLabel */
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_shortcut_label_construct, 0, 0, 1)
+	ZEND_ARG_TYPE_INFO(0, accelerator, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutLabel, __construct)
+{
+	zend_string *accelerator;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_PATH_STR(accelerator)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "accelerator", ZSTR_VAL(accelerator), NULL);
+}
+
+GTK4_METHOD_SET_STRING(Adw_ShortcutLabel, setAccelerator, AdwShortcutLabel, adw_shortcut_label_set_accelerator)
+GTK4_METHOD_GET_STRING(Adw_ShortcutLabel, getAccelerator, AdwShortcutLabel, adw_shortcut_label_get_accelerator)
+GTK4_METHOD_SET_STRING(Adw_ShortcutLabel, setDisabledText, AdwShortcutLabel, adw_shortcut_label_set_disabled_text)
+GTK4_METHOD_GET_STRING(Adw_ShortcutLabel, getDisabledText, AdwShortcutLabel, adw_shortcut_label_get_disabled_text)
+
+static const zend_function_entry adw_shortcut_label_methods[] = {
+	PHP_ME(Adw_ShortcutLabel, __construct, arginfo_shortcut_label_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, setAccelerator, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, getAccelerator, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, setDisabledText, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutLabel, getDisabledText, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutsItem */
+
+static zend_class_entry *adw_shortcuts_item_ce;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_shortcuts_item_construct, 0, 0, 2)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, accelerator, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsItem, __construct)
+{
+	zend_string *title, *accelerator;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_PATH_STR(title)
+		Z_PARAM_PATH_STR(accelerator)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "title", ZSTR_VAL(title), "accelerator", ZSTR_VAL(accelerator), NULL);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_shortcuts_item_from_action, 0, 2, Adw\\ShortcutsItem, 0)
+	ZEND_ARG_TYPE_INFO(0, title, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, actionName, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsItem, fromAction)
+{
+	zend_string *title, *action;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_PATH_STR(title)
+		Z_PARAM_PATH_STR(action)
+	ZEND_PARSE_PARAMETERS_END();
+	AdwShortcutsItem *item = adw_shortcuts_item_new_from_action(ZSTR_VAL(title), ZSTR_VAL(action));
+	php_gtk4_object_wrap(return_value, G_OBJECT(item));
+	g_object_unref(item);
+}
+
+PHP_METHOD(Adw_ShortcutsItem, setDirection)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < GTK_TEXT_DIR_NONE || value > GTK_TEXT_DIR_RTL) {
+		zend_argument_value_error(1, "must be a valid Gtk text direction");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwShortcutsItem, self);
+	adw_shortcuts_item_set_direction(self, (GtkTextDirection) value);
+}
+
+GTK4_METHOD_GET_LONG(Adw_ShortcutsItem, getDirection, AdwShortcutsItem, adw_shortcuts_item_get_direction)
+GTK4_METHOD_SET_STRING(Adw_ShortcutsItem, setTitle, AdwShortcutsItem, adw_shortcuts_item_set_title)
+GTK4_METHOD_GET_STRING(Adw_ShortcutsItem, getTitle, AdwShortcutsItem, adw_shortcuts_item_get_title)
+GTK4_METHOD_SET_STRING(Adw_ShortcutsItem, setSubtitle, AdwShortcutsItem, adw_shortcuts_item_set_subtitle)
+GTK4_METHOD_GET_STRING(Adw_ShortcutsItem, getSubtitle, AdwShortcutsItem, adw_shortcuts_item_get_subtitle)
+GTK4_METHOD_SET_STRING(Adw_ShortcutsItem, setAccelerator, AdwShortcutsItem, adw_shortcuts_item_set_accelerator)
+GTK4_METHOD_GET_STRING(Adw_ShortcutsItem, getAccelerator, AdwShortcutsItem, adw_shortcuts_item_get_accelerator)
+GTK4_METHOD_SET_STRING(Adw_ShortcutsItem, setActionName, AdwShortcutsItem, adw_shortcuts_item_set_action_name)
+GTK4_METHOD_GET_STRING(Adw_ShortcutsItem, getActionName, AdwShortcutsItem, adw_shortcuts_item_get_action_name)
+
+static const zend_function_entry adw_shortcuts_item_methods[] = {
+	PHP_ME(Adw_ShortcutsItem, __construct, arginfo_shortcuts_item_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, fromAction, arginfo_shortcuts_item_from_action, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
+	PHP_ME(Adw_ShortcutsItem, setDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, getDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, setTitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, getTitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, setSubtitle, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, getSubtitle, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, setAccelerator, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, getAccelerator, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, setActionName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsItem, getActionName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutsSection */
+
+static zend_class_entry *adw_shortcuts_section_ce;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_shortcuts_section_construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, title, IS_STRING, 1, "null")
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsSection, __construct)
+{
+	zend_string *title = NULL;
+	ZEND_PARSE_PARAMETERS_START(0, 1)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_PATH_STR_OR_NULL(title)
+	ZEND_PARSE_PARAMETERS_END();
+	php_gtk4_construct(ZEND_THIS, "title", title ? ZSTR_VAL(title) : NULL, NULL);
+}
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_shortcuts_section_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, item, Adw\\ShortcutsItem, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsSection, add)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_shortcuts_item_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwShortcutsSection, self);
+	GTK4_FETCH_ARG(AdwShortcutsItem, item, value);
+	adw_shortcuts_section_add(self, g_object_ref(item));
+}
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_ShortcutsSection, setTitle, AdwShortcutsSection, adw_shortcuts_section_set_title)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_ShortcutsSection, getTitle, AdwShortcutsSection, adw_shortcuts_section_get_title)
+
+static const zend_function_entry adw_shortcuts_section_methods[] = {
+	PHP_ME(Adw_ShortcutsSection, __construct, arginfo_shortcuts_section_construct, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsSection, add, arginfo_shortcuts_section_add, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsSection, setTitle, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ShortcutsSection, getTitle, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+/* Adw\ShortcutsDialog */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_shortcuts_dialog_add, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, section, Adw\\ShortcutsSection, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ShortcutsDialog, add)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_shortcuts_section_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwShortcutsDialog, self);
+	GTK4_FETCH_ARG(AdwShortcutsSection, section, value);
+	adw_shortcuts_dialog_add(self, g_object_ref(section));
+}
+
+static const zend_function_entry adw_shortcuts_dialog_methods[] = {
+	PHP_ME(Adw_ShortcutsDialog, add, arginfo_shortcuts_dialog_add, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+#endif
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3416,6 +3595,26 @@ void php_gtk4_adw_minit(void)
 #if ADW_CHECK_VERSION(1, 7, 0)
 	php_gtk4_register_class("Adw\\WrapLayout", gtk4_layout_manager_ce,
 		ADW_TYPE_WRAP_LAYOUT, adw_wrap_layout_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	php_gtk4_register_class("Adw\\ShortcutLabel", gtk4_widget_ce,
+		ADW_TYPE_SHORTCUT_LABEL, adw_shortcut_label_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	adw_shortcuts_item_ce = php_gtk4_register_class("Adw\\ShortcutsItem", gtk4_object_ce,
+		ADW_TYPE_SHORTCUTS_ITEM, adw_shortcuts_item_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	adw_shortcuts_section_ce = php_gtk4_register_class("Adw\\ShortcutsSection", gtk4_object_ce,
+		ADW_TYPE_SHORTCUTS_SECTION, adw_shortcuts_section_methods);
+#endif
+
+#if ADW_CHECK_VERSION(1, 8, 0)
+	php_gtk4_register_class("Adw\\ShortcutsDialog", adw_dialog_ce,
+		ADW_TYPE_SHORTCUTS_DIALOG, adw_shortcuts_dialog_methods);
 #endif
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
