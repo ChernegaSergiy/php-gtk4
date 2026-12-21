@@ -1220,6 +1220,16 @@ namespace Adw {
         public function getRevealBottomBar(): bool {}
     }
 
+    class ClampLayout extends \Gtk\LayoutManager
+    {
+        public function setMaximumSize(int $value): void {}
+        public function getMaximumSize(): int {}
+        public function setTighteningThreshold(int $value): void {}
+        public function getTighteningThreshold(): int {}
+        public function setUnit(int $value): void {}
+        public function getUnit(): int {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

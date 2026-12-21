@@ -2594,6 +2594,41 @@ static const zend_function_entry adw_bottom_sheet_methods[] = {
 };
 #endif
 
+/* Adw\ClampLayout */
+
+#define ADW_CLAMP_LAYOUT_INT(Name, prop, min_value, max_value) \
+	PHP_METHOD(Adw_ClampLayout, set##Name) \
+	{ \
+		zend_long value; \
+		ZEND_PARSE_PARAMETERS_START(1, 1) \
+			Z_PARAM_LONG(value) \
+		ZEND_PARSE_PARAMETERS_END(); \
+		if (value < (min_value) || value > (max_value)) { \
+			zend_argument_value_error(1, "is outside the supported range for " #prop); \
+			RETURN_THROWS(); \
+		} \
+		GTK4_FETCH(AdwClampLayout, self); \
+		adw_clamp_layout_set_##prop(self, (int) value); \
+	} \
+	GTK4_METHOD_GET_LONG(Adw_ClampLayout, get##Name, AdwClampLayout, adw_clamp_layout_get_##prop)
+
+ADW_CLAMP_LAYOUT_INT(MaximumSize, maximum_size, 0, G_MAXINT)
+ADW_CLAMP_LAYOUT_INT(TighteningThreshold, tightening_threshold, 0, G_MAXINT)
+ADW_CLAMP_LAYOUT_INT(Unit, unit, ADW_LENGTH_UNIT_PX, ADW_LENGTH_UNIT_SP)
+
+#undef ADW_CLAMP_LAYOUT_INT
+
+
+static const zend_function_entry adw_clamp_layout_methods[] = {
+	PHP_ME(Adw_ClampLayout, setMaximumSize, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getMaximumSize, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, setTighteningThreshold, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getTighteningThreshold, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, setUnit, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ClampLayout, getUnit, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -3096,6 +3131,9 @@ void php_gtk4_adw_minit(void)
 	php_gtk4_register_class("Adw\\BottomSheet", gtk4_widget_ce,
 		ADW_TYPE_BOTTOM_SHEET, adw_bottom_sheet_methods);
 #endif
+
+	php_gtk4_register_class("Adw\\ClampLayout", gtk4_layout_manager_ce,
+		ADW_TYPE_CLAMP_LAYOUT, adw_clamp_layout_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
