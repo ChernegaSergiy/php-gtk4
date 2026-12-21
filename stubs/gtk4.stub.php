@@ -1444,6 +1444,18 @@ namespace Adw {
         public function getNPages(): int {}
     }
 
+    class CarouselIndicatorDots extends \Gtk\Widget
+    {
+        public function setCarousel(?Carousel $carousel): void {}
+        public function getCarousel(): ?Carousel {}
+    }
+
+    class CarouselIndicatorLines extends \Gtk\Widget
+    {
+        public function setCarousel(?Carousel $carousel): void {}
+        public function getCarousel(): ?Carousel {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}

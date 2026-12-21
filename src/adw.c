@@ -3800,6 +3800,39 @@ static const zend_function_entry adw_carousel_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\CarouselIndicatorDots */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_indicator_set_carousel, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, carousel, Adw\\Carousel, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_indicator_get_carousel, 0, 0, Adw\\Carousel, 1)
+ZEND_END_ARG_INFO()
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_CarouselIndicatorDots, setCarousel, AdwCarouselIndicatorDots,
+	adw_carousel_indicator_dots_set_carousel, adw_carousel_ce, AdwCarousel)
+GTK4_METHOD_GET_OBJECT(Adw_CarouselIndicatorDots, getCarousel, AdwCarouselIndicatorDots,
+	adw_carousel_indicator_dots_get_carousel)
+
+static const zend_function_entry adw_carousel_indicator_dots_methods[] = {
+	PHP_ME(Adw_CarouselIndicatorDots, setCarousel, arginfo_indicator_set_carousel, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_CarouselIndicatorDots, getCarousel, arginfo_indicator_get_carousel, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
+/* Adw\CarouselIndicatorLines */
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_CarouselIndicatorLines, setCarousel, AdwCarouselIndicatorLines,
+	adw_carousel_indicator_lines_set_carousel, adw_carousel_ce, AdwCarousel)
+GTK4_METHOD_GET_OBJECT(Adw_CarouselIndicatorLines, getCarousel, AdwCarouselIndicatorLines,
+	adw_carousel_indicator_lines_get_carousel)
+
+static const zend_function_entry adw_carousel_indicator_lines_methods[] = {
+	PHP_ME(Adw_CarouselIndicatorLines, setCarousel, arginfo_indicator_set_carousel, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_CarouselIndicatorLines, getCarousel, arginfo_indicator_get_carousel, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -4343,6 +4376,12 @@ void php_gtk4_adw_minit(void)
 
 	adw_carousel_ce = php_gtk4_register_class("Adw\\Carousel", gtk4_widget_ce,
 		ADW_TYPE_CAROUSEL, adw_carousel_methods);
+
+	php_gtk4_register_class("Adw\\CarouselIndicatorDots", gtk4_widget_ce,
+		ADW_TYPE_CAROUSEL_INDICATOR_DOTS, adw_carousel_indicator_dots_methods);
+
+	php_gtk4_register_class("Adw\\CarouselIndicatorLines", gtk4_widget_ce,
+		ADW_TYPE_CAROUSEL_INDICATOR_LINES, adw_carousel_indicator_lines_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
