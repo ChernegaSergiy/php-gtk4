@@ -837,7 +837,73 @@ PHP_METHOD(Adw_NavigationView, replaceWithTags)
 	php_adw_replace_stack(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
 
+static zend_class_entry *adw_swipeable_ce;
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_snap_points, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_swipe_area, 0, 2, IS_ARRAY, 0)
+	ZEND_ARG_TYPE_INFO(0, direction, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, isDrag, _IS_BOOL, 0)
+ZEND_END_ARG_INFO()
+
+ADW_GET_DOUBLE(Swipeable, getDistance, adw_swipeable_get_distance)
+ADW_GET_DOUBLE(Swipeable, getProgress, adw_swipeable_get_progress)
+ADW_GET_DOUBLE(Swipeable, getCancelProgress, adw_swipeable_get_cancel_progress)
+
+PHP_METHOD(Adw_Swipeable, getSnapPoints)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwSwipeable, self);
+	int count = 0;
+	double *points = adw_swipeable_get_snap_points(self, &count);
+	array_init(return_value);
+	for (int i = 0; i < count; i++) {
+		add_next_index_double(return_value, points[i]);
+	}
+	g_free(points);
+}
+
+PHP_METHOD(Adw_Swipeable, getSwipeArea)
+{
+	zend_long direction;
+	bool drag;
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_LONG(direction)
+		Z_PARAM_BOOL(drag)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwSwipeable, self);
+	if (direction != ADW_NAVIGATION_DIRECTION_BACK && direction != ADW_NAVIGATION_DIRECTION_FORWARD) {
+		zend_argument_value_error(1, "must be a valid navigation direction");
+		RETURN_THROWS();
+	}
+	GdkRectangle rect = {0};
+	adw_swipeable_get_swipe_area(self, (AdwNavigationDirection) direction, drag, &rect);
+	array_init(return_value);
+	add_assoc_long(return_value, "x", rect.x);
+	add_assoc_long(return_value, "y", rect.y);
+	add_assoc_long(return_value, "width", rect.width);
+	add_assoc_long(return_value, "height", rect.height);
+}
+
+static const zend_function_entry adw_swipeable_methods[] = {
+	PHP_ABSTRACT_ME(Adw_Swipeable, getDistance, arginfo_adw_get_double)
+	PHP_ABSTRACT_ME(Adw_Swipeable, getProgress, arginfo_adw_get_double)
+	PHP_ABSTRACT_ME(Adw_Swipeable, getCancelProgress, arginfo_adw_get_double)
+	PHP_ABSTRACT_ME(Adw_Swipeable, getSnapPoints, arginfo_snap_points)
+	PHP_ABSTRACT_ME(Adw_Swipeable, getSwipeArea, arginfo_swipe_area)
+	PHP_FE_END
+};
+
+#define ADW_SWIPEABLE_METHODS \
+	PHP_ME(Adw_Swipeable, getDistance, arginfo_adw_get_double, ZEND_ACC_PUBLIC) \
+	PHP_ME(Adw_Swipeable, getProgress, arginfo_adw_get_double, ZEND_ACC_PUBLIC) \
+	PHP_ME(Adw_Swipeable, getCancelProgress, arginfo_adw_get_double, ZEND_ACC_PUBLIC) \
+	PHP_ME(Adw_Swipeable, getSnapPoints, arginfo_snap_points, ZEND_ACC_PUBLIC) \
+	PHP_ME(Adw_Swipeable, getSwipeArea, arginfo_swipe_area, ZEND_ACC_PUBLIC)
+
 static const zend_function_entry adw_navigation_view_methods[] = {
+	ADW_SWIPEABLE_METHODS
 	PHP_ME(Adw_NavigationView, replaceWithTags, arginfo_adw_navigation_view_replace_with_tags, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationView, replace, arginfo_adw_navigation_view_replace, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_NavigationView, getNavigationStack, arginfo_adw_navigation_view_get_navigation_stack, ZEND_ACC_PUBLIC)
@@ -961,6 +1027,7 @@ ADW_SET_NUMBER(OverlaySplitView, setSidebarPosition, adw_overlay_split_view_set_
 	zend_long, Z_PARAM_LONG, value != GTK_PACK_START && value != GTK_PACK_END)
 
 static const zend_function_entry adw_overlay_split_view_methods[] = {
+	ADW_SWIPEABLE_METHODS
 	PHP_ME(Adw_OverlaySplitView, setSidebarPosition, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_OverlaySplitView, setSidebarWidthFraction, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_OverlaySplitView, getSidebarWidthFraction, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
@@ -2849,6 +2916,7 @@ GTK4_METHOD_GET_BOOL(Adw_BottomSheet, getRevealBottomBar, AdwBottomSheet, adw_bo
 #endif
 
 static const zend_function_entry adw_bottom_sheet_methods[] = {
+	ADW_SWIPEABLE_METHODS
 	PHP_ME(Adw_BottomSheet, setAlign, arginfo_gtk4_set_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_BottomSheet, getAlign, arginfo_gtk4_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_BottomSheet, setContent, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
@@ -3776,6 +3844,7 @@ GTK4_METHOD_GET_LONG(Adw_Carousel, getRevealDuration, AdwCarousel, adw_carousel_
 GTK4_METHOD_GET_LONG(Adw_Carousel, getNPages, AdwCarousel, adw_carousel_get_n_pages)
 
 static const zend_function_entry adw_carousel_methods[] = {
+	ADW_SWIPEABLE_METHODS
 	PHP_ME(Adw_Carousel, getNthPage, arginfo_carousel_page, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Carousel, getPosition, arginfo_adw_get_double, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Carousel, setSpacing, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
@@ -4192,6 +4261,10 @@ void php_gtk4_adw_minit(void)
 {
 	zend_class_entry *preferences_row_ce, *action_row_ce;
 
+	zend_class_entry swipeable, *widget_ce;
+	INIT_NS_CLASS_ENTRY(swipeable, "Adw", "Swipeable", adw_swipeable_methods);
+	adw_swipeable_ce = zend_register_internal_interface(&swipeable);
+
 	zend_class_entry condition;
 	INIT_NS_CLASS_ENTRY(condition, "Adw", "BreakpointCondition", adw_condition_methods);
 	adw_condition_ce = zend_register_internal_class(&condition);
@@ -4239,14 +4312,16 @@ void php_gtk4_adw_minit(void)
 	adw_navigation_page_ce = php_gtk4_register_class("Adw\\NavigationPage", gtk4_widget_ce,
 		ADW_TYPE_NAVIGATION_PAGE, adw_navigation_page_methods);
 
-	php_gtk4_register_class("Adw\\NavigationView", gtk4_widget_ce,
+	widget_ce = php_gtk4_register_class("Adw\\NavigationView", gtk4_widget_ce,
 		ADW_TYPE_NAVIGATION_VIEW, adw_navigation_view_methods);
+	zend_class_implements(widget_ce, 1, adw_swipeable_ce);
 
 	php_gtk4_register_class("Adw\\NavigationSplitView", gtk4_widget_ce,
 		ADW_TYPE_NAVIGATION_SPLIT_VIEW, adw_navigation_split_view_methods);
 
-	php_gtk4_register_class("Adw\\OverlaySplitView", gtk4_widget_ce,
+	widget_ce = php_gtk4_register_class("Adw\\OverlaySplitView", gtk4_widget_ce,
 		ADW_TYPE_OVERLAY_SPLIT_VIEW, adw_overlay_split_view_methods);
+	zend_class_implements(widget_ce, 1, adw_swipeable_ce);
 
 	adw_view_stack_ce = php_gtk4_register_class("Adw\\ViewStack", gtk4_widget_ce,
 		ADW_TYPE_VIEW_STACK, adw_view_stack_methods);
@@ -4319,8 +4394,9 @@ void php_gtk4_adw_minit(void)
 		ADW_TYPE_BREAKPOINT_BIN, adw_breakpoint_bin_methods);
 
 #if ADW_CHECK_VERSION(1, 6, 0)
-	php_gtk4_register_class("Adw\\BottomSheet", gtk4_widget_ce,
+	widget_ce = php_gtk4_register_class("Adw\\BottomSheet", gtk4_widget_ce,
 		ADW_TYPE_BOTTOM_SHEET, adw_bottom_sheet_methods);
+	zend_class_implements(widget_ce, 1, adw_swipeable_ce);
 #endif
 
 	php_gtk4_register_class("Adw\\ClampLayout", gtk4_layout_manager_ce,
@@ -4376,6 +4452,7 @@ void php_gtk4_adw_minit(void)
 
 	adw_carousel_ce = php_gtk4_register_class("Adw\\Carousel", gtk4_widget_ce,
 		ADW_TYPE_CAROUSEL, adw_carousel_methods);
+	zend_class_implements(adw_carousel_ce, 1, adw_swipeable_ce);
 
 	php_gtk4_register_class("Adw\\CarouselIndicatorDots", gtk4_widget_ce,
 		ADW_TYPE_CAROUSEL_INDICATOR_DOTS, adw_carousel_indicator_dots_methods);

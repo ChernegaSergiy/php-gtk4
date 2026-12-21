@@ -801,8 +801,26 @@ namespace Adw {
         public function getCanPop(): bool {}
     }
 
-    class NavigationView extends \Gtk\Widget
+    interface Swipeable
     {
+        public function getDistance(): float;
+        public function getProgress(): float;
+        public function getCancelProgress(): float;
+        /** @return list<float> */
+        public function getSnapPoints(): array;
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array;
+    }
+
+    class NavigationView extends \Gtk\Widget implements Swipeable
+    {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function add(NavigationPage $value): void {}
         public function remove(NavigationPage $value): void {}
         public function push(NavigationPage $value): void {}
@@ -845,8 +863,15 @@ namespace Adw {
         public function setSidebarWidthFraction(float $value): void {}
     }
 
-    class OverlaySplitView extends \Gtk\Widget
+    class OverlaySplitView extends \Gtk\Widget implements Swipeable
     {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function setSidebar(?\Gtk\Widget $widget): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
         public function setCollapsed(bool $value): void {}
@@ -1214,8 +1239,15 @@ namespace Adw {
     }
 
     /** @since libadwaita 1.6 */
-    class BottomSheet extends \Gtk\Widget
+    class BottomSheet extends \Gtk\Widget implements Swipeable
     {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function setAlign(float $value): void {}
         public function getAlign(): float {}
         public function setContent(?\Gtk\Widget $widget): void {}
@@ -1419,8 +1451,15 @@ namespace Adw {
         public function getStack(): ?ViewStack {}
     }
 
-    class Carousel extends \Gtk\Widget
+    class Carousel extends \Gtk\Widget implements Swipeable
     {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function getNthPage(int $index): ?\Gtk\Widget {}
         public function getPosition(): float {}
         public function setSpacing(int $value): void {}
