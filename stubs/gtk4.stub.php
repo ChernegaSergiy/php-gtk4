@@ -809,6 +809,7 @@ namespace Adw {
         /** @return list<float> */
         public function getSnapPoints(): array;
         /** @return array{x:int, y:int, width:int, height:int} */
+        /** @param NavigationDirection::* $direction */
         public function getSwipeArea(int $direction, bool $isDrag): array;
     }
 
