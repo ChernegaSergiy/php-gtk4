@@ -1088,6 +1088,18 @@ namespace Adw {
         public function getCustomImage(): ?\G\ObjectStub {}
     }
 
+    class ButtonContent extends \Gtk\Widget
+    {
+        public function setLabel(string $value): void {}
+        public function getLabel(): string {}
+        public function setIconName(string $value): void {}
+        public function getIconName(): string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+    }
+
     class WindowTitle extends \Gtk\Widget
     {
         public function setTitle(string $value): void {}

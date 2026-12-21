@@ -2153,6 +2153,29 @@ static const zend_function_entry adw_avatar_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\ButtonContent */
+
+GTK4_METHOD_SET_STRING(Adw_ButtonContent, setLabel, AdwButtonContent, adw_button_content_set_label)
+GTK4_METHOD_GET_STRING(Adw_ButtonContent, getLabel, AdwButtonContent, adw_button_content_get_label)
+GTK4_METHOD_SET_STRING(Adw_ButtonContent, setIconName, AdwButtonContent, adw_button_content_set_icon_name)
+GTK4_METHOD_GET_STRING(Adw_ButtonContent, getIconName, AdwButtonContent, adw_button_content_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_ButtonContent, setUseUnderline, AdwButtonContent, adw_button_content_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_ButtonContent, getUseUnderline, AdwButtonContent, adw_button_content_get_use_underline)
+GTK4_METHOD_SET_BOOL(Adw_ButtonContent, setCanShrink, AdwButtonContent, adw_button_content_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_ButtonContent, getCanShrink, AdwButtonContent, adw_button_content_get_can_shrink)
+
+static const zend_function_entry adw_button_content_methods[] = {
+	PHP_ME(Adw_ButtonContent, setLabel, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getLabel, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setIconName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getIconName, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ButtonContent, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\WindowTitle */
 
 GTK4_METHOD_SET_STRING(Adw_WindowTitle, setTitle, AdwWindowTitle, adw_window_title_set_title)
@@ -2351,6 +2374,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
+
+	php_gtk4_register_class("Adw\\ButtonContent", gtk4_widget_ce,
+		ADW_TYPE_BUTTON_CONTENT, adw_button_content_methods);
 
 	php_gtk4_register_class("Adw\\WindowTitle", gtk4_widget_ce,
 		ADW_TYPE_WINDOW_TITLE, adw_window_title_methods);
