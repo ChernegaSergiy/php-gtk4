@@ -1256,6 +1256,7 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
     }
 
+    /** @since libadwaita 1.7 */
     class WrapLayout extends \Gtk\LayoutManager
     {
         public function setChildSpacing(int $value): void {}
