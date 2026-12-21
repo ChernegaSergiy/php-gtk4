@@ -1,7 +1,9 @@
 --TEST--
-Carousel reaches the requested page in a running application
+Carousel emits page-changed for page 1 and updates swipe progress
 --EXTENSIONS--
 gtk4
+--ENV--
+TEST_TIMEOUT=10
 --SKIPIF--
 <?php
 if (!Adw\init()) die('skip no display available');
@@ -18,7 +20,7 @@ $app->connect('activate', function ($app) {
     $window->setContent($carousel);
     $carousel->connect('page-changed', function ($carousel, $index) use ($app) {
         if ($index === 1) {
-            var_dump($carousel->getPosition());
+            var_dump($carousel->getPosition(), $carousel->getProgress(), $carousel->getCancelProgress());
             $app->quit();
         }
     });
@@ -28,4 +30,6 @@ $app->connect('activate', function ($app) {
 $app->run();
 ?>
 --EXPECT--
+float(1)
+float(1)
 float(1)

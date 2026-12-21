@@ -17,7 +17,8 @@ foreach ([$c, new Adw\NavigationView(), new Adw\OverlaySplitView()] as $widget) 
 }
 var_dump(count($c->getSnapPoints()), $c->getProgress(), $c->getCancelProgress());
 $area = $c->getSwipeArea(Adw\NavigationDirection::FORWARD, true);
-var_dump(array_keys($area) === ['x', 'y', 'width', 'height']);
+// The carousel has not been allocated any space yet.
+var_dump($area === ['x' => 0, 'y' => 0, 'width' => 0, 'height' => 0]);
 try {
     $c->getSwipeArea(-1, false);
 } catch (ValueError) {
