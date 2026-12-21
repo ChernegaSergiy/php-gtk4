@@ -219,13 +219,14 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | Minimum libadwaita headers | Available in the `Adw` namespace |
 | --- | --- |
 | 1.4 | `Bin`, `BreakpointBin`, `BreakpointCondition`, `BreakpointConditionLengthType`, `BreakpointConditionRatioType`, `ClampLayout`, `ClampScrollable` |
-| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
+| 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewStackPages`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
 | 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `BottomSheet`, `ButtonRow`, `Spinner` |
 | 1.7 | `Toggle`, `ToggleGroup`, `InlineViewSwitcher`, `InlineViewSwitcherDisplayMode` |
 | 1.7 | `WrapBox`, `WrapLayout`, `JustifyMode`, `PackDirection`, `WrapPolicy` |
 | 1.8 | `ShortcutLabel`, `ShortcutsItem`, `ShortcutsSection`, `ShortcutsDialog` |
+| 1.9 | `Sidebar`, `SidebarItem`, `SidebarSection`, `SidebarMode`, `ViewSwitcherSidebar` |
 
 The extension registers classes according to the headers used at build time. Check `class_exists(Adw\AlertDialog::class)` before using an optional class. Both split views expose `setCollapsed()` so the application can choose when to collapse the sidebar.
 
@@ -437,6 +438,30 @@ $inbox = $stack->addTitledWithIcon(new Gtk\Label('Messages'), 'inbox', 'Inbox', 
 $inbox->setBadgeNumber(3);
 $switcher = new Adw\ViewSwitcher();
 $switcher->setStack($stack);
+```
+
+Use `getPagesModel()` to follow changes to the stack. The model keeps the stack alive. Call `getItem($index)` to look up a page or `setSelectedPage($page)` to display it.
+
+### Sidebars
+
+With libadwaita 1.9 or later, use `Adw\ViewSwitcherSidebar` to build navigation from the titles and icons in a view stack.
+
+```php
+$sidebar = new Adw\ViewSwitcherSidebar();
+$sidebar->setStack($stack);
+```
+
+For custom sections, add items to an `Adw\SidebarSection` and attach it to an `Adw\Sidebar`. Selection uses a zero-based index across all sections. Pass `-1` to clear it.
+
+```php
+$library = new Adw\SidebarSection();
+$library->setTitle('Library');
+$library->append(new Adw\SidebarItem('Albums'));
+$library->append(new Adw\SidebarItem('Artists'));
+
+$sidebar = new Adw\Sidebar();
+$sidebar->append($library);
+$sidebar->setSelected(0);
 ```
 
 ### Numeric input
