@@ -1242,6 +1242,36 @@ namespace Adw {
     }
 
     /** @since libadwaita 1.6 */
+    class Layout extends \G\Object
+    {
+        public function __construct(\Gtk\Widget $content) {}
+        public function getContent(): \Gtk\Widget {}
+        public function getName(): ?string {}
+        public function setName(string $value): void {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class LayoutSlot extends \Gtk\Widget
+    {
+        public function __construct(string $id) {}
+        public function getSlotId(): string {}
+    }
+
+    /** @since libadwaita 1.6 */
+    class MultiLayoutView extends \Gtk\Widget
+    {
+        public function addLayout(Layout $layout): void {}
+        public function removeLayout(Layout $layout): void {}
+        public function setLayout(Layout $layout): void {}
+        public function getLayout(): ?Layout {}
+        public function getLayoutName(): ?string {}
+        public function setLayoutName(string $value): void {}
+        public function getLayoutByName(string $name): ?Layout {}
+        public function getChild(string $id): ?\Gtk\Widget {}
+        public function setChild(string $id, \Gtk\Widget $child): void {}
+    }
+
+    /** @since libadwaita 1.6 */
     class BottomSheet extends \Gtk\Widget implements Swipeable
     {
         public function getDistance(): float {}

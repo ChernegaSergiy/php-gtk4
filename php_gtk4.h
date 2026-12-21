@@ -105,6 +105,10 @@ void php_gtk4_controls_minit(void);
 void php_gtk4_css_minit(void);
 void php_gtk4_file_dialog_minit(void);
 void php_gtk4_adw_minit(void);
+void php_gtk4_multi_layout_minit(void);
+#if ADW_CHECK_VERSION(1, 6, 0)
+bool php_gtk4_layout_name_valid(AdwLayout *layout, const char *name);
+#endif
 void php_gtk4_tabs_minit(void);
 
 #define GTK4_CONST(ce, name, value) \
