@@ -563,6 +563,13 @@ namespace Gtk {
         public const BOTTOM = 3;
     }
 
+    interface StringFilterMatchMode
+    {
+        public const EXACT = 0;
+        public const SUBSTRING = 1;
+        public const PREFIX = 2;
+    }
+
     interface ArrowType
     {
         public const UP = 0;
@@ -1072,6 +1079,20 @@ namespace Adw {
         public function getAdjustment(): \Gtk\Adjustment {}
         public function setAdjustment(?\Gtk\Adjustment $value): void {}
         public function configure(?\Gtk\Adjustment $adjustment, float $climbRate, int $digits): void {}
+    }
+
+    class ComboRow extends ActionRow
+    {
+        public function setItems(array $items): void {}
+        public function getSelectedItem(): ?string {}
+        public function setSelected(int $value): void {}
+        public function getSelected(): int {}
+        public function setUseSubtitle(bool $value): void {}
+        public function getUseSubtitle(): bool {}
+        public function setEnableSearch(bool $value): void {}
+        public function getEnableSearch(): bool {}
+        public function setSearchMatchMode(int $value): void {}
+        public function getSearchMatchMode(): int {}
     }
 
     class Avatar extends \Gtk\Widget

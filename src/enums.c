@@ -145,6 +145,11 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "TOP", GTK_POS_TOP);
 	GTK4_CONST(ce, "BOTTOM", GTK_POS_BOTTOM);
 
+	ce = php_gtk4_register_enum("Gtk\\StringFilterMatchMode");
+	GTK4_CONST(ce, "EXACT", GTK_STRING_FILTER_MATCH_MODE_EXACT);
+	GTK4_CONST(ce, "SUBSTRING", GTK_STRING_FILTER_MATCH_MODE_SUBSTRING);
+	GTK4_CONST(ce, "PREFIX", GTK_STRING_FILTER_MATCH_MODE_PREFIX);
+
 	ce = php_gtk4_register_enum("Gtk\\ArrowType");
 	GTK4_CONST(ce, "UP", GTK_ARROW_UP);
 	GTK4_CONST(ce, "DOWN", GTK_ARROW_DOWN);

@@ -2086,6 +2086,103 @@ static const zend_function_entry adw_spin_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\ComboRow */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_combo_items, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, items, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_ComboRow, setItems)
+{
+	HashTable *items;
+	zval *item;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(items)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwComboRow, self);
+	GtkStringList *list = gtk_string_list_new(NULL);
+	ZEND_HASH_FOREACH_VAL(items, item) {
+		ZVAL_DEREF(item);
+		if (Z_TYPE_P(item) != IS_STRING || !g_utf8_validate(Z_STRVAL_P(item), Z_STRLEN_P(item), NULL)) {
+			g_object_unref(list);
+			zend_argument_value_error(1, "must contain only valid UTF-8 strings without null bytes");
+			RETURN_THROWS();
+		}
+		gtk_string_list_append(list, Z_STRVAL_P(item));
+	} ZEND_HASH_FOREACH_END();
+	adw_combo_row_set_model(self, G_LIST_MODEL(list));
+	g_object_unref(list);
+}
+
+PHP_METHOD(Adw_ComboRow, getSelectedItem)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	GTK4_FETCH(AdwComboRow, self);
+	GObject *item = adw_combo_row_get_selected_item(self);
+	if (!GTK_IS_STRING_OBJECT(item)) {
+		RETURN_NULL();
+	}
+	RETURN_STRING(gtk_string_object_get_string(GTK_STRING_OBJECT(item)));
+}
+
+PHP_METHOD(Adw_ComboRow, setSelected)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwComboRow, self);
+	GListModel *model = adw_combo_row_get_model(self);
+	if (!model || value < 0 || value >= g_list_model_get_n_items(model)) {
+		zend_argument_value_error(1, "must refer to an existing item");
+		RETURN_THROWS();
+	}
+	adw_combo_row_set_selected(self, (guint) value);
+}
+
+#if ADW_CHECK_VERSION(1, 6, 0)
+PHP_METHOD(Adw_ComboRow, setSearchMatchMode)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < GTK_STRING_FILTER_MATCH_MODE_EXACT || value > GTK_STRING_FILTER_MATCH_MODE_PREFIX) {
+		zend_argument_value_error(1, "must be a valid string filter match mode");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwComboRow, self);
+	adw_combo_row_set_search_match_mode(self, (GtkStringFilterMatchMode) value);
+}
+#endif
+
+GTK4_METHOD_GET_LONG(Adw_ComboRow, getSelected, AdwComboRow, adw_combo_row_get_selected)
+GTK4_METHOD_SET_BOOL(Adw_ComboRow, setUseSubtitle, AdwComboRow, adw_combo_row_set_use_subtitle)
+GTK4_METHOD_GET_BOOL(Adw_ComboRow, getUseSubtitle, AdwComboRow, adw_combo_row_get_use_subtitle)
+GTK4_METHOD_SET_BOOL(Adw_ComboRow, setEnableSearch, AdwComboRow, adw_combo_row_set_enable_search)
+GTK4_METHOD_GET_BOOL(Adw_ComboRow, getEnableSearch, AdwComboRow, adw_combo_row_get_enable_search)
+#if ADW_CHECK_VERSION(1, 6, 0)
+GTK4_METHOD_GET_LONG(Adw_ComboRow, getSearchMatchMode, AdwComboRow, adw_combo_row_get_search_match_mode)
+#endif
+
+static const zend_function_entry adw_combo_row_methods[] = {
+	PHP_ME(Adw_ComboRow, setItems, arginfo_combo_items, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getSelectedItem, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setSelected, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getSelected, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setUseSubtitle, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getUseSubtitle, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, setEnableSearch, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_ComboRow, getEnableSearch, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 6, 0)
+	PHP_ME(Adw_ComboRow, setSearchMatchMode, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+#endif
+#if ADW_CHECK_VERSION(1, 6, 0)
+	PHP_ME(Adw_ComboRow, getSearchMatchMode, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+#endif
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2556,6 +2653,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\SpinRow", action_row_ce,
 		ADW_TYPE_SPIN_ROW, adw_spin_row_methods);
+
+	php_gtk4_register_class("Adw\\ComboRow", action_row_ce,
+		ADW_TYPE_COMBO_ROW, adw_combo_row_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);
