@@ -578,6 +578,13 @@ namespace Gtk {
         public const PREFIX = 2;
     }
 
+    interface TextDirection
+    {
+        public const NONE = 0;
+        public const LTR = 1;
+        public const RTL = 2;
+    }
+
     interface ArrowType
     {
         public const UP = 0;
@@ -1295,6 +1302,24 @@ namespace Adw {
         public function getAccelerator(): string {}
         public function setDisabledText(string $value): void {}
         public function getDisabledText(): string {}
+    }
+
+    /** @since libadwaita 1.8 */
+    class ShortcutsItem extends \G\Object
+    {
+        public function __construct(string $title, string $accelerator) {}
+        public static function fromAction(string $title, string $actionName): ShortcutsItem {}
+        /** @param \Gtk\TextDirection::* $value */
+        public function setDirection(int $value): void {}
+        public function getDirection(): int {}
+        public function setTitle(string $value): void {}
+        public function getTitle(): string {}
+        public function setSubtitle(string $value): void {}
+        public function getSubtitle(): string {}
+        public function setAccelerator(string $value): void {}
+        public function getAccelerator(): string {}
+        public function setActionName(string $value): void {}
+        public function getActionName(): string {}
     }
 
     class Avatar extends \Gtk\Widget
