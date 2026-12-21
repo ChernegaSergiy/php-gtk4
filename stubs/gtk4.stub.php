@@ -1464,7 +1464,7 @@ namespace Adw {
         public function getTitle(): string {}
         public function setTitle(string $value): void {}
         public function getTooltip(): string {}
-        public function setTooltip(string $value): void {}
+        public function setTooltip(?string $value): void {}
         public function getLoading(): bool {}
         public function setLoading(bool $value): void {}
         public function getIndicatorTooltip(): string {}
@@ -1473,8 +1473,8 @@ namespace Adw {
         public function setIndicatorActivatable(bool $value): void {}
         public function getNeedsAttention(): bool {}
         public function setNeedsAttention(bool $value): void {}
-        public function getKeyword(): string {}
-        public function setKeyword(string $value): void {}
+        public function getKeyword(): ?string {}
+        public function setKeyword(?string $value): void {}
         public function getLiveThumbnail(): bool {}
         public function setLiveThumbnail(bool $value): void {}
         public function invalidateThumbnail(): void {}

@@ -11,12 +11,18 @@ if (!Adw\init()) die('skip no display available');
 Adw\init();
 $view = new Adw\TabView();
 $page = $view->append($child = new Gtk\Label('A'));
+var_dump($page->getKeyword());
 $page->setTitle('Notes');
 $page->setTooltip('First tab');
 $page->setKeyword('draft');
 $page->setLoading(true);
 var_dump($page->getTitle(), $page->getTooltip(), $page->getKeyword(), $page->getLoading());
 var_dump($page->getChild() === $child, $page->getParent());
+$page->setKeyword(null);
+$page->setTooltip(null);
+$page->setIndicatorTooltip('Busy');
+$page->setIndicatorTooltip('');
+var_dump($page->getKeyword(), $page->getTooltip(), $page->getIndicatorTooltip());
 $weak = WeakReference::create($page);
 unset($page);
 gc_collect_cycles();
@@ -31,12 +37,16 @@ try {
 }
 ?>
 --EXPECT--
+NULL
 string(5) "Notes"
 string(9) "First tab"
 string(5) "draft"
 bool(true)
 bool(true)
 NULL
+NULL
+string(0) ""
+string(0) ""
 bool(true)
 string(5) "Notes"
 int(0)
