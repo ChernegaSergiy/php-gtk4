@@ -808,8 +808,10 @@ namespace Adw {
         public function getCancelProgress(): float;
         /** @return list<float> */
         public function getSnapPoints(): array;
-        /** @return array{x:int, y:int, width:int, height:int} */
-        /** @param NavigationDirection::* $direction */
+        /**
+         * @param NavigationDirection::* $direction
+         * @return array{x:int, y:int, width:int, height:int}
+         */
         public function getSwipeArea(int $direction, bool $isDrag): array;
     }
 
