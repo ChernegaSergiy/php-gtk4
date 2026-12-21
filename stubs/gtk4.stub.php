@@ -801,8 +801,29 @@ namespace Adw {
         public function getCanPop(): bool {}
     }
 
-    class NavigationView extends \Gtk\Widget
+    interface Swipeable
     {
+        public function getDistance(): float;
+        public function getProgress(): float;
+        public function getCancelProgress(): float;
+        /** @return list<float> */
+        public function getSnapPoints(): array;
+        /**
+         * @param NavigationDirection::* $direction
+         * @return array{x:int, y:int, width:int, height:int}
+         */
+        public function getSwipeArea(int $direction, bool $isDrag): array;
+    }
+
+    class NavigationView extends \Gtk\Widget implements Swipeable
+    {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function add(NavigationPage $value): void {}
         public function remove(NavigationPage $value): void {}
         public function push(NavigationPage $value): void {}
@@ -845,8 +866,15 @@ namespace Adw {
         public function setSidebarWidthFraction(float $value): void {}
     }
 
-    class OverlaySplitView extends \Gtk\Widget
+    class OverlaySplitView extends \Gtk\Widget implements Swipeable
     {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function setSidebar(?\Gtk\Widget $widget): void {}
         public function setContent(?\Gtk\Widget $widget): void {}
         public function setCollapsed(bool $value): void {}
@@ -1214,8 +1242,15 @@ namespace Adw {
     }
 
     /** @since libadwaita 1.6 */
-    class BottomSheet extends \Gtk\Widget
+    class BottomSheet extends \Gtk\Widget implements Swipeable
     {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
         public function setAlign(float $value): void {}
         public function getAlign(): float {}
         public function setContent(?\Gtk\Widget $widget): void {}
@@ -1419,6 +1454,74 @@ namespace Adw {
         public function getStack(): ?ViewStack {}
     }
 
+    class Carousel extends \Gtk\Widget implements Swipeable
+    {
+        public function getDistance(): float {}
+        public function getProgress(): float {}
+        public function getCancelProgress(): float {}
+        /** @return list<float> */
+        public function getSnapPoints(): array {}
+        /** @return array{x:int, y:int, width:int, height:int} */
+        public function getSwipeArea(int $direction, bool $isDrag): array {}
+        public function getNthPage(int $index): ?\Gtk\Widget {}
+        public function getPosition(): float {}
+        public function setSpacing(int $value): void {}
+        public function setRevealDuration(int $value): void {}
+        public function append(\Gtk\Widget $widget): void {}
+        public function prepend(\Gtk\Widget $widget): void {}
+        public function insert(\Gtk\Widget $widget, int $position): void {}
+        public function reorder(\Gtk\Widget $widget, int $position): void {}
+        public function remove(\Gtk\Widget $widget): void {}
+        public function scrollTo(\Gtk\Widget $widget, bool $animate = true): void {}
+        public function setInteractive(bool $value): void {}
+        public function getInteractive(): bool {}
+        public function setAllowMouseDrag(bool $value): void {}
+        public function getAllowMouseDrag(): bool {}
+        public function setAllowScrollWheel(bool $value): void {}
+        public function getAllowScrollWheel(): bool {}
+        public function setAllowLongSwipes(bool $value): void {}
+        public function getAllowLongSwipes(): bool {}
+        public function getSpacing(): int {}
+        public function getRevealDuration(): int {}
+        public function getNPages(): int {}
+    }
+
+    class CarouselIndicatorDots extends \Gtk\Widget
+    {
+        public function setCarousel(?Carousel $carousel): void {}
+        public function getCarousel(): ?Carousel {}
+    }
+
+    class CarouselIndicatorLines extends \Gtk\Widget
+    {
+        public function setCarousel(?Carousel $carousel): void {}
+        public function getCarousel(): ?Carousel {}
+    }
+
+    class SwipeTracker extends \G\Object
+    {
+        /** @param \Gtk\Widget&Swipeable $swipeable */
+        public function __construct(Swipeable $swipeable) {}
+        public function getSwipeable(): Swipeable {}
+        public function shiftPosition(float $value): void {}
+        public function setEnabled(bool $value): void {}
+        public function getEnabled(): bool {}
+        public function setReversed(bool $value): void {}
+        public function getReversed(): bool {}
+        public function setAllowMouseDrag(bool $value): void {}
+        public function getAllowMouseDrag(): bool {}
+        public function setAllowLongSwipes(bool $value): void {}
+        public function getAllowLongSwipes(): bool {}
+        public function setLowerOvershoot(bool $value): void {}
+        public function getLowerOvershoot(): bool {}
+        public function setUpperOvershoot(bool $value): void {}
+        public function getUpperOvershoot(): bool {}
+        /** @since libadwaita 1.5 */
+        public function setAllowWindowHandle(bool $value): void {}
+        /** @since libadwaita 1.5 */
+        public function getAllowWindowHandle(): bool {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
@@ -1535,6 +1638,12 @@ namespace Adw {
         public function getVisible(): bool {}
         public function setVisible(bool $value): void {}
         public function setBadgeNumber(int $value): void {}
+    }
+
+    interface NavigationDirection
+    {
+        public const BACK = 0;
+        public const FORWARD = 1;
     }
 
     /** @since libadwaita 1.9 */

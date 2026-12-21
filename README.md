@@ -220,6 +220,7 @@ Functions: `Gtk\init()`, `Gtk\version()`, `Adw\init()`, `Adw\version()`. Applica
 | --- | --- |
 | 1.4 | `Bin`, `BreakpointBin`, `BreakpointCondition`, `BreakpointConditionLengthType`, `BreakpointConditionRatioType`, `ClampLayout`, `ClampScrollable` |
 | 1.4 | `NavigationPage`, `NavigationView`, `NavigationSplitView`, `OverlaySplitView`, `ViewStack`, `ViewStackPage`, `ViewStackPages`, `ViewSwitcher`, `ViewSwitcherBar`, `ViewSwitcherPolicy`, `LengthUnit`, `Breakpoint` |
+| 1.4 | `Carousel`, `CarouselIndicatorDots`, `CarouselIndicatorLines`, `Swipeable`, `SwipeTracker`, `NavigationDirection` |
 | 1.4 | `ComboRow`, `SplitButton`, `Avatar`, `ButtonContent`, `PasswordEntryRow`, `SpinRow`, `ExpanderRow`, `WindowTitle`, `Banner` |
 | 1.5 | `Dialog`, `AlertDialog`, `ResponseAppearance` (constants), `DialogPresentationMode`, `AboutDialog`, `PreferencesDialog` |
 | 1.6 | `BottomSheet`, `ButtonRow`, `Spinner` |
@@ -441,6 +442,34 @@ $switcher->setStack($stack);
 ```
 
 Use `getPagesModel()` to follow changes to the stack. The model keeps the stack alive. Call `getItem($index)` to look up a page or `setSelectedPage($page)` to display it.
+
+### Carousels
+
+Use `Adw\Carousel` to move between pages with a swipe. Attach a dot or line indicator to show the current position.
+
+```php
+$carousel = new Adw\Carousel();
+$carousel->append(new Gtk\Label('Welcome'));
+$details = new Gtk\Label('Details');
+$carousel->append($details);
+
+$dots = new Adw\CarouselIndicatorDots();
+$dots->setCarousel($carousel);
+
+$next = new Gtk\Button('Next');
+$next->connect('clicked', static fn() => $carousel->scrollTo($details));
+
+$box = new Gtk\Box(Gtk\Orientation::VERTICAL, 12);
+$box->append($carousel);
+$box->append($dots);
+$box->append($next);
+```
+
+Page indices start at zero. Use `getPosition()` for fractional progress during a transition and the `page-changed` signal for the final page index. To display lines, replace `CarouselIndicatorDots` with `CarouselIndicatorLines`.
+
+`Carousel`, `NavigationView`, `OverlaySplitView` and `BottomSheet` implement `Adw\Swipeable`. Use `getSnapPoints()` to inspect the available stops and `getSwipeArea(Adw\NavigationDirection::FORWARD, true)` to query the drag area.
+
+The carousel handles gestures automatically. For custom gesture handling, pass a native swipeable widget to `Adw\SwipeTracker`. Its `setAllowWindowHandle()` and `getAllowWindowHandle()` methods require libadwaita 1.5 or later.
 
 ### Sidebars
 
