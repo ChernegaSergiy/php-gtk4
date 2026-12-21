@@ -1537,6 +1537,12 @@ namespace Adw {
         public function setBadgeNumber(int $value): void {}
     }
 
+    interface NavigationDirection
+    {
+        public const BACK = 0;
+        public const FORWARD = 1;
+    }
+
     /** @since libadwaita 1.9 */
     interface SidebarMode
     {

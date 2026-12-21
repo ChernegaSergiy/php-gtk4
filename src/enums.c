@@ -89,6 +89,10 @@ void php_gtk4_enums_minit(void)
 	GTK4_CONST(ce, "DESTRUCTIVE", ADW_RESPONSE_DESTRUCTIVE);
 #endif
 
+	ce = php_gtk4_register_enum("Adw\\NavigationDirection");
+	GTK4_CONST(ce, "BACK", ADW_NAVIGATION_DIRECTION_BACK);
+	GTK4_CONST(ce, "FORWARD", ADW_NAVIGATION_DIRECTION_FORWARD);
+
 #if ADW_CHECK_VERSION(1, 9, 0)
 	ce = php_gtk4_register_enum("Adw\\SidebarMode");
 	GTK4_CONST(ce, "SIDEBAR", ADW_SIDEBAR_MODE_SIDEBAR);
