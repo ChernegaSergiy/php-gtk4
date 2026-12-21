@@ -1468,7 +1468,7 @@ namespace Adw {
         public function getLoading(): bool {}
         public function setLoading(bool $value): void {}
         public function getIndicatorTooltip(): string {}
-        public function setIndicatorTooltip(string $value): void {}
+        public function setIndicatorTooltip(?string $value): void {}
         public function getIndicatorActivatable(): bool {}
         public function setIndicatorActivatable(bool $value): void {}
         public function getNeedsAttention(): bool {}

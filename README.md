@@ -472,6 +472,10 @@ pinned section and `insert()` for the remaining pages. Change sections with
 `setPagePinned()` before reordering. Both `getPage($child)` and
 `getNthPage($position)` return `null` when no page matches.
 
+Pass `null` to `setTooltip()` or `setIndicatorTooltip()` to clear a tooltip.
+Both getters return an empty string after clearing. An unset search keyword
+is preserved as `null` by `getKeyword()`.
+
 The [tabs example](examples/tabs.php) connects an `Adw\TabButton` and an
 `Adw\TabOverview` to the same view. The button opens the overview using
 the `overview.open` action.

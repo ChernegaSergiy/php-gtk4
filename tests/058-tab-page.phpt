@@ -21,7 +21,8 @@ var_dump($page->getChild() === $child, $page->getParent());
 $page->setKeyword(null);
 $page->setTooltip(null);
 $page->setIndicatorTooltip('Busy');
-$page->setIndicatorTooltip('');
+var_dump($page->getIndicatorTooltip());
+$page->setIndicatorTooltip(null);
 var_dump($page->getKeyword(), $page->getTooltip(), $page->getIndicatorTooltip());
 $weak = WeakReference::create($page);
 unset($page);
@@ -44,6 +45,7 @@ string(5) "draft"
 bool(true)
 bool(true)
 NULL
+string(4) "Busy"
 NULL
 string(0) ""
 string(0) ""

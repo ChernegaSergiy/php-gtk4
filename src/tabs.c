@@ -39,7 +39,14 @@ GTK4_METHOD_SET_NULLABLE_STRING(Adw_TabPage, setTooltip, AdwTabPage, adw_tab_pag
 GTK4_METHOD_GET_BOOL(Adw_TabPage, getLoading, AdwTabPage, adw_tab_page_get_loading)
 GTK4_METHOD_SET_BOOL(Adw_TabPage, setLoading, AdwTabPage, adw_tab_page_set_loading)
 GTK4_METHOD_GET_STRING(Adw_TabPage, getIndicatorTooltip, AdwTabPage, adw_tab_page_get_indicator_tooltip)
-GTK4_METHOD_SET_STRING(Adw_TabPage, setIndicatorTooltip, AdwTabPage, adw_tab_page_set_indicator_tooltip)
+
+static void tab_page_set_indicator_tooltip(AdwTabPage *page, const char *tooltip)
+{
+	/* Unlike the main tooltip setter, libadwaita requires a non-null string here. */
+	adw_tab_page_set_indicator_tooltip(page, tooltip ? tooltip : "");
+}
+
+GTK4_METHOD_SET_NULLABLE_STRING(Adw_TabPage, setIndicatorTooltip, AdwTabPage, tab_page_set_indicator_tooltip)
 GTK4_METHOD_GET_BOOL(Adw_TabPage, getIndicatorActivatable, AdwTabPage, adw_tab_page_get_indicator_activatable)
 GTK4_METHOD_SET_BOOL(Adw_TabPage, setIndicatorActivatable, AdwTabPage, adw_tab_page_set_indicator_activatable)
 GTK4_METHOD_GET_BOOL(Adw_TabPage, getNeedsAttention, AdwTabPage, adw_tab_page_get_needs_attention)
@@ -63,7 +70,7 @@ static const zend_function_entry adw_tab_page_methods[] = {
 	PHP_ME(Adw_TabPage, getLoading, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabPage, setLoading, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabPage, getIndicatorTooltip, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_TabPage, setIndicatorTooltip, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_TabPage, setIndicatorTooltip, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabPage, getIndicatorActivatable, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabPage, setIndicatorActivatable, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabPage, getNeedsAttention, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
