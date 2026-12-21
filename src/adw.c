@@ -2183,6 +2183,70 @@ static const zend_function_entry adw_combo_row_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\SplitButton */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_split_set_popover, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, value, Gtk\\Popover, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_split_get_popover, 0, 0, Gtk\\Popover, 1)
+ZEND_END_ARG_INFO()
+
+PHP_METHOD(Adw_SplitButton, setDirection)
+{
+	zend_long value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(value)
+	ZEND_PARSE_PARAMETERS_END();
+	if (value < GTK_ARROW_UP || value > GTK_ARROW_NONE) {
+		zend_argument_value_error(1, "must be a valid Gtk arrow type");
+		RETURN_THROWS();
+	}
+	GTK4_FETCH(AdwSplitButton, self);
+	adw_split_button_set_direction(self, (GtkArrowType) value);
+}
+
+GTK4_METHOD_SET_NULLABLE_OBJECT(Adw_SplitButton, setPopover, AdwSplitButton, adw_split_button_set_popover,
+	gtk4_popover_ce, GtkPopover)
+GTK4_METHOD_GET_OBJECT(Adw_SplitButton, getPopover, AdwSplitButton, adw_split_button_get_popover)
+GTK4_METHOD_VOID(Adw_SplitButton, popup, AdwSplitButton, adw_split_button_popup)
+GTK4_METHOD_VOID(Adw_SplitButton, popdown, AdwSplitButton, adw_split_button_popdown)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setLabel, AdwSplitButton, adw_split_button_set_label)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SplitButton, getLabel, AdwSplitButton, adw_split_button_get_label)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setIconName, AdwSplitButton, adw_split_button_set_icon_name)
+GTK4_METHOD_GET_NULLABLE_STRING(Adw_SplitButton, getIconName, AdwSplitButton, adw_split_button_get_icon_name)
+GTK4_METHOD_SET_BOOL(Adw_SplitButton, setUseUnderline, AdwSplitButton, adw_split_button_set_use_underline)
+GTK4_METHOD_GET_BOOL(Adw_SplitButton, getUseUnderline, AdwSplitButton, adw_split_button_get_use_underline)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_SplitButton, setChild, AdwSplitButton, adw_split_button_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_SplitButton, getChild, AdwSplitButton, adw_split_button_get_child)
+GTK4_METHOD_SET_BOOL(Adw_SplitButton, setCanShrink, AdwSplitButton, adw_split_button_set_can_shrink)
+GTK4_METHOD_GET_BOOL(Adw_SplitButton, getCanShrink, AdwSplitButton, adw_split_button_get_can_shrink)
+GTK4_METHOD_SET_STRING(Adw_SplitButton, setDropdownTooltip, AdwSplitButton, adw_split_button_set_dropdown_tooltip)
+GTK4_METHOD_GET_STRING(Adw_SplitButton, getDropdownTooltip, AdwSplitButton, adw_split_button_get_dropdown_tooltip)
+GTK4_METHOD_GET_LONG(Adw_SplitButton, getDirection, AdwSplitButton, adw_split_button_get_direction)
+
+static const zend_function_entry adw_split_button_methods[] = {
+	PHP_ME(Adw_SplitButton, setPopover, arginfo_split_set_popover, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getPopover, arginfo_split_get_popover, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, popup, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, popdown, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setLabel, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getLabel, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setIconName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getIconName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setUseUnderline, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getUseUnderline, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setCanShrink, arginfo_gtk4_set_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getCanShrink, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setDropdownTooltip, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getDropdownTooltip, arginfo_gtk4_get_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, setDirection, arginfo_gtk4_set_long, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_SplitButton, getDirection, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2656,6 +2720,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\ComboRow", action_row_ce,
 		ADW_TYPE_COMBO_ROW, adw_combo_row_methods);
+
+	php_gtk4_register_class("Adw\\SplitButton", gtk4_widget_ce,
+		ADW_TYPE_SPLIT_BUTTON, adw_split_button_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

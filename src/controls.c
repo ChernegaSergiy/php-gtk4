@@ -361,7 +361,7 @@ static const zend_function_entry gtk_toggle_button_methods[] = {
 	PHP_FE_END
 };
 
-static zend_class_entry *gtk_popover_ce;
+zend_class_entry *gtk4_popover_ce;
 
 /* Gtk\Popover */
 
@@ -410,7 +410,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_gtk_menu_button_set_popover, 0, 
 ZEND_END_ARG_INFO()
 
 GTK4_METHOD_SET_NULLABLE_OBJECT(Gtk_MenuButton, setPopover, GtkMenuButton, gtk_menu_button_set_popover,
-	gtk_popover_ce, GtkWidget)
+	gtk4_popover_ce, GtkWidget)
 
 GTK4_METHOD_SET_STRING(Gtk_MenuButton, setIconName, GtkMenuButton, gtk_menu_button_set_icon_name)
 GTK4_METHOD_SET_STRING(Gtk_MenuButton, setLabel, GtkMenuButton, gtk_menu_button_set_label)
@@ -484,7 +484,7 @@ void php_gtk4_controls_minit(void)
 		GTK_TYPE_SEARCH_ENTRY, gtk_search_entry_methods);
 	gtk_toggle_button_ce = php_gtk4_register_class("Gtk\\ToggleButton", button_ce,
 		GTK_TYPE_TOGGLE_BUTTON, gtk_toggle_button_methods);
-	gtk_popover_ce = php_gtk4_register_class("Gtk\\Popover", gtk4_widget_ce,
+	gtk4_popover_ce = php_gtk4_register_class("Gtk\\Popover", gtk4_widget_ce,
 		GTK_TYPE_POPOVER, gtk_popover_methods);
 	php_gtk4_register_class("Gtk\\MenuButton", gtk4_widget_ce,
 		GTK_TYPE_MENU_BUTTON, gtk_menu_button_methods);

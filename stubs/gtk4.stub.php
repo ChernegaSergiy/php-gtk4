@@ -1095,6 +1095,28 @@ namespace Adw {
         public function getSearchMatchMode(): int {}
     }
 
+    class SplitButton extends \Gtk\Widget
+    {
+        public function setPopover(?\Gtk\Popover $value): void {}
+        public function getPopover(): ?\Gtk\Popover {}
+        public function popup(): void {}
+        public function popdown(): void {}
+        public function setLabel(string $value): void {}
+        public function getLabel(): ?string {}
+        public function setIconName(string $value): void {}
+        public function getIconName(): ?string {}
+        public function setUseUnderline(bool $value): void {}
+        public function getUseUnderline(): bool {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+        public function setCanShrink(bool $value): void {}
+        public function getCanShrink(): bool {}
+        public function setDropdownTooltip(string $value): void {}
+        public function getDropdownTooltip(): string {}
+        public function setDirection(int $value): void {}
+        public function getDirection(): int {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
