@@ -2485,6 +2485,39 @@ static const zend_function_entry adw_bin_methods[] = {
 	PHP_FE_END
 };
 
+/* Adw\BreakpointBin */
+
+PHP_METHOD(Adw_BreakpointBin, addBreakpoint)
+{
+	zval *value;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(value, adw_breakpoint_ce)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwBreakpointBin, self);
+	GTK4_FETCH_ARG(AdwBreakpoint, breakpoint, value);
+	adw_breakpoint_bin_add_breakpoint(self, g_object_ref(breakpoint));
+}
+
+#if ADW_CHECK_VERSION(1, 5, 0)
+GTK4_METHOD_SET_OBJECT(Adw_BreakpointBin, removeBreakpoint, AdwBreakpointBin,
+	adw_breakpoint_bin_remove_breakpoint, adw_breakpoint_ce, AdwBreakpoint)
+#endif
+GTK4_METHOD_GET_OBJECT(Adw_BreakpointBin, getCurrentBreakpoint, AdwBreakpointBin,
+	adw_breakpoint_bin_get_current_breakpoint)
+GTK4_METHOD_SET_NULLABLE_WIDGET(Adw_BreakpointBin, setChild, AdwBreakpointBin, adw_breakpoint_bin_set_child)
+GTK4_METHOD_GET_OBJECT(Adw_BreakpointBin, getChild, AdwBreakpointBin, adw_breakpoint_bin_get_child)
+
+static const zend_function_entry adw_breakpoint_bin_methods[] = {
+	PHP_ME(Adw_BreakpointBin, addBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
+#if ADW_CHECK_VERSION(1, 5, 0)
+	PHP_ME(Adw_BreakpointBin, removeBreakpoint, arginfo_adw_add_breakpoint, ZEND_ACC_PUBLIC)
+#endif
+	PHP_ME(Adw_BreakpointBin, getCurrentBreakpoint, arginfo_adw_current_breakpoint, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointBin, setChild, arginfo_gtk4_set_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_BreakpointBin, getChild, arginfo_gtk4_get_nullable_widget, ZEND_ACC_PUBLIC)
+	PHP_FE_END
+};
+
 /* Adw\Avatar */
 
 GTK4_METHOD_SET_NULLABLE_STRING(Adw_Avatar, setText, AdwAvatar, adw_avatar_set_text)
@@ -2979,6 +3012,9 @@ void php_gtk4_adw_minit(void)
 
 	php_gtk4_register_class("Adw\\Bin", gtk4_widget_ce,
 		ADW_TYPE_BIN, adw_bin_methods);
+
+	php_gtk4_register_class("Adw\\BreakpointBin", gtk4_widget_ce,
+		ADW_TYPE_BREAKPOINT_BIN, adw_breakpoint_bin_methods);
 
 	php_gtk4_register_class("Adw\\Avatar", gtk4_widget_ce,
 		ADW_TYPE_AVATAR, adw_avatar_methods);

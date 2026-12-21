@@ -1175,6 +1175,15 @@ namespace Adw {
         public function getChild(): ?\Gtk\Widget {}
     }
 
+    class BreakpointBin extends \Gtk\Widget
+    {
+        public function addBreakpoint(Breakpoint $breakpoint): void {}
+        public function removeBreakpoint(Breakpoint $breakpoint): void {}
+        public function getCurrentBreakpoint(): ?Breakpoint {}
+        public function setChild(?\Gtk\Widget $widget): void {}
+        public function getChild(): ?\Gtk\Widget {}
+    }
+
     class Avatar extends \Gtk\Widget
     {
         public function setText(?string $value): void {}
