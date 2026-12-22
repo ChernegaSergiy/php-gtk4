@@ -1538,6 +1538,9 @@ namespace Adw {
         public function getSelectedPage(): ?TabPage {}
         public function selectPreviousPage(): bool {}
         public function selectNextPage(): bool {}
+        public function setShortcuts(int $shortcuts): void {}
+        public function addShortcuts(int $shortcuts): void {}
+        public function removeShortcuts(int $shortcuts): void {}
         public function invalidateThumbnails(): void {}
     }
 

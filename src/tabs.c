@@ -272,6 +272,30 @@ PHP_METHOD(Adw_TabView, reorderPage)
 	RETURN_BOOL(adw_tab_view_reorder_page(self, page, position));
 }
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tab_view_shortcuts, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, shortcuts, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+static void tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAMETERS, int operation)
+{
+	zend_long shortcuts;
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_LONG(shortcuts)
+	ZEND_PARSE_PARAMETERS_END();
+	GTK4_FETCH(AdwTabView, self);
+	if (shortcuts < 0 || (shortcuts & ~ADW_TAB_VIEW_SHORTCUT_ALL_SHORTCUTS)) {
+		zend_argument_value_error(1, "contains unsupported shortcut flags");
+		RETURN_THROWS();
+	}
+	if (operation == 0) adw_tab_view_set_shortcuts(self, shortcuts);
+	else if (operation == 1) adw_tab_view_add_shortcuts(self, shortcuts);
+	else adw_tab_view_remove_shortcuts(self, shortcuts);
+}
+
+PHP_METHOD(Adw_TabView, setShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0); }
+PHP_METHOD(Adw_TabView, addShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1); }
+PHP_METHOD(Adw_TabView, removeShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 2); }
+
 GTK4_METHOD_GET_LONG(Adw_TabView, getNPages, AdwTabView, adw_tab_view_get_n_pages)
 GTK4_METHOD_GET_LONG(Adw_TabView, getNPinnedPages, AdwTabView, adw_tab_view_get_n_pinned_pages)
 GTK4_METHOD_GET_BOOL(Adw_TabView, getIsTransferringPage, AdwTabView, adw_tab_view_get_is_transferring_page)
@@ -307,6 +331,9 @@ static const zend_function_entry adw_tab_view_methods[] = {
 	PHP_ME(Adw_TabView, getSelectedPage, arginfo_tab_page_get_parent, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, selectPreviousPage, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, selectNextPage, arginfo_gtk4_get_bool, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_TabView, setShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_TabView, addShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_TabView, removeShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, invalidateThumbnails, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
