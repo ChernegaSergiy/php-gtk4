@@ -507,6 +507,16 @@ The [tabs example](examples/tabs.php) connects an `Adw\TabButton` and an
 `Adw\TabOverview` to the same view. The button opens the overview using
 the `overview.open` action.
 
+Configure built-in keyboard navigation with `Adw\TabViewShortcuts` using
+`setShortcuts()`, `addShortcuts()` and `removeShortcuts()`. These methods accept
+bit flags, which can be combined from constants such as `ALL_SHORTCUTS` and
+`ALT_ZERO`:
+
+```php
+$view->setShortcuts(Adw\TabViewShortcuts::ALL_SHORTCUTS);
+$view->removeShortcuts(Adw\TabViewShortcuts::ALT_ZERO);
+```
+
 ### Carousels
 
 Use `Adw\Carousel` to move between pages with a swipe. Attach a dot or line indicator to show the current position.
