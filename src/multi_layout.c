@@ -77,7 +77,7 @@ PHP_METHOD(Adw_Layout, setName)
 {
 	zend_string *name = NULL;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_STR_OR_NULL(name)
+		Z_PARAM_PATH_STR_OR_NULL(name)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwLayout, self);
 	if (!php_gtk4_layout_name_valid(self, name ? ZSTR_VAL(name) : NULL)) {
