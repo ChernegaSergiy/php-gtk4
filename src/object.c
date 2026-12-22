@@ -274,6 +274,11 @@ bool php_gtk4_set_property(GObject *gobj, const char *name, zval *zv)
 
 	g_value_init(&value, pspec->value_type);
 	ok = php_gtk4_zval_to_gvalue(zv, &value);
+#if ADW_CHECK_VERSION(1, 6, 0)
+	if (ok && ADW_IS_LAYOUT(gobj) && strcmp(pspec->name, "name") == 0) {
+		ok = php_gtk4_layout_name_valid(ADW_LAYOUT(gobj), g_value_get_string(&value));
+	}
+#endif
 #if ADW_CHECK_VERSION(1, 5, 0)
 	/* Clearing a non-null default makes libadwaita hash a NULL response ID. */
 	if (ok && ADW_IS_ALERT_DIALOG(gobj) && strcmp(pspec->name, "default-response") == 0
