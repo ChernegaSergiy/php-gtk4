@@ -1541,6 +1541,7 @@ namespace Adw {
         public function setShortcuts(int $shortcuts): void {}
         public function addShortcuts(int $shortcuts): void {}
         public function removeShortcuts(int $shortcuts): void {}
+        public function getShortcuts(): int {}
         public function invalidateThumbnails(): void {}
     }
 

@@ -295,6 +295,7 @@ static void tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAMETERS, int operatio
 PHP_METHOD(Adw_TabView, setShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0); }
 PHP_METHOD(Adw_TabView, addShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1); }
 PHP_METHOD(Adw_TabView, removeShortcuts) { tab_view_change_shortcuts(INTERNAL_FUNCTION_PARAM_PASSTHRU, 2); }
+GTK4_METHOD_GET_LONG(Adw_TabView, getShortcuts, AdwTabView, adw_tab_view_get_shortcuts)
 
 GTK4_METHOD_GET_LONG(Adw_TabView, getNPages, AdwTabView, adw_tab_view_get_n_pages)
 GTK4_METHOD_GET_LONG(Adw_TabView, getNPinnedPages, AdwTabView, adw_tab_view_get_n_pinned_pages)
@@ -334,6 +335,7 @@ static const zend_function_entry adw_tab_view_methods[] = {
 	PHP_ME(Adw_TabView, setShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, addShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, removeShortcuts, arginfo_tab_view_shortcuts, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_TabView, getShortcuts, arginfo_gtk4_get_long, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_TabView, invalidateThumbnails, arginfo_gtk4_void, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
