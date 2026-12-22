@@ -515,6 +515,7 @@ bit flags, which can be combined from constants such as `ALL_SHORTCUTS` and
 ```php
 $view->setShortcuts(Adw\TabViewShortcuts::ALL_SHORTCUTS);
 $view->removeShortcuts(Adw\TabViewShortcuts::ALT_ZERO);
+```
 
 ### Carousels
 
