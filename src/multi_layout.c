@@ -40,11 +40,11 @@ bool php_gtk4_layout_name_valid(AdwLayout *layout, const char *name)
 		return true;
 	}
 	g_autoptr(AdwMultiLayoutView) view = g_weak_ref_get(owner);
-	if (!view || !name) {
-		zend_value_error("A previously attached layout needs a live view and a non-null name to be renamed");
+	if (!view) {
+		zend_value_error("A previously attached layout needs a live view to be renamed");
 		return false;
 	}
-	AdwLayout *other = adw_multi_layout_view_get_layout_by_name(view, name);
+	AdwLayout *other = name ? adw_multi_layout_view_get_layout_by_name(view, name) : NULL;
 	if (other && other != layout) {
 		zend_value_error("Layout name is already in use");
 		return false;
@@ -75,15 +75,15 @@ PHP_METHOD(Adw_Layout, __construct)
 
 PHP_METHOD(Adw_Layout, setName)
 {
-	zend_string *name;
+	zend_string *name = NULL;
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_PATH_STR(name)
+		Z_PARAM_STR_OR_NULL(name)
 	ZEND_PARSE_PARAMETERS_END();
 	GTK4_FETCH(AdwLayout, self);
-	if (!php_gtk4_layout_name_valid(self, ZSTR_VAL(name))) {
+	if (!php_gtk4_layout_name_valid(self, name ? ZSTR_VAL(name) : NULL)) {
 		RETURN_THROWS();
 	}
-	adw_layout_set_name(self, ZSTR_VAL(name));
+	adw_layout_set_name(self, name ? ZSTR_VAL(name) : NULL);
 }
 
 GTK4_METHOD_GET_OBJECT(Adw_Layout, getContent, AdwLayout, adw_layout_get_content)
@@ -93,7 +93,7 @@ static const zend_function_entry layout_methods[] = {
 	PHP_ME(Adw_Layout, __construct, arginfo_layout_construct, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Layout, getContent, arginfo_layout_content, ZEND_ACC_PUBLIC)
 	PHP_ME(Adw_Layout, getName, arginfo_gtk4_get_nullable_string, ZEND_ACC_PUBLIC)
-	PHP_ME(Adw_Layout, setName, arginfo_gtk4_set_string, ZEND_ACC_PUBLIC)
+	PHP_ME(Adw_Layout, setName, arginfo_gtk4_set_nullable_string, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
 

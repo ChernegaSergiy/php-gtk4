@@ -36,6 +36,8 @@ invalid(fn() => $view->setChild('right', $child));
 $view->setChild('left', new Gtk\Label('Replacement'));
 $view->setChild('right', $child);
 var_dump($view->getChild('right') === $child);
+$b->setName(null);
+var_dump($b->getName());
 $b->setName('second');
 $view->addLayout($b);
 invalid(fn() => $b->setName('first'));
@@ -64,6 +66,7 @@ invalid
 invalid
 invalid
 bool(true)
+NULL
 invalid
 bool(true)
 NULL

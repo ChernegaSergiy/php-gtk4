@@ -1247,7 +1247,7 @@ namespace Adw {
         public function __construct(\Gtk\Widget $content) {}
         public function getContent(): \Gtk\Widget {}
         public function getName(): ?string {}
-        public function setName(string $value): void {}
+        public function setName(?string $value): void {}
     }
 
     /** @since libadwaita 1.6 */
