@@ -2,8 +2,13 @@
 TabViewShortcuts configures and validates keyboard shortcuts
 --EXTENSIONS--
 gtk4
+--SKIPIF--
+<?php
+if (!Adw\init()) die('skip no display available');
+?>
 --FILE--
 <?php
+Adw\init();
 $view = new Adw\TabView();
 $view->setShortcuts(Adw\TabViewShortcuts::ALL_SHORTCUTS);
 $view->removeShortcuts(Adw\TabViewShortcuts::ALT_ZERO);
