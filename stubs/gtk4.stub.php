@@ -1775,6 +1775,24 @@ namespace Adw {
         public function setBadgeNumber(int $value): void {}
     }
 
+    interface TabViewShortcuts
+    {
+        public const NONE = 0;
+        public const CONTROL_TAB = 1;
+        public const CONTROL_SHIFT_TAB = 2;
+        public const CONTROL_PAGE_UP = 4;
+        public const CONTROL_PAGE_DOWN = 8;
+        public const CONTROL_HOME = 16;
+        public const CONTROL_END = 32;
+        public const CONTROL_SHIFT_PAGE_UP = 64;
+        public const CONTROL_SHIFT_PAGE_DOWN = 128;
+        public const CONTROL_SHIFT_HOME = 256;
+        public const CONTROL_SHIFT_END = 512;
+        public const ALT_DIGITS = 1024;
+        public const ALT_ZERO = 2048;
+        public const ALL_SHORTCUTS = 4095;
+    }
+
     interface NavigationDirection
     {
         public const BACK = 0;
