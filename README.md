@@ -508,7 +508,13 @@ The [tabs example](examples/tabs.php) connects an `Adw\TabButton` and an
 the `overview.open` action.
 
 Configure built-in keyboard navigation with `Adw\TabViewShortcuts` using
-`setShortcuts()`, `addShortcuts()` and `removeShortcuts()`.
+`setShortcuts()`, `addShortcuts()` and `removeShortcuts()`. These methods accept
+bit flags, which can be combined from constants such as `ALL_SHORTCUTS` and
+`ALT_ZERO`:
+
+```php
+$view->setShortcuts(Adw\TabViewShortcuts::ALL_SHORTCUTS);
+$view->removeShortcuts(Adw\TabViewShortcuts::ALT_ZERO);
 
 ### Carousels
 
